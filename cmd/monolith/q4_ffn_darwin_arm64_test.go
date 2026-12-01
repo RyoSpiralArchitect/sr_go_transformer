@@ -259,7 +259,11 @@ func TestQ4DownWideDecodeRouting(t *testing.T) {
 			if count := calls.Load(); count != tc.pairs {
 				t.Fatalf("wide pair calls = %d, want %d", count, tc.pairs)
 			}
-			exactWorkerFloats(t, got, want)
+			for i := range want {
+				if math.Float32bits(got[i]) != math.Float32bits(want[i]) {
+					t.Fatalf("output[%d] = %08x, want %08x", i, math.Float32bits(got[i]), math.Float32bits(want[i]))
+				}
+			}
 			if tc.pairs != 0 {
 				if allocs := testing.AllocsPerRun(3, func() { linearDecodeDown(e, got, x, &weight, tc.rows, tc.sessions) }); allocs != 0 {
 					t.Fatalf("got %v steady-state allocations", allocs)

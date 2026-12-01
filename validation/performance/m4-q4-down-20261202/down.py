@@ -74,21 +74,56 @@ def collect(models, builds, out):
     for name, model in SPEC["order"]:
         run(model, models[model], builds, out / name, False, archive=HERE,
             candidate_executor_bytes=SPEC["candidate_executor_bytes"])
+    record_collection(out)
 
 
-def target_rounds(path, first_wave):
+def record_collection(directory):
+    # Read times from the original Darwin journals before copying them to Git.
+    records = []
+    for name, _ in SPEC["order"]:
+        path = directory / name / "events.jsonl"
+        stat = path.stat()
+        records.append(dict(block=name, sha256=probe.sha(path), created_ns=round(stat.st_birthtime * 1e9),
+                            last_write_ns=stat.st_mtime_ns))
+    with (directory / "collection.json").open("x") as out:
+        out.write(json.dumps(records, indent=2) + "\n")
+
+
+def verify_collection(directory, blocks):
+    records = json.loads((directory / "collection.json").read_bytes())
+    if len(records) != len(SPEC["order"]):
+        raise ValueError("incomplete collection chronology")
+    end = 0
+    for (name, _), record in zip(SPEC["order"], records):
+        if (record["block"] != name or record["sha256"] != blocks[name]["journal_sha256"]
+            or type(record["created_ns"]) is not int or type(record["last_write_ns"]) is not int
+            or not end < record["created_ns"] <= record["last_write_ns"]):
+            raise ValueError("collection order, time window or journal identity differs")
+        end = record["last_write_ns"]
+
+
+def target_rounds(path, first_wave, seen_replays):
     # score() validates every field, position, signature, duration and sample count first.
     times = defaultdict(Counter)
     for event in map(json.loads, path.read_bytes().splitlines()):
-        if event["event"] == "decode" and event["sessions"] == SPEC["target_sessions"]:
-            times[event["wave"] + first_wave, event["round"]][event["label"]] += sum(event["result"]["Ns"])
+        if event["event"] != "decode":
+            continue
+        durations = tuple(event["result"]["Ns"])
+        key = (event["sessions"], durations)
+        if key in seen_replays:
+            raise ValueError("reused Llama replay timings")
+        seen_replays.add(key)
+        if event["sessions"] == SPEC["target_sessions"]:
+            times[event["wave"] + first_wave, event["round"]][event["label"]] += sum(durations)
     return [(wave, times[wave, rnd]) for wave, rnd in sorted(times)]
 
 
 def replay(directory):
     design()
     limits = SPEC["gate"]
-    blocks, target = {}, []
+    parent = json.loads((PRIOR / "protocol.json").read_bytes())
+    blocks, target, seen_replays = {}, [], set()
+    first_wave = 0
     for name, model in SPEC["order"]:
         path = journal_path(directory, name)
         block = score(model, path, archive=HERE, protocol_sha=SPEC_SHA, builds_sha=BUILDS_SHA,
@@ -104,13 +139,14 @@ def replay(directory):
                 equal_bytes=case["median_allocated_bytes"]["A"] == case["median_allocated_bytes"]["B"],
             )
             if model == SPEC["target"] and int(session) == SPEC["target_sessions"]:
-                target.extend(target_rounds(path, len(target) // 4))
+                target.extend(target_rounds(path, first_wave, seen_replays))
+                first_wave += len(parent["waves"])
             else:
                 checks["control_median"] = case["median_paired_time_ratio"] <= limits["control_max_median_ratio"]
                 checks["control_waves"] = max(case["wave_ratios"]) <= limits["control_max_wave_ratio"]
             case["checks"] = checks
         blocks[name] = block
-    parent = json.loads((PRIOR / "protocol.json").read_bytes())
+    verify_collection(directory, blocks)
     rule = dict(max_median_time_ratio=limits["target_max_median_ratio"],
                 min_faster_rounds=limits["target_min_faster_rounds"],
                 min_rounds_both_candidate_samples_beat_both_controls=limits["target_min_separated_rounds"],
@@ -130,11 +166,15 @@ if __name__ == "__main__":
     r = sub.add_parser("run")
     for name in ("llama", "qwen", "gpt", "builds", "out"):
         r.add_argument(name, type=Path)
+    capture = sub.add_parser("record", help="seal completed original Darwin journal files")
+    capture.add_argument("directory", type=Path)
     s = sub.add_parser("score")
     s.add_argument("--directory", type=Path, default=HERE)
     a = p.parse_args()
     if a.action == "build":
         build(a.fixture.resolve(), a.out.resolve(), a.go)
+    elif a.action == "record":
+        record_collection(a.directory)
     elif a.action == "run":
         collect({"llama32-3b": a.llama, "qwen25": a.qwen, "gpt2": a.gpt}, a.builds.resolve(), a.out.resolve())
     else:

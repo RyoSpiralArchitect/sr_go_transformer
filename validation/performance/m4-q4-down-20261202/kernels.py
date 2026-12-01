@@ -11,7 +11,7 @@ from statistics import median
 import subprocess
 from tempfile import TemporaryDirectory
 
-from down import HERE, SPEC, compile_files, design, probe, sources
+from down import HERE, SPEC, compile_files, design, probe, replay, sources
 from trial import golden, replace_once, same_json, stage
 
 AUX_SHA = "PENDING_AUX_SHA"
@@ -192,6 +192,14 @@ def replay_witness(path):
     return dict(sha256=probe.sha(path), matched=True)
 
 
+def assess(directory):
+    resident = replay(directory)
+    micro = replay_micro(directory / "micro.jsonl")
+    boundaries = replay_witness(directory / "witness.jsonl")
+    return dict(resident=resident, micro=micro, witness=boundaries,
+                qualified=resident["resident_passed"] and micro["passed"] and boundaries["matched"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
@@ -201,9 +209,13 @@ if __name__ == "__main__":
             sub.add_argument(arg, type=Path)
         if name == "build":
             sub.add_argument("--go", default="go")
+    scoring = subs.add_parser("score")
+    scoring.add_argument("--directory", type=Path, default=HERE)
     a = parser.parse_args()
     if a.action == "build":
         build(a.fixture.resolve(), a.out.resolve(), a.go)
+    elif a.action == "score":
+        print(json.dumps(assess(a.directory), indent=2, allow_nan=False))
     elif a.action == "witness":
         witness(a.snapshot.resolve(), a.builds.resolve(), a.out.resolve())
     else:
