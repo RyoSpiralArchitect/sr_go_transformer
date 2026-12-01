@@ -1,0 +1,94 @@
+{
+  "events_sha256": "b7b6b43674da7382f5cb706cf1e8cba15c01338264176257781487fac379c9a3",
+  "sessions": {
+    "1": {
+      "exact_replays": 64,
+      "aggregate_tok_s": {
+        "A": 3.3613283519794996,
+        "B": 3.7914195948559133
+      },
+      "median_paired_time_ratio": 0.8723386300781939,
+      "wave_ratios": [
+        0.8829168714414106,
+        0.8577502245981758
+      ],
+      "wins": 8,
+      "separated_rounds": 8,
+      "repeat": {
+        "A": {
+          "median_ratio": 1.0001777838135308,
+          "median_abs_from_one": 0.04698023948818858
+        },
+        "B": {
+          "median_ratio": 0.9752569166710596,
+          "median_abs_from_one": 0.053354782983131455
+        }
+      },
+      "passed": true,
+      "median_allocations_per_replay": {
+        "A": 14.0,
+        "B": 14.0
+      },
+      "median_allocated_bytes_per_replay": {
+        "A": 29456.0,
+        "B": 29568.0
+      }
+    },
+    "2": {
+      "exact_replays": 64,
+      "aggregate_tok_s": {
+        "A": 3.3427987424429713,
+        "B": 4.0891600194175854
+      },
+      "median_paired_time_ratio": 0.8543257648605236,
+      "wave_ratios": [
+        0.8703912030160845,
+        0.7847036838165519
+      ],
+      "wins": 8,
+      "separated_rounds": 7,
+      "repeat": {
+        "A": {
+          "median_ratio": 0.9752890228951729,
+          "median_abs_from_one": 0.06122978923620942
+        },
+        "B": {
+          "median_ratio": 0.9924840950580566,
+          "median_abs_from_one": 0.03160249890238831
+        }
+      },
+      "passed": true,
+      "median_allocations_per_replay": {
+        "A": 14.0,
+        "B": 14.0
+      },
+      "median_allocated_bytes_per_replay": {
+        "A": 29456.0,
+        "B": 29568.0
+      }
+    }
+  },
+  "head_shape": [
+    128256,
+    3072
+  ],
+  "rss_after_cases_kib": [
+    {
+      "A": 2174128,
+      "B": 2174368
+    },
+    {
+      "B": 2175440,
+      "A": 2157216
+    }
+  ],
+  "min_free_percent": 46,
+  "new_swapouts": 0,
+  "profile_sha256": {
+    "A-2": "079c312635065662e219960f2d62d4a3496762a6b39855e8dcd591a4b30bfc69",
+    "B-2": "42b0f34a4b97f20aad9e74cd20639a1db0ea3d0ee1e6b57d9e22e04868b79417",
+    "A-1": "aff2cc7f231abc785cc42490ee4a78d088e975555668f4183b39287318cc66cd",
+    "B-1": "14c5afd6aab9b77412cb997dec14ced38c33df0951df2624350cccd5cfcf9303"
+  },
+  "passed": true
+}

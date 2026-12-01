@@ -30,12 +30,14 @@ func contextSweepTimingFrom(ctx context.Context) *contextSweepTiming {
 
 // The caller records the elapsed interval after workers join. Workers never
 // write to the timer. A nil timer bypasses the clock calls.
-func contextSweepTimedProjection(timing *contextSweepTiming, output bool, e *kernelExecutor, y, x []float32, param *Param, rows int) {
+func contextSweepTimedProjection(timing *contextSweepTiming, output bool,
+	project func(*kernelExecutor, []float32, []float32, *Param, int),
+	e *kernelExecutor, y, x []float32, param *Param, rows int) {
 	var started time.Time
 	if timing != nil {
 		started = time.Now()
 	}
-	linearIntoWithExecutor(e, y, x, param, rows)
+	project(e, y, x, param, rows)
 	if timing != nil {
 		elapsed := time.Since(started)
 		span := &timing.LayerProjections

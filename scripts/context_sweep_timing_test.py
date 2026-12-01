@@ -19,11 +19,15 @@ class ContextStageTests(unittest.TestCase):
             modified = source.read_text()
             self.assertTrue(modified.startswith(original[:start]))
             self.assertTrue(modified.endswith(original[end:]))
-            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false,'), 7)
-            self.assertEqual(modified.count('contextSweepTimedProjection(timing, true,'), 1)
+            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false, linearIntoWithExecutor,'), 7)
+            self.assertEqual(modified.count('contextSweepTimedProjection(timing, true, linearHeadInto,'), 1)
             self.assertEqual(modified.count('contextSweepTimedAttention(timing,'), 1)
             with self.assertRaises(ValueError):
                 instrument_context_sweep(source)
+            legacy = original.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
+            source.write_text(legacy)
+            instrument_context_sweep(source)
+            self.assertEqual(source.read_text().count('contextSweepTimedProjection(timing, true, linearIntoWithExecutor,'), 1)
 
     @staticmethod
     def samples():

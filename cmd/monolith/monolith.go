@@ -4220,6 +4220,31 @@ func linearFP32Range(job *fp32Kernel, lo, hi int) {
 	}
 }
 
+// Darwin arm64 registers its Q8 vocabulary kernel at startup. Keep the
+// portable path for other projections, small heads, partial blocks and batches.
+var q8NativeHead func(*kernelExecutor, []float32, []float32, *Param, int)
+
+func linearHeadInto(e *kernelExecutor, y, x []float32, head *Param, rows int) {
+	if q8NativeHead != nil && head.Q8 != nil && (rows == 1 || rows == 2) &&
+		head.Rows >= 32<<10 && head.Cols >= 768 && head.Cols%q8Block == 0 &&
+		q8HeadInputsFit(x[:rows*head.Cols]) {
+		q8NativeHead(e, y, x, head, rows)
+		return
+	}
+	linearIntoWithExecutor(e, y, x, head, rows)
+}
+
+// The native dot uses FP32 partial sums. Keep nonfinite activations on the
+// portable path as well so its NaN propagation stays authoritative.
+func q8HeadInputsFit(x []float32) bool {
+	for _, v := range x {
+		if math.Float32bits(v)&0x7fffffff > math.Float32bits(q8NarrowLimit) {
+			return false
+		}
+	}
+	return true
+}
+
 // Decode reads one byte per weight, with no full matrix dequantization.
 // Four-row tiles reuse each integer conversion across prompt/session rows.
 func linearQ8Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
@@ -4491,12 +4516,13 @@ func dotQ8PairBlock64(x0, x1 *[64]float32, w *[64]int8) (float32, float32) {
 	return (a0 + b0) + (c0 + d0), (a1 + b1) + (c1 + d1)
 }
 
+const q8NarrowLimit = float32(math.MaxFloat32 / (2 * q8Block * 127))
+
 // Integer partial sums precede the block scale. A rare, very large activation
 // can overflow them even when the scaled result is finite. The factor of two
 // leaves rounding headroom; ordinary activations only pay one input scan.
 func q8NeedsWideSum(x []float32) bool {
-	const limit = float32(math.MaxFloat32 / (2 * q8Block * 127))
-	limitBits := math.Float32bits(limit)
+	limitBits := math.Float32bits(q8NarrowLimit)
 	for _, v := range x {
 		magnitude := math.Float32bits(v) & 0x7fffffff
 		if magnitude > limitBits && magnitude <= 0x7f800000 {
@@ -8643,7 +8669,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if m.output != nil {
 			head = m.output
 		}
-		linearIntoWithExecutor(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
+		linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
 	}
 	// Expand backwards: each compact source index is <= its destination index.
 	// Clearing unused rows also prevents a later caller from seeing stale logits.

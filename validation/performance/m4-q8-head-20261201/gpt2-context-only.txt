@@ -1,0 +1,20 @@
+=== RUN   TestHFResidentHeadPerf
+--- FAIL: TestHFResidentHeadPerf (1.07s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x2 addr=0x21 pc=0x102241394]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x1024de020, 0x10256c400})
+	testing/testing.go:2123 +0x1a0
+testing.tRunner.func1()
+	testing/testing.go:2126 +0x2c8
+panic({0x1024de020?, 0x10256c400?})
+	runtime/panic.go:859 +0x120
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionProbeRoutes(...)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/attention_probe_test.go:21
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.TestHFResidentHeadPerf(0x280f178b2248)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/resident_test.go:261 +0x874
+testing.tRunner(0x280f178b2248, 0x102512430)
+	testing/testing.go:2193 +0xc4
+created by testing.(*T).Run in goroutine 1
+	testing/testing.go:2258 +0x3b8

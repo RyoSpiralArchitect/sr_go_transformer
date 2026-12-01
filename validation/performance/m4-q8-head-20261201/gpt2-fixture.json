@@ -1,0 +1,18 @@
+{
+  "context": 1024,
+  "fixture": "cmd/monolith/resident_test.go",
+  "observer": "cmd/monolith/attention_probe_test.go",
+  "script_sha256": "b60acf1117f64faaeac91183238cff60c1c82afcfabbb59f4564377d242619fc",
+  "builds": {
+    "A": {
+      "fixture_sha256": "33b63705f9c9f1935d693625b1025e90942bae2f7529ad046275b1ca68a1f458",
+      "observer_sha256": "b8c0563f435e47ec6758cf4c79f62e3b8f4ba664b33eb2b37be3fbbaff1edca1",
+      "binary_sha256": "be0dd1544422b5c20eaff0d67af57be9fa1be3670f50ecc5c25aeaa110c27048"
+    },
+    "B": {
+      "fixture_sha256": "211ab4a9239bc24aaea1bddf81d8c90696ad3ed79e77871302c4d3d972b5c42c",
+      "observer_sha256": "b8c0563f435e47ec6758cf4c79f62e3b8f4ba664b33eb2b37be3fbbaff1edca1",
+      "binary_sha256": "0a59072625a76225ec918083281180b80f90e98b4c759cad384d0645d028a3f4"
+    }
+  }
+}

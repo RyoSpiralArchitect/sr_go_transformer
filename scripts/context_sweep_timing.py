@@ -30,12 +30,16 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
         replace_once(gate, gate+'(timing == nil || !timing.referenceKV) && ')
     replace_once('w.attend(executor, c, l, n, attention)',
                  'contextSweepTimedAttention(timing, w, executor, c, l, n, attention)')
-    replace_once('linearIntoWithExecutor(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)',
-                 'contextSweepTimedProjection(timing, true, executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)')
+    head_args = 'executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads'
+    heads = [fn for fn in ('linearHeadInto', 'linearIntoWithExecutor') if f'{fn}({head_args})' in body]
+    if len(heads) != 1:
+        raise ValueError('context sweep expected one output projection')
+    head = heads[0]
+    replace_once(f'{head}({head_args})', f'contextSweepTimedProjection(timing, true, {head}, {head_args})')
     layer_call = 'linearIntoWithExecutor(executor, '
     if body.count(layer_call) != 7:
         raise ValueError('context sweep expected seven layer projection call sites')
-    body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, executor, ')
+    body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, executor, ')
     runtime.write_text(text[:start]+body+text[end:])
 
 

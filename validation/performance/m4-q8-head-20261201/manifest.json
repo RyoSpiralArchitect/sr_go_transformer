@@ -1,0 +1,88 @@
+{
+  "builds": {
+    "A": {
+      "runtime": "3d3da392ff56113ab1e1f793537b0ef352181a29",
+      "go": "go version go1.27.1 darwin/arm64",
+      "sources": {
+        "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+        "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f",
+        "cmd/monolith/inference_perf_test.go": "64fdabaf8000c0417cefdf1cab3dc10f26f3bf436b5ee8815d3fa4423b1635a9",
+        "cmd/monolith/monolith.go": "8d487479ea872afd9dd4bff6c21ad71c3e54a449f42c5c24683c009e23d289ec",
+        "cmd/monolith/q4_ffn_darwin_arm64.go": "f71cf9bc6e008d88ec823777615d1c4831b47e6f8779db49713fac9920f73c42",
+        "cmd/monolith/q4_ffn_darwin_arm64.s": "def454570dc689762b6619b94877d02054c1bf170fe1a8b1f50d2c904940e3cd",
+        "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+        "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+        "cmd/monolith/resident_test.go": "8be1d23b6881fdfc498c7cc077a8a5627b981a8045bd8b33d9bc39c7fe07dab3",
+        "cmd/monolith/attention_probe_test.go": "ffb904e71629100e258afd93832ca0bc6b8e20e5e65ac2c778ad22dbb17a407c",
+        "cmd/monolith/profile_test.go": "d2c16a382283004cb8dac885ee8ce51dd4c56040e01a8821b61c71fc7634ec2d"
+      },
+      "sha256": "03bfcd09df6e005a3a65e4fce1f9bdf290c50636e0e34aae770f9128788fc401"
+    },
+    "B": {
+      "runtime": "7e48c4528d0fe38d7e289536a931be029184207e",
+      "go": "go version go1.27.1 darwin/arm64",
+      "sources": {
+        "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+        "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f",
+        "cmd/monolith/inference_perf_test.go": "64fdabaf8000c0417cefdf1cab3dc10f26f3bf436b5ee8815d3fa4423b1635a9",
+        "cmd/monolith/monolith.go": "b6eb59ffaec26c57034ecd67fa4c1068b9dc07aaaba28f42e2b41f529b10b33c",
+        "cmd/monolith/q4_ffn_darwin_arm64.go": "f71cf9bc6e008d88ec823777615d1c4831b47e6f8779db49713fac9920f73c42",
+        "cmd/monolith/q4_ffn_darwin_arm64.s": "def454570dc689762b6619b94877d02054c1bf170fe1a8b1f50d2c904940e3cd",
+        "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+        "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+        "cmd/monolith/q8_head_darwin_arm64.go": "4fc7d862438e96ed6a51f0febbe02b07884000289b0c40e8ff7503ffff746f21",
+        "cmd/monolith/q8_head_darwin_arm64.s": "b76986a424e95e67730fe00397c96340ca16026efb3dd9a46cc17e94d63909b8",
+        "cmd/monolith/resident_test.go": "16ad391473878499dca0ae6e4d3f709ccf2e06bc5e11206ec212810155d8740d",
+        "cmd/monolith/attention_probe_test.go": "ffb904e71629100e258afd93832ca0bc6b8e20e5e65ac2c778ad22dbb17a407c",
+        "cmd/monolith/profile_test.go": "d2c16a382283004cb8dac885ee8ce51dd4c56040e01a8821b61c71fc7634ec2d"
+      },
+      "sha256": "579f807e894d0238416dfdf367f5ab01f6c5bda87ad7fd6f1d3cb0932230e4d3"
+    }
+  },
+  "inputs": {
+    "validation/performance/m4-q8-head-20261201/protocol.json": "074f849f4c44d29839858d5fb30525ee38ff39596784532614f4324b1773c09f",
+    "validation/performance/m4-q8-head-20261201/build.py": "c3f11776bbdd930b88563b632890c3169815d206a089c4a85ae0a3fbaa9291fd",
+    "validation/performance/m4-q8-head-20261201/measure.py": "86d26b6f35836f979d76ba5ea72f4fac811395bc1b66e2683f0d76974cd2d9a5",
+    "validation/performance/q4-intel-avx2-20261125/profile_test.go.txt": "d2c16a382283004cb8dac885ee8ce51dd4c56040e01a8821b61c71fc7634ec2d",
+    "validation/hf/model-profiles.json": "7362b51dc483d5cab15eb961b64889e7bae2926c71a262a88eaed229f5497c6e",
+    "validation/quality/corpus.json": "af7b705a420ffe50fd0c97622d0339d988f0656de4b0c104c4f09a095c9354bb",
+    "validation/performance/q8-compact-head-20261118/resident_test.go.txt": "43037033772fba795d0ba9239b77e83f238e34ac5ba2e7db6d4a97b4625b04eb",
+    "validation/performance/q4-attention-neon-20261124/probe_test.go.txt": "ffb904e71629100e258afd93832ca0bc6b8e20e5e65ac2c778ad22dbb17a407c",
+    "validation/performance/q4-attention-neon-20261124/probe.py": "d52c6d1c5b478c9446074ef9cf24fac98d02b938d5a2a2afffa50cc7b394760b",
+    "validation/performance/q8-compact-head-20261118/run.py": "03d74616434ff8b35958c2edbf3bb1fd9570db6e6dd501105ca2580bb27cfeec",
+    "scripts/compare_inference.py": "1191d585ccc1dbbd3394ab9d78172a9ea9b802b6d8b5b7b6a933dc08cd7a1a94",
+    "scripts/quant_quality.py": "f8e7d73111d7cc7580e19bcbf9e25a0089ffa432670387673b2443a1745073de"
+  },
+  "models": {
+    "qwen25": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+        "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      }
+    },
+    "gpt2": {
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "files": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "tokenizer_config.json": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+      }
+    },
+    "llama32-3b": {
+      "revision": "60a99aaf43164077157d64bf909b7b61143c6a6d",
+      "files": {
+        "tokenizer_config.json": "8004530facf809ac432114de2a4dcc65fcb632da5ec16d666091aeb6a2ee444a",
+        "model-00001-of-00002.safetensors": "53c5d0d0bf614dd47699da0c3381565d9c29ffd20830dd0c0c41aec063ff0844",
+        "config.json": "3ac8521f7b26049f57889a2a16c4ad9c30f32ed17c003d6899dc916300be6d63",
+        "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+        "model-00002-of-00002.safetensors": "27918a4050dd52d318aadaa0f743d6aab0043a7ebc269ffda573c024541e4ff2",
+        "model.safetensors.index.json": "de5995e586fc98a942b576a6752034a6d0a741d2dece5f61e697d99c8bb99b3d"
+      }
+    }
+  }
+}
