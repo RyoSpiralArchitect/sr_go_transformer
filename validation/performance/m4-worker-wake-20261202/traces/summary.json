@@ -1,0 +1,386 @@
+{
+  "A-1": {
+    "raw_sha256": "3bea3d17cdce85a511d4cf0706237fce12d855ebd935e11b0ed5ef50501eacef",
+    "packed_sha256": "373400f0cdebedf793c751348130f90e912347b10e5d8585952bb7fdc1f61609",
+    "measured_forwards": 7,
+    "observed_workers": 4,
+    "totals": {
+      "calls": 1575,
+      "submitted": 6300,
+      "acknowledged": 6300,
+      "worker_wakes": 6300,
+      "owner_wakes": 6070
+    },
+    "projections": [
+      {
+        "role": "attention",
+        "tiles": 4,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 706
+      },
+      {
+        "role": "down",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 764
+      },
+      {
+        "role": "gate",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 769
+      },
+      {
+        "role": "head",
+        "tiles": 4008,
+        "calls": 7,
+        "submitted": 28,
+        "acknowledged": 28,
+        "worker_wakes": 28,
+        "owner_wakes": 28
+      },
+      {
+        "role": "k",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 757
+      },
+      {
+        "role": "o",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 767
+      },
+      {
+        "role": "q",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 757
+      },
+      {
+        "role": "up",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 769
+      },
+      {
+        "role": "v",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 753
+      }
+    ]
+  },
+  "B-1": {
+    "raw_sha256": "79cc169e52760c8e01efe0bb6fe9160557e0ab4864f4c706388a874bae52bb1b",
+    "packed_sha256": "83a123c1bec3475a190dec85396db2572bf21ff5df4c520927e7fe6eeec34d22",
+    "measured_forwards": 7,
+    "observed_workers": 4,
+    "totals": {
+      "calls": 1575,
+      "submitted": 4928,
+      "acknowledged": 4928,
+      "worker_wakes": 4928,
+      "owner_wakes": 4056
+    },
+    "projections": [
+      {
+        "role": "attention",
+        "tiles": 4,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 716
+      },
+      {
+        "role": "down",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 445
+      },
+      {
+        "role": "gate",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 407
+      },
+      {
+        "role": "head",
+        "tiles": 4008,
+        "calls": 7,
+        "submitted": 28,
+        "acknowledged": 28,
+        "worker_wakes": 28,
+        "owner_wakes": 27
+      },
+      {
+        "role": "k",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 524
+      },
+      {
+        "role": "o",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 510
+      },
+      {
+        "role": "q",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 488
+      },
+      {
+        "role": "up",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 406
+      },
+      {
+        "role": "v",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 588,
+        "acknowledged": 588,
+        "worker_wakes": 588,
+        "owner_wakes": 533
+      }
+    ]
+  },
+  "A-2": {
+    "raw_sha256": "1fde0eafdaeb693623febfbe16b91f36760b8b8797787774b885009981cf0902",
+    "packed_sha256": "59a40673eedd03f10f30a7cded43852920fab9a4bc4f4957f99c7ba0b213a2c9",
+    "measured_forwards": 7,
+    "observed_workers": 4,
+    "totals": {
+      "calls": 1575,
+      "submitted": 6300,
+      "acknowledged": 6300,
+      "worker_wakes": 6300,
+      "owner_wakes": 6121
+    },
+    "projections": [
+      {
+        "role": "attention",
+        "tiles": 4,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 754
+      },
+      {
+        "role": "down",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 764
+      },
+      {
+        "role": "gate",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 767
+      },
+      {
+        "role": "head",
+        "tiles": 4008,
+        "calls": 7,
+        "submitted": 28,
+        "acknowledged": 28,
+        "worker_wakes": 28,
+        "owner_wakes": 28
+      },
+      {
+        "role": "k",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 765
+      },
+      {
+        "role": "o",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 762
+      },
+      {
+        "role": "q",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 763
+      },
+      {
+        "role": "up",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 757
+      },
+      {
+        "role": "v",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 761
+      }
+    ]
+  },
+  "B-2": {
+    "raw_sha256": "1ce51877105ce4c26c644397c4d8ffa3119a4faab0ed011c87abf5a0cb50ba84",
+    "packed_sha256": "f6eeba07f4b2c89a77db779a84aeadc1773fbda6e819a91a4836be67434aea5e",
+    "measured_forwards": 7,
+    "observed_workers": 4,
+    "totals": {
+      "calls": 1575,
+      "submitted": 6300,
+      "acknowledged": 6300,
+      "worker_wakes": 6300,
+      "owner_wakes": 6066
+    },
+    "projections": [
+      {
+        "role": "attention",
+        "tiles": 4,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 751
+      },
+      {
+        "role": "down",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 764
+      },
+      {
+        "role": "gate",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 752
+      },
+      {
+        "role": "head",
+        "tiles": 4008,
+        "calls": 7,
+        "submitted": 28,
+        "acknowledged": 28,
+        "worker_wakes": 28,
+        "owner_wakes": 28
+      },
+      {
+        "role": "k",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 750
+      },
+      {
+        "role": "o",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 759
+      },
+      {
+        "role": "q",
+        "tiles": 96,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 750
+      },
+      {
+        "role": "up",
+        "tiles": 256,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 763
+      },
+      {
+        "role": "v",
+        "tiles": 32,
+        "calls": 196,
+        "submitted": 784,
+        "acknowledged": 784,
+        "worker_wakes": 784,
+        "owner_wakes": 749
+      }
+    ]
+  }
+}

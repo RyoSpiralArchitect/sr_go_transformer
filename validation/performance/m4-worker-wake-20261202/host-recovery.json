@@ -1,0 +1,16 @@
+{
+  "first_llama_stderr_excerpt": [
+    "File \"trial.py\", line 169, in run",
+    "    emit(\"warm\", wave=wave, sessions=n, arm=arm, result=warm, memory=memory())",
+    "  File \"trial.py\", line 114, in emit",
+    "    print(json.dumps(dict(event=ev, **fields), separators=(\",\", \":\"), allow_nan=False), file=log)",
+    "OSError: [Errno 28] No space left on device"
+  ],
+  "working_directory_prefix_removed": true,
+  "post_restart_preflight": {
+    "boot": "{ sec = 1796146912, usec = 769421 } Wed Dec  2 02:41:52 2026",
+    "free_disk_bytes": 3878588416,
+    "free_memory": "The system has 25769803776 (1572864 pages with a page size of 16384).\nSystem-wide memory free percentage: 90%",
+    "swapouts": "Swapouts:                                     0."
+  }
+}

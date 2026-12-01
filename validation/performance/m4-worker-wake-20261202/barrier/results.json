@@ -1,0 +1,101 @@
+{
+  "screen_passed": false,
+  "models": {
+    "llama32-3b": {
+      "journal_sha256": "b3083db44c9c18d27d2eb2ac5879b9ecbcee8b38e24fbf1df9dc41df60b56fb5",
+      "min_free_percent": 85,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 2234720,
+          "B": 2235248
+        },
+        {
+          "B": 2254848,
+          "A": 2254928
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 12.105821327783772,
+            "B": 12.139888933433674
+          },
+          "median_paired_time_ratio": 1.0112679120185466,
+          "wave_ratios": [
+            1.0256768264770497,
+            0.9978442008695978
+          ],
+          "wins": 3,
+          "separated_rounds": 0,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9934585841162475,
+              "median_abs_from_one": 0.025574479057923538
+            },
+            "B": {
+              "median_ratio": 1.004589635333749,
+              "median_abs_from_one": 0.03425373624264022
+            }
+          },
+          "passed": false,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "target_timing": false,
+            "above_repeat_deviation": false
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 15.015424256867618,
+            "B": 15.056431284445615
+          },
+          "median_paired_time_ratio": 1.0031838488061697,
+          "wave_ratios": [
+            1.0008171022975603,
+            1.0031838488061697
+          ],
+          "wins": 3,
+          "separated_rounds": 3,
+          "repeat": {
+            "A": {
+              "median_ratio": 1.0040452331993652,
+              "median_abs_from_one": 0.006661928230366765
+            },
+            "B": {
+              "median_ratio": 1.010659637710968,
+              "median_abs_from_one": 0.02148245840430063
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        }
+      },
+      "passed": false
+    }
+  }
+}

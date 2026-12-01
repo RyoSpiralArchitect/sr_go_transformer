@@ -1,0 +1,59 @@
+{
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "base": "21190ef30831a3c702fb32fbe3cad4d26bd3eeef",
+  "candidate": "6880d9e3815056e8793387b208da7d171cb69b99",
+  "workers": 4,
+  "prefix": 128,
+  "steps": 7,
+  "kv": "f16",
+  "weight_format": "q4-mixed",
+  "replays_per_sample": 2,
+  "waves": [
+    {
+      "load": "AB",
+      "sessions": [
+        1,
+        2
+      ],
+      "orders": [
+        "AabB",
+        "aBAb",
+        "BbaA",
+        "bABa"
+      ]
+    },
+    {
+      "load": "BA",
+      "sessions": [
+        2,
+        1
+      ],
+      "orders": [
+        "bABa",
+        "BbaA",
+        "aBAb",
+        "AabB"
+      ]
+    }
+  ],
+  "models": {
+    "llama32-3b": "05b1cac7efe65ea55a7daa108e481da4318838389d0973b999fd39edc91a0c3d",
+    "qwen25": "b76c36eab7c7b083f965e171852fb2b2eaa7db81e4327e4cfc67f6b1fd56af83",
+    "gpt2": "c8885075dce3d575d432f1ecf0d3811838c495405e0155f0da4c501c493758a0"
+  },
+  "decision": {
+    "min_free_percent": 30,
+    "max_new_swapouts": 0,
+    "target": "llama32-3b/1",
+    "target_max_median_ratio": 0.97,
+    "target_min_wins": 7,
+    "target_min_separated": 6,
+    "target_max_wave_ratio_exclusive": 1,
+    "target_beats_median_absolute_repeat_deviation": true,
+    "guard_max_median_ratio": 1.05,
+    "guard_max_wave_ratio": 1.08,
+    "require_unchanged_median_allocations": true,
+    "require_exact_golden_signatures": true
+  }
+}
