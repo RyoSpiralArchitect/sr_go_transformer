@@ -1,0 +1,564 @@
+{
+  "resident": {
+    "blocks": {
+      "llama-first": {
+        "journal_sha256": "66b3d408d08416da8fd0f80ce12d9de2c4b34c8d7b27a20b5753283fc5214411",
+        "min_free_percent": 64,
+        "new_swapouts": 0,
+        "rss_after_cases_kib": [
+          {
+            "A": 2179360,
+            "B": 2232160
+          },
+          {
+            "B": 2185840,
+            "A": 2160192
+          }
+        ],
+        "sessions": {
+          "1": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 7.916188322838535,
+              "B": 8.221990122843307
+            },
+            "median_paired_time_ratio": 0.971566541088372,
+            "wave_ratios": [
+              1.019798840139416,
+              0.8722934671481104
+            ],
+            "wins": 5,
+            "separated_rounds": 2,
+            "repeat": {
+              "A": {
+                "median_ratio": 1.0098741693592297,
+                "median_abs_from_one": 0.036410406773653536
+              },
+              "B": {
+                "median_ratio": 0.9872344255905837,
+                "median_abs_from_one": 0.0367690987787751
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": true,
+              "control_waves": true
+            }
+          },
+          "2": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 10.89352133154448,
+              "B": 10.686351462512311
+            },
+            "median_paired_time_ratio": 1.0058990779828445,
+            "wave_ratios": [
+              1.0058990779828445,
+              1.0039891345542193
+            ],
+            "wins": 4,
+            "separated_rounds": 1,
+            "repeat": {
+              "A": {
+                "median_ratio": 0.990625917542227,
+                "median_abs_from_one": 0.0256427081701201
+              },
+              "B": {
+                "median_ratio": 1.0233863379797812,
+                "median_abs_from_one": 0.047782114265891185
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true
+            }
+          }
+        }
+      },
+      "qwen": {
+        "journal_sha256": "322cfc277da66587253da25068019a16c9e1f62cd7ede3477ebe44e66d4d3f2a",
+        "min_free_percent": 78,
+        "new_swapouts": 0,
+        "rss_after_cases_kib": [
+          {
+            "A": 519168,
+            "B": 519104
+          },
+          {
+            "B": 523472,
+            "A": 522944
+          }
+        ],
+        "sessions": {
+          "1": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 32.70131058359895,
+              "B": 32.90475451028935
+            },
+            "median_paired_time_ratio": 1.0278353270346914,
+            "wave_ratios": [
+              1.0223931010158471,
+              1.0278353270346914
+            ],
+            "wins": 3,
+            "separated_rounds": 1,
+            "repeat": {
+              "A": {
+                "median_ratio": 1.0166603152063611,
+                "median_abs_from_one": 0.039831900563601585
+              },
+              "B": {
+                "median_ratio": 1.0231258077744303,
+                "median_abs_from_one": 0.051766257685563644
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": true,
+              "control_waves": true
+            }
+          },
+          "2": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 60.3566072856109,
+              "B": 57.19378029768798
+            },
+            "median_paired_time_ratio": 1.0321042581349644,
+            "wave_ratios": [
+              1.0174387902099329,
+              1.096596948625706
+            ],
+            "wins": 1,
+            "separated_rounds": 1,
+            "repeat": {
+              "A": {
+                "median_ratio": 0.9204814548290283,
+                "median_abs_from_one": 0.07951854517097173
+              },
+              "B": {
+                "median_ratio": 1.0607270164683666,
+                "median_abs_from_one": 0.08498321664570191
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": false,
+              "control_waves": false
+            }
+          }
+        }
+      },
+      "llama-second": {
+        "journal_sha256": "4d22fd000980a8a076be82e94763c64c04f3182db892d58b0f49baeb853a14de",
+        "min_free_percent": 60,
+        "new_swapouts": 0,
+        "rss_after_cases_kib": [
+          {
+            "A": 2149264,
+            "B": 2176368
+          },
+          {
+            "B": 2160224,
+            "A": 2163264
+          }
+        ],
+        "sessions": {
+          "1": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 10.193648442866685,
+              "B": 9.728208224542026
+            },
+            "median_paired_time_ratio": 1.0504581715689514,
+            "wave_ratios": [
+              1.0259244161103669,
+              1.065292999843583
+            ],
+            "wins": 1,
+            "separated_rounds": 1,
+            "repeat": {
+              "A": {
+                "median_ratio": 1.0691040026156262,
+                "median_abs_from_one": 0.08052971648495622
+              },
+              "B": {
+                "median_ratio": 0.9998595622756496,
+                "median_abs_from_one": 0.04559500600502542
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": false,
+              "control_waves": false
+            }
+          },
+          "2": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 10.500609315690614,
+              "B": 10.415083637124987
+            },
+            "median_paired_time_ratio": 1.0365371756693356,
+            "wave_ratios": [
+              1.0372592596220622,
+              0.9610128535331726
+            ],
+            "wins": 3,
+            "separated_rounds": 2,
+            "repeat": {
+              "A": {
+                "median_ratio": 0.9653326098739584,
+                "median_abs_from_one": 0.09726945026421951
+              },
+              "B": {
+                "median_ratio": 1.03663278616263,
+                "median_abs_from_one": 0.08550178679010256
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true
+            }
+          }
+        }
+      },
+      "gpt2": {
+        "journal_sha256": "505c64b96b1227389b50cbaa2b83b70605f8295bc3f4d0ee030a117d17832788",
+        "min_free_percent": 75,
+        "new_swapouts": 0,
+        "rss_after_cases_kib": [
+          {
+            "A": 149616,
+            "B": 149904
+          },
+          {
+            "B": 153360,
+            "A": 149728
+          }
+        ],
+        "sessions": {
+          "1": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 151.444081697414,
+              "B": 149.27977083475218
+            },
+            "median_paired_time_ratio": 1.0084711926718382,
+            "wave_ratios": [
+              1.0003890836184701,
+              1.0165735098169237
+            ],
+            "wins": 3,
+            "separated_rounds": 1,
+            "repeat": {
+              "A": {
+                "median_ratio": 1.0334413885359086,
+                "median_abs_from_one": 0.03510562158539554
+              },
+              "B": {
+                "median_ratio": 0.9946383029307946,
+                "median_abs_from_one": 0.03388933609891004
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": true,
+              "control_waves": true
+            }
+          },
+          "2": {
+            "exact_replays": 64,
+            "aggregate_tok_s": {
+              "A": 238.13528203554972,
+              "B": 226.88765048487068
+            },
+            "median_paired_time_ratio": 1.0274292395076947,
+            "wave_ratios": [
+              1.0850525110755664,
+              0.9806207829952938
+            ],
+            "wins": 3,
+            "separated_rounds": 0,
+            "repeat": {
+              "A": {
+                "median_ratio": 1.0486808337832372,
+                "median_abs_from_one": 0.04868083378323729
+              },
+              "B": {
+                "median_ratio": 1.0212012920986329,
+                "median_abs_from_one": 0.051421962615646244
+              }
+            },
+            "median_allocations": {
+              "A": 14.0,
+              "B": 14.0
+            },
+            "median_allocated_bytes": {
+              "A": 29568.0,
+              "B": 29568.0
+            },
+            "checks": {
+              "exact_memory": true,
+              "equal_allocations": true,
+              "equal_bytes": true,
+              "control_median": true,
+              "control_waves": false
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "exact_replays": 128,
+      "aggregate_tok_s": {
+        "A": 10.87340880382106,
+        "B": 10.581498139413952
+      },
+      "median_paired_time_ratio": 1.0194035912456563,
+      "wave_ratios": [
+        1.0058990779828445,
+        1.0039891345542193,
+        1.0372592596220622,
+        0.9610128535331726
+      ],
+      "wins": 7,
+      "separated_rounds": 3,
+      "repeat": {
+        "A": {
+          "median_ratio": 0.9778257908780494,
+          "median_abs_from_one": 0.06169698307222615
+        },
+        "B": {
+          "median_ratio": 1.0233863379797812,
+          "median_abs_from_one": 0.06473311899949019
+        }
+      },
+      "passed": false
+    },
+    "resident_passed": false
+  },
+  "micro": {
+    "cases": {
+      "GateUp/rows1/workers1": {
+        "median_ratio": 1.1553050612078666,
+        "wins": 3,
+        "rounds": [
+          0.8956703236484954,
+          0.8893826637653136,
+          1.3025618797052287,
+          1.1191682786510062,
+          0.8711480764998204,
+          1.2364146155595543,
+          1.5407231086592852,
+          1.191441843764727
+        ]
+      },
+      "GateUp/rows1/workers4": {
+        "median_ratio": 1.0119676658977297,
+        "wins": 2,
+        "rounds": [
+          1.0423068083058602,
+          1.00934506124694,
+          1.211865676861131,
+          1.0145902705485197,
+          0.9183957325167491,
+          1.0062446485795506,
+          1.3875863181181276,
+          0.5448323755964598
+        ]
+      },
+      "GateUp/rows2/workers1": {
+        "median_ratio": 0.9777451962466487,
+        "wins": 5,
+        "rounds": [
+          0.8794834979084372,
+          1.0227589680473195,
+          1.0535310220144267,
+          0.9860169086651636,
+          0.9694734838281338,
+          0.9319119739892803,
+          2.0228942012379205,
+          0.8620605476646991
+        ]
+      },
+      "GateUp/rows2/workers4": {
+        "median_ratio": 1.0110166459549026,
+        "wins": 3,
+        "rounds": [
+          0.5768903443724379,
+          1.1385779798034055,
+          1.0420978578097557,
+          1.000441432086686,
+          1.021591859823119,
+          0.8701772940835961,
+          1.1368701186385781,
+          0.8190725380653389
+        ]
+      },
+      "Down/rows1/workers1": {
+        "median_ratio": 1.0064337659303755,
+        "wins": 4,
+        "rounds": [
+          0.8372778335621905,
+          1.3022791918551313,
+          1.2862321656782059,
+          0.9901847528270271,
+          1.022682779033724,
+          0.7959402307591145,
+          1.1100332721676587,
+          0.8640942199430317
+        ]
+      },
+      "Down/rows1/workers4": {
+        "median_ratio": 1.0561658600097599,
+        "wins": 3,
+        "rounds": [
+          0.9250662461431614,
+          1.1572407719168907,
+          1.1582873251298367,
+          0.9149776233495484,
+          1.517662013804969,
+          1.0956351685638674,
+          1.0166965514556525,
+          0.9740258005654918
+        ]
+      },
+      "Down/rows2/workers1": {
+        "median_ratio": 1.0741562028340867,
+        "wins": 0,
+        "rounds": [
+          1.0246894361324554,
+          1.034430364352467,
+          1.0874989306795175,
+          1.1204114163868812,
+          1.4033140376523061,
+          1.0067955293174826,
+          1.0608134749886562,
+          1.1104031998297275
+        ]
+      },
+      "Down/rows2/workers4": {
+        "median_ratio": 1.061532578883651,
+        "wins": 2,
+        "rounds": [
+          0.9566992382530647,
+          0.9696377950237298,
+          1.1007853704416568,
+          1.0222797873256448,
+          1.130371775423497,
+          1.3287797584157452,
+          1.0024160902791164,
+          1.6405966876044586
+        ]
+      },
+      "DownOnePrompt/rows2/workers4": {
+        "median_ratio": 1.014119071398962,
+        "wins": 4,
+        "rounds": [
+          0.9902864648743911,
+          1.0487717142163575,
+          0.995624811089418,
+          0.9457831236230834,
+          1.1714294321237735,
+          0.9684996901036438,
+          1.032613331708506,
+          2.665182787703618
+        ]
+      }
+    },
+    "sha256": "f093edbf3dedfcf515783088e61682f6e852ce0d572d4f1b58c84eb5dde820b5",
+    "max_bytes_per_op": 221,
+    "max_allocs_per_op": 0,
+    "passed": false
+  },
+  "witness": {
+    "sha256": "41853a29d8ac347de6db62da0dc66e50ad06f44c1928ce1490a29c0d48805eb2",
+    "matched": true
+  },
+  "load_control": {
+    "median_ratio": 0.9275247229356254,
+    "wins": 6,
+    "rounds": [
+      0.9200448210123857,
+      0.7290583217088014,
+      1.370765196654593,
+      0.935004624858865,
+      0.6283746261712333,
+      1.0212352235551498,
+      0.9905922914356063,
+      0.5600031229668184
+    ],
+    "sha256": "0f5304531a217b4930994c897a798124fe72dded2168ca6d65a7ade2a27e7bd5"
+  },
+  "qualified": false
+}

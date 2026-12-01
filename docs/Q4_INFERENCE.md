@@ -228,6 +228,14 @@ experiments measured [two-row FFN](../validation/performance/q4-ffn-neon-2026112
 [single-row FFN](../validation/performance/q4-ffn-single-neon-20261124/) and
 [attention versus FFN only](../validation/performance/q4-attention-neon-20261124/).
 
+A narrower [M4 experiment on two-session Down projections](../validation/performance/m4-q4-down-20261202/)
+tested 16-byte packed loads for the 8192→3072 matrix in Llama 3.2 3B.
+With four workers, the candidate took 1.94% longer per paired decode round
+at the median and won 7 of 16 rounds. Selecting only the load kernel in the
+same executable favored 16-byte reads in 6 of 8 synthetic projection rounds,
+with time ratios ranging from 0.560 to 1.371. The released kernel continues
+to use eight-byte reads for these projections.
+
 ### Linux amd64 Q4 projections
 
 Linux amd64 accepts three values for `MONOLITH_Q4_FFN_AVX2` at CLI or server startup.

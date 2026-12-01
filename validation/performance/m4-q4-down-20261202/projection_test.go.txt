@@ -1,0 +1,106 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"os"
+	"testing"
+)
+
+type projectionCase struct {
+	role                    string
+	rows, sessions, workers int
+}
+
+func (c projectionCase) name() string {
+	return fmt.Sprintf("%s/rows%d/workers%d", c.role, c.rows, c.workers)
+}
+
+func projectionCases() []projectionCase {
+	var cases []projectionCase
+	for _, role := range []string{"GateUp", "Down"} {
+		for _, rows := range []int{1, 2} {
+			for _, workers := range []int{1, 4} {
+				cases = append(cases, projectionCase{role, rows, rows, workers})
+			}
+		}
+	}
+	return append(cases, projectionCase{"DownOnePrompt", 2, 1, 4})
+}
+
+func (c projectionCase) buffers(t testing.TB) (*Param, []float32, []float32) {
+	t.Helper()
+	cols, rows := 8192, 3072
+	if c.role == "GateUp" {
+		cols, rows = rows, cols
+	}
+	w := newInferenceParamFormat(c.role, rows, cols, true, "q4")
+	selectNativeQ4(true, w)
+	if !q4AutoProjections || !w.q4Native {
+		t.Fatal("requires automatic native Q4")
+	}
+	for i := range w.Q4.Values {
+		w.Q4.Values[i] = byte(37*i + i/31)
+	}
+	for i := range w.Q4.Scales {
+		w.Q4.Scales[i] = float32(1+i%13) / 7
+	}
+	x, y := make([]float32, c.rows*cols), make([]float32, c.rows*rows)
+	for i := range x {
+		x[i] = float32(i%37-18) / 19
+	}
+	return w, x, y
+}
+
+func (c projectionCase) project(e *kernelExecutor, y, x []float32, w *Param) {
+	if c.role == "GateUp" {
+		linearIntoWithExecutor(e, y, x, w, c.rows)
+		return
+	}
+	linearDecodeDown(e, y, x, w, c.rows, c.sessions)
+}
+
+func projectionDigest(values []float32) string {
+	h := sha256.New()
+	var b [4]byte
+	for _, v := range values {
+		binary.LittleEndian.PutUint32(b[:], math.Float32bits(v))
+		h.Write(b[:])
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+func TestM4DownVectors(t *testing.T) {
+	for _, c := range projectionCases() {
+		w, x, y := c.buffers(t)
+		e := newKernelExecutor(c.workers)
+		c.project(e, y, x, w)
+		e.close()
+		t.Logf("M4VECTOR %s %s %s", c.name(), projectionDigest(x), projectionDigest(y))
+	}
+}
+
+func BenchmarkM4Down(b *testing.B) {
+	if mode := os.Getenv("M4_DOWN_BENCH_LOAD"); mode != "" {
+		selectBenchmarkLoad(b, mode)
+	}
+	for _, c := range projectionCases() {
+		b.Run(c.name(), func(b *testing.B) {
+			w, x, y := c.buffers(b)
+			e := newKernelExecutor(c.workers)
+			defer e.close()
+			c.project(e, y, x, w)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				c.project(e, y, x, w)
+			}
+			b.StopTimer()
+		})
+	}
+}
