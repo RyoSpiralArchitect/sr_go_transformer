@@ -1,0 +1,66 @@
+{
+  "base": "9723678808dc580b815b365d47de1b9b81699997",
+  "candidate": "2677cb242026067501c771a2106260450a3250e7",
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "parent_protocol_sha256": "8e1baca61bf74cd453760016550c6b5cf68bcc7b4008ba2ceed5b9604ab821e5",
+  "parent_builds_sha256": "b2a180e828c7b56933fecf410030126515d7a5a16db85431ac351d74a44e7bbd",
+  "target": "llama32-3b",
+  "target_sessions": 2,
+  "blocks": 2,
+  "workers": 4,
+  "cols": 8192,
+  "rows": 3072,
+  "candidate_executor_bytes": 128,
+  "control_models": [
+    "qwen25",
+    "gpt2"
+  ],
+  "scope": "Two ordinary, source-pinned crossovers on Llama; one crossover on each unaffected model. Each uses the parent two-wave order, two repeats, seven forwards, 128-token prefix, Q4-mixed and FP16 KV. Run all blocks once regardless of performance.",
+  "micro": {
+    "rounds": [
+      "AB",
+      "BA",
+      "BA",
+      "AB",
+      "AB",
+      "BA",
+      "BA",
+      "AB"
+    ],
+    "iterations": 24,
+    "primary": "Down/rows2/workers4",
+    "minimum_wins": 6,
+    "max_median_ratio": 1
+  },
+  "gate": {
+    "target_max_median_ratio": 0.995,
+    "target_min_faster_rounds": 13,
+    "target_min_separated_rounds": 8,
+    "target_max_wave_ratio_exclusive": 1,
+    "control_max_median_ratio": 1.03,
+    "control_max_wave_ratio": 1.05,
+    "require_identical_median_allocations_and_bytes": true,
+    "min_free_percent": 30,
+    "max_new_swapouts": 0
+  },
+  "witness": "On seven Llama forwards per arm and session count, compare every Down input/output buffer and each decode signature. Wide pair calls must be zero on A and on B with one session; B with two sessions must make 7 * 28 * 1536 calls.",
+  "order": [
+    [
+      "llama-first",
+      "llama32-3b"
+    ],
+    [
+      "qwen",
+      "qwen25"
+    ],
+    [
+      "llama-second",
+      "llama32-3b"
+    ],
+    [
+      "gpt2",
+      "gpt2"
+    ]
+  ]
+}
