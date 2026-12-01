@@ -5,15 +5,17 @@
 
 package main
 
+// A globally noncontracting build uses Go. Per-site FMA diagnostics require purego.
+var arm64FusedMulAdd = arm64MulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0
+
 func init() {
-	// A globally noncontracting build uses Go. Per-site FMA diagnostics require purego.
-	if q8HeadMulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0 {
+	if arm64FusedMulAdd {
 		q8NativeHead = linearQ8HeadNEON
 	}
 }
 
 //go:noinline
-func q8HeadMulAdd(a, b, c float32) float32 { return a*b + c }
+func arm64MulAdd(a, b, c float32) float32 { return a*b + c }
 
 func linearQ8HeadNEON(e *kernelExecutor, y, x []float32, head *Param, rows int) {
 	in, out := head.Cols, head.Rows

@@ -4,6 +4,9 @@ package main
 
 import (
 	"fmt"
+	"math"
+	"os"
+	"sync/atomic"
 	"testing"
 )
 
@@ -11,6 +14,11 @@ const testQ4NativeEnv = "MONOLITH_Q4_FFN_NEON"
 
 var testQ4NativeDot = dotQ4FFNPairNEON
 var testQ4NativeQuadDot = dotQ4FFNQuadNEON
+
+func testQ4Automatic() bool {
+	_, explicit := os.LookupEnv(testQ4NativeEnv)
+	return !explicit && arm64FusedMulAdd
+}
 
 func testQ4NativeAvailable() bool { return true }
 
@@ -49,5 +57,73 @@ func BenchmarkQ4FFNQuadNEON(b *testing.B) {
 				})
 			}
 		}
+	}
+}
+
+// Check the default loader's geometry and the actual row-count dispatch.
+func TestQ4AutomaticDecode(t *testing.T) {
+	if !testQ4Automatic() {
+		t.Skip("automatic Darwin kernel is disabled")
+	}
+	for _, tc := range []struct {
+		in, out int
+		want    bool
+	}{
+		{768, 127, false}, {704, 128, false}, {769, 128, false}, {768, 128, true}, {896, 129, true},
+	} {
+		for _, format := range []string{"q4", "q8", "f32"} {
+			w := newInferenceParamFormat("projection", tc.out, tc.in, true, format)
+			selectNativeQ4(true, w)
+			if w.q4Native != (tc.want && format == "q4") {
+				t.Fatalf("%s %dx%d: native=%t", format, tc.out, tc.in, w.q4Native)
+			}
+		}
+	}
+	const in, out = 768, 257
+	x, dense, _ := linearFixture(3, in, out)
+	w := quantizeQ4TestParam(t, dense)
+	plain := *w
+	selectNativeQ4(true, w)
+	quad, pair := q4NativeQuadDot, q4NativePairDot
+	var calls atomic.Int64
+	q4NativeQuadDot = func(x []float32, p []byte, s []float32) (float32, float32, float32, float32) {
+		calls.Add(1)
+		return quad(x, p, s)
+	}
+	q4NativePairDot = func(x, z []float32, p, q []byte, a, b []float32) (float32, float32, float32, float32) {
+		calls.Add(1)
+		return pair(x, z, p, q, a, b)
+	}
+	t.Cleanup(func() { q4NativeQuadDot, q4NativePairDot = quad, pair })
+	for _, workers := range []int{1, 4} {
+		e := newKernelExecutor(workers)
+		for _, tc := range []struct {
+			rows  int
+			value float32
+			calls int
+		}{
+			{1, 0.25, out / 4}, {2, 0.25, out / 2}, {3, 0.25, 0},
+			{2, math.MaxFloat32 / 4096, 0}, {2, float32(math.Inf(1)), 0}, {2, math.Float32frombits(0x7fc12345), 0},
+		} {
+			x[0] = tc.value
+			// Include another NaN payload in the other input row for the exceptional path.
+			x[in] = 1
+			if math.IsNaN(float64(tc.value)) {
+				x[in] = math.Float32frombits(0xffc05025)
+			}
+			want, got := make([]float32, tc.rows*out), make([]float32, tc.rows*out)
+			linearQ4Into(e, want, x, &plain, tc.rows)
+			calls.Store(0)
+			linearQ4Into(e, got, x, w, tc.rows)
+			if calls.Load() != int64(tc.calls) || !w.q4Native {
+				t.Fatalf("workers=%d rows=%d x=%g native calls=%d want=%d", workers, tc.rows, tc.value, calls.Load(), tc.calls)
+			}
+			for i := range want {
+				if math.Float32bits(got[i]) != math.Float32bits(want[i]) {
+					t.Fatalf("rows=%d index=%d got %08x want %08x", tc.rows, i, math.Float32bits(got[i]), math.Float32bits(want[i]))
+				}
+			}
+		}
+		e.close()
 	}
 }

@@ -94,7 +94,7 @@ func TestQ8HeadNEONDispatch(t *testing.T) {
 	}
 	want, got := make([]float32, 3*out), make([]float32, 3*out)
 	native := q8NativeHead
-	if (native != nil) != (q8HeadMulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0) {
+	if (native != nil) != (arm64MulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0) {
 		t.Fatal("native head registration differs from the compiler rounding convention")
 	}
 	if native == nil {
