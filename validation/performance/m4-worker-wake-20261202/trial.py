@@ -96,7 +96,7 @@ def build(fixture, out, go):
     (out / "builds.json").write_text(json.dumps(builds, indent=2) + "\n")
 
 
-def run(model, snapshot, builds, out, diagnostic):
+def run(model, snapshot, builds, out, diagnostic, *, archive=HERE, candidate_executor_bytes=None):
     if diagnostic and model != "llama32-3b":
         raise ValueError(
             "the frozen wake trace covers Llama only; GPT-2 role names require a different observer"
@@ -108,7 +108,7 @@ def run(model, snapshot, builds, out, diagnostic):
     ) != ("Darwin", "arm64", SPEC["cpu"]):
         raise ValueError("requires the protocol host")
     manifest = json.loads((builds / "builds.json").read_bytes())
-    if manifest != json.loads((HERE / "builds.json").read_bytes()):
+    if manifest != json.loads((archive / "builds.json").read_bytes()):
         raise ValueError("unexpected binaries")
     start, ready, warms = golden(model)
     out.mkdir(parents=True, exist_ok=False)
@@ -140,8 +140,8 @@ def run(model, snapshot, builds, out, diagnostic):
             cpu=SPEC["cpu"],
             revision=start["revision"],
             files=start["files"],
-            protocol=probe.sha(HERE / "protocol.json"),
-            builds=probe.sha(HERE / "builds.json"),
+            protocol=probe.sha(archive / "protocol.json"),
+            builds=probe.sha(archive / "builds.json"),
             memory=initial,
         )
         env = dict(
@@ -166,7 +166,10 @@ def run(model, snapshot, builds, out, diagnostic):
                     workers[arm] = worker
                     info = worker.receive(300)
                     emit("ready", wave=wave, arm=arm, result=info, memory=memory())
-                    if info != ready:
+                    expected = ready
+                    if arm == "B" and candidate_executor_bytes is not None:
+                        expected = dict(ready, executor_bytes=candidate_executor_bytes)
+                    if info != expected:
                         raise ValueError("runtime geometry, routing or fixture changed")
                 for n in design["sessions"]:
                     case = dict(sessions=n, prefix=SPEC["prefix"], kv=SPEC["kv"])

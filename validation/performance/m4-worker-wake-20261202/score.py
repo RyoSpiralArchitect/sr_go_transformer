@@ -17,8 +17,11 @@ PROTOCOL_SHA = "8e1baca61bf74cd453760016550c6b5cf68bcc7b4008ba2ceed5b9604ab821e5
 BUILDS_SHA = "b2a180e828c7b56933fecf410030126515d7a5a16db85431ac351d74a44e7bbd"
 
 
-def score(model, path, diagnostic=False):
-    if probe.sha(HERE / "protocol.json") != PROTOCOL_SHA or probe.sha(HERE / "builds.json") != BUILDS_SHA:
+def score(
+    model, path, diagnostic=False, *, archive=HERE, protocol_sha=PROTOCOL_SHA,
+    builds_sha=BUILDS_SHA, candidate_executor_bytes=None,
+):
+    if probe.sha(archive / "protocol.json") != protocol_sha or probe.sha(archive / "builds.json") != builds_sha:
         raise ValueError("study inputs changed")
     baseline, ready, warms = golden(model)
     rows = iter(map(json.loads, path.read_bytes().splitlines()))
@@ -54,13 +57,16 @@ def score(model, path, diagnostic=False):
         cpu=SPEC["cpu"],
         revision=baseline["revision"],
         files=baseline["files"],
-        protocol=PROTOCOL_SHA,
-        builds=BUILDS_SHA,
+        protocol=protocol_sha,
+        builds=builds_sha,
     )
     waves = SPEC["waves"][:1] if diagnostic else SPEC["waves"]
     for wave, design in enumerate(waves):
         for arm in design["load"]:
-            if take("ready", wave=wave, arm=arm)["result"] != ready:
+            expected = ready
+            if arm == "B" and candidate_executor_bytes is not None:
+                expected = dict(ready, executor_bytes=candidate_executor_bytes)
+            if take("ready", wave=wave, arm=arm)["result"] != expected:
                 raise ValueError("model, dispatch, or executor footprint differs")
         for n in design["sessions"]:
             for arm in design["load"]:

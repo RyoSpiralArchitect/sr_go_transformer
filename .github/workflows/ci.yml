@@ -56,6 +56,9 @@ jobs:
       - name: Replay the archived Apple M4 Q4 measurements
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-q4-dot-20261202
+      - name: Replay the M4 worker scheduling study
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-worker-wake-20261202
       - name: Compile isolated offline probes without model weights
         run: python3 -S scripts/check_probe_builds.py
       - name: Build without cgo

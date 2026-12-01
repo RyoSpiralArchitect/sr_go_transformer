@@ -1,0 +1,14 @@
+{
+  "reference": "21190ef30831a3c702fb32fbe3cad4d26bd3eeef",
+  "parent_protocol_sha256": "8e1baca61bf74cd453760016550c6b5cf68bcc7b4008ba2ceed5b9604ab821e5",
+  "parent_builds_sha256": "b2a180e828c7b56933fecf410030126515d7a5a16db85431ac351d74a44e7bbd",
+  "candidate": "Replace the per-job completion channel with one reusable sync.WaitGroup for every joined range group. All four partitions run on workers. The ordinary inline and fallback branches are retained.",
+  "candidate_executor_bytes": 128,
+  "first_model": "llama32-3b",
+  "conditional_controls": [
+    "qwen25",
+    "gpt2"
+  ],
+  "schedule": "Inherit the parent M4 two-wave schedule, reference signatures, timing, memory, allocation and regression limits. Run the two conditional models only if both Llama cases pass. No rerun for performance.",
+  "promotion": "A successful screen requires an architecture-scoped production implementation and independent verification before changing a default."
+}

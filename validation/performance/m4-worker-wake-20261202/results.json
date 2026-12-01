@@ -1,0 +1,311 @@
+{
+  "models": {
+    "llama32-3b": {
+      "journal_sha256": "85baa5e858e9bf7acf2403a1114994c92314ad1f6e624c8f1ef4d34508bd5914",
+      "min_free_percent": 76,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 2172832,
+          "B": 2232432
+        },
+        {
+          "B": 2255072,
+          "A": 2255232
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 12.530686579101562,
+            "B": 12.268877828358011
+          },
+          "median_paired_time_ratio": 1.017508792950022,
+          "wave_ratios": [
+            1.026946210305106,
+            1.009122813848092
+          ],
+          "wins": 0,
+          "separated_rounds": 0,
+          "repeat": {
+            "A": {
+              "median_ratio": 1.0032689595893196,
+              "median_abs_from_one": 0.012707702991960668
+            },
+            "B": {
+              "median_ratio": 0.9997122950375004,
+              "median_abs_from_one": 0.021660982266525297
+            }
+          },
+          "passed": false,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "target_timing": false,
+            "above_repeat_deviation": false
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 14.804287594636108,
+            "B": 14.822843044483015
+          },
+          "median_paired_time_ratio": 0.9990800234121773,
+          "wave_ratios": [
+            1.0260218434654824,
+            0.9976283019784888
+          ],
+          "wins": 4,
+          "separated_rounds": 2,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9981515054311519,
+              "median_abs_from_one": 0.018758345682667432
+            },
+            "B": {
+              "median_ratio": 1.0081829567123672,
+              "median_abs_from_one": 0.021516839782714126
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        }
+      },
+      "passed": false
+    },
+    "qwen25": {
+      "journal_sha256": "398a9e8386e66f725158e5bb021338b7fd72cbffa16ee187f3cf0a9aad74b8fe",
+      "min_free_percent": 86,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 519216,
+          "B": 519360
+        },
+        {
+          "B": 522976,
+          "A": 523072
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 54.7659895601239,
+            "B": 54.70326403686692
+          },
+          "median_paired_time_ratio": 1.0102545460452885,
+          "wave_ratios": [
+            1.0122580936132222,
+            1.0102545460452885
+          ],
+          "wins": 2,
+          "separated_rounds": 0,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9797452945926697,
+              "median_abs_from_one": 0.03404422793207679
+            },
+            "B": {
+              "median_ratio": 0.9963941286571472,
+              "median_abs_from_one": 0.0055670288543274715
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 83.15019275756983,
+            "B": 82.88867228469329
+          },
+          "median_paired_time_ratio": 0.99970905455267,
+          "wave_ratios": [
+            0.9982640762065891,
+            1.0058426421011575
+          ],
+          "wins": 4,
+          "separated_rounds": 2,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9968585922093463,
+              "median_abs_from_one": 0.005782202086623556
+            },
+            "B": {
+              "median_ratio": 1.0014086961975677,
+              "median_abs_from_one": 0.00668878283025609
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        }
+      },
+      "passed": true
+    },
+    "gpt2": {
+      "journal_sha256": "f5393204c38d0c88602ae9f69cd42803306a3060368bb9a6230f3deef2c4c4e2",
+      "min_free_percent": 86,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 150768,
+          "B": 149392
+        },
+        {
+          "B": 149856,
+          "A": 150304
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 159.00409004801395,
+            "B": 155.92800223180683
+          },
+          "median_paired_time_ratio": 1.0198761415358435,
+          "wave_ratios": [
+            1.0166480515259553,
+            1.0198761415358435
+          ],
+          "wins": 0,
+          "separated_rounds": 0,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9963444843257109,
+              "median_abs_from_one": 0.010044217294670199
+            },
+            "B": {
+              "median_ratio": 0.999813334557792,
+              "median_abs_from_one": 0.0042324001883213835
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 250.168190122324,
+            "B": 250.69392805173882
+          },
+          "median_paired_time_ratio": 0.9943045257536067,
+          "wave_ratios": [
+            0.9935977705921476,
+            0.9946057311330025
+          ],
+          "wins": 6,
+          "separated_rounds": 1,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9981882263333492,
+              "median_abs_from_one": 0.0046777907105113314
+            },
+            "B": {
+              "median_ratio": 0.9964286044934163,
+              "median_abs_from_one": 0.017795242659676636
+            }
+          },
+          "passed": true,
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocation_count": true,
+            "guard_median": true,
+            "guard_waves": true
+          }
+        }
+      },
+      "passed": true
+    }
+  },
+  "diagnostic": {
+    "journal_sha256": "dbaba24c47d141d08101ad03fad099baec9e73f0a6c1912f77e7b47dbcabd97b",
+    "min_free_percent": 40,
+    "new_swapouts": 0,
+    "rss_after_cases_kib": [
+      {
+        "A": 2165616,
+        "B": 2209968
+      }
+    ],
+    "traces": {
+      "A-1": "3bea3d17cdce85a511d4cf0706237fce12d855ebd935e11b0ed5ef50501eacef",
+      "B-1": "79cc169e52760c8e01efe0bb6fe9160557e0ab4864f4c706388a874bae52bb1b",
+      "A-2": "1fde0eafdaeb693623febfbe16b91f36760b8b8797787774b885009981cf0902",
+      "B-2": "1ce51877105ce4c26c644397c4d8ffa3119a4faab0ed011c87abf5a0cb50ba84"
+    },
+    "passed": true
+  },
+  "qualified": false
+}
