@@ -37,15 +37,9 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
     head = heads[0]
     replace_once(f'{head}({head_args})', f'contextSweepTimedProjection(timing, true, {head}, {head_args})')
     layer_call = 'linearIntoWithExecutor(executor, '
-    down_args = 'executor, w.Q, w.G, b.Down, n'
-    down_call = f'linearDecodeDown({down_args}, sessions)'
-    if body.count(down_call) > 1 or body.count(layer_call) + body.count(down_call) != 7:
+    if body.count(layer_call) != 7:
         raise ValueError('context sweep expected seven layer projection call sites')
     body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, executor, ')
-    if down_call in body:
-        # Bind the session count on the caller while timing the actual Down route.
-        down = 'func(e *kernelExecutor, y, x []float32, w *Param, n int) { linearDecodeDown(e, y, x, w, n, sessions) }'
-        replace_once(down_call, f'contextSweepTimedProjection(timing, false, {down}, {down_args})')
     runtime.write_text(text[:start]+body+text[end:])
 
 

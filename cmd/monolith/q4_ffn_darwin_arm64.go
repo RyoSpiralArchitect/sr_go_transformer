@@ -8,7 +8,6 @@ func init() {
 	mode, explicit := os.LookupEnv("MONOLITH_Q4_FFN_NEON")
 	if !explicit && arm64FusedMulAdd {
 		q4AutoProjections = true
-		q4DownWidePairDot = dotQ4DownPairWideNEON
 		mode = "all+attention"
 	}
 	switch mode {
@@ -28,11 +27,6 @@ func init() {
 //
 //go:noescape
 func dotQ4FFNPairNEON(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (a00, a01, a10, a11 float32)
-
-// Uses 16-byte packed loads with the same 64-value block and return layout.
-//
-//go:noescape
-func dotQ4DownPairWideNEON(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (a00, a01, a10, a11 float32)
 
 // x contains whole 64-element blocks. packed and scales contain four
 // consecutive rows with 32 packed bytes and one scale per block per row.
