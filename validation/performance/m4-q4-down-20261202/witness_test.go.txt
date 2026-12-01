@@ -1,0 +1,62 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"hash"
+	"sync/atomic"
+	"testing"
+)
+
+type downObservation struct {
+	input, output                hash.Hash
+	layers, sessions, boundaries int
+	wideCalls                    atomic.Int64
+}
+
+// Only the diagnostic binary links the hooks around the semantic Down call.
+var observingDown *downObservation
+
+func downInput(layer, rows int, x []float32) {
+	o := observingDown
+	if o == nil {
+		return
+	}
+	if layer != o.boundaries%o.layers || rows != o.sessions || len(x) != rows*8192 {
+		panic("unexpected Down input")
+	}
+	perfHashFloats(o.input, x)
+}
+
+func downOutput(layer, rows int, y []float32) {
+	o := observingDown
+	if o == nil {
+		return
+	}
+	if layer != o.boundaries%o.layers || rows != o.sessions || len(y) != rows*3072 {
+		panic("unexpected Down output")
+	}
+	perfHashFloats(o.output, y)
+	o.boundaries++
+}
+
+func observeDown(t *testing.T, ctx context.Context, c *residentCase, sessions int) map[string]any {
+	t.Helper()
+	if c == nil || len(c.prefix) != sessions || c.model.Config.Layers != 28 || c.e.workers != 4 {
+		t.Fatal("unexpected witness geometry")
+	}
+	o := &downObservation{input: sha256.New(), output: sha256.New(), layers: 28, sessions: sessions}
+	observingDown = o
+	defer func() { observingDown = nil }()
+	restore := observeWideCalls(o)
+	defer restore()
+	sample, err := c.decode(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"inputs": fmt.Sprintf("%x", o.input.Sum(nil)), "outputs": fmt.Sprintf("%x", o.output.Sum(nil)), "boundaries": o.boundaries, "wide_calls": o.wideCalls.Load(), "signature": sample.Signature}
+}
