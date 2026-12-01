@@ -30,6 +30,13 @@ def golden(model):
     return rows[0], ready, warm
 
 
+def same_json(observed, expected):
+    # Canonical JSON preserves booleans, integers and float encodings in receipts.
+    return json.dumps(observed, sort_keys=True, allow_nan=False) == json.dumps(
+        expected, sort_keys=True, allow_nan=False
+    )
+
+
 def replace_once(data, before, after):
     if data.count(before) != 1:
         raise ValueError(f"unexpected fixture marker {before!r}")
@@ -169,7 +176,7 @@ def run(model, snapshot, builds, out, diagnostic, *, archive=HERE, candidate_exe
                     expected = ready
                     if arm == "B" and candidate_executor_bytes is not None:
                         expected = dict(ready, executor_bytes=candidate_executor_bytes)
-                    if info != expected:
+                    if not same_json(info, expected):
                         raise ValueError("runtime geometry, routing or fixture changed")
                 for n in design["sessions"]:
                     case = dict(sessions=n, prefix=SPEC["prefix"], kv=SPEC["kv"])
@@ -177,7 +184,7 @@ def run(model, snapshot, builds, out, diagnostic, *, archive=HERE, candidate_exe
                     for arm in design["load"]:
                         warm = workers[arm].ask("prepare", case, 300)
                         emit("warm", wave=wave, sessions=n, arm=arm, result=warm, memory=memory())
-                        if warm != warms[n]:
+                        if not same_json(warm, warms[n]):
                             raise ValueError("warm signature differs")
                     if diagnostic:
                         for arm in design["load"]:
@@ -189,7 +196,7 @@ def run(model, snapshot, builds, out, diagnostic, *, archive=HERE, candidate_exe
                                 result=value,
                                 sha256=probe.sha(out / f"{arm}-{n}.trace"),
                             )
-                            if value != warms[n]["decode"]:
+                            if not same_json(value, warms[n]["decode"]):
                                 raise ValueError("diagnostic output differs")
                         continue
                     for rnd, order in enumerate(design["orders"]):
@@ -198,7 +205,7 @@ def run(model, snapshot, builds, out, diagnostic, *, archive=HERE, candidate_exe
                             for repeat in range(SPEC["replays_per_sample"]):
                                 sample = workers[label.upper()].ask("decode", case)
                                 emit("decode", label=label, repeat=repeat, **fields, result=sample)
-                                if sample["Signature"] != warms[n]["decode"]:
+                                if not same_json(sample["Signature"], warms[n]["decode"]):
                                     raise ValueError("decode signature differs")
                         emit("round_end", **fields, memory=memory())
                 for arm, worker in workers.items():

@@ -89,7 +89,8 @@ def collect(models, builds, out):
     spec = design()
     if probe.sha(ARCHIVE / "builds.json") != BINARIES_SHA:
         raise ValueError("barrier binaries changed")
-    for model, snapshot in models.items():
+    for model in (spec["first_model"], *spec["conditional_controls"]):
+        snapshot = models[model]
         case = out / model
         run(
             model, snapshot, builds, case, False, archive=ARCHIVE,
@@ -99,12 +100,22 @@ def collect(models, builds, out):
             break
 
 
+def journal_path(directory, model):
+    flat = directory / (model + ".jsonl")
+    live = directory / model / "events.jsonl"
+    if flat.exists():
+        if live.exists() and probe.sha(flat) != probe.sha(live):
+            raise ValueError(f"conflicting {model} journals")
+        return flat
+    return live
+
+
 def replay(directory):
     spec = design()
     first = spec["first_model"]
-    models = {first: one(first, directory / (first + ".jsonl"))}
+    models = {first: one(first, journal_path(directory, first))}
     for model in spec["conditional_controls"]:
-        path = directory / (model + ".jsonl")
+        path = journal_path(directory, model)
         if models[first]["passed"]:
             models[model] = one(model, path)
         elif path.exists():
@@ -128,6 +139,7 @@ if __name__ == "__main__":
     if a.action == "build":
         build(a.fixture.resolve(), a.out.resolve(), a.go)
     elif a.action == "run":
-        collect(dict(zip(SPEC["models"], (a.llama, a.qwen, a.gpt))), a.builds.resolve(), a.out.resolve())
+        models = {"llama32-3b": a.llama, "qwen25": a.qwen, "gpt2": a.gpt}
+        collect(models, a.builds.resolve(), a.out.resolve())
     else:
         print(json.dumps(replay(a.directory), indent=2, allow_nan=False))

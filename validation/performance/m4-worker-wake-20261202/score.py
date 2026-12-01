@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-from trial import HERE, SPEC, golden, probe
+from trial import HERE, SPEC, golden, probe, same_json
 from replay import summarize_rounds
 
 PROTOCOL_SHA = "8e1baca61bf74cd453760016550c6b5cf68bcc7b4008ba2ceed5b9604ab821e5"
@@ -33,7 +33,7 @@ def score(
         if (
             not isinstance(r, dict)
             or r.get("event") != event
-            or any(r.get(k) != v for k, v in fields.items())
+            or any(k not in r or not same_json(r[k], v) for k, v in fields.items())
         ):
             raise ValueError(f"expected {event} {fields}")
         if event in ("start", "ready", "warm", "round_end", "complete"):
@@ -66,16 +66,16 @@ def score(
             expected = ready
             if arm == "B" and candidate_executor_bytes is not None:
                 expected = dict(ready, executor_bytes=candidate_executor_bytes)
-            if take("ready", wave=wave, arm=arm)["result"] != expected:
+            if not same_json(take("ready", wave=wave, arm=arm)["result"], expected):
                 raise ValueError("model, dispatch, or executor footprint differs")
         for n in design["sessions"]:
             for arm in design["load"]:
-                if take("warm", wave=wave, sessions=n, arm=arm)["result"] != warms[n]:
+                if not same_json(take("warm", wave=wave, sessions=n, arm=arm)["result"], warms[n]):
                     raise ValueError("checkpoint or warm decode differs")
             if diagnostic:
                 for arm in design["load"]:
                     trace = take("trace", arm=arm, sessions=n)
-                    if trace["result"] != warms[n]["decode"] or not re.fullmatch(
+                    if not same_json(trace["result"], warms[n]["decode"]) or not re.fullmatch(
                         "[0-9a-f]{64}", trace["sha256"]
                     ):
                         raise ValueError("invalid diagnostic replay")
@@ -87,7 +87,7 @@ def score(
                 for label in order if n == 1 else order[::-1]:
                     for repeat in range(SPEC["replays_per_sample"]):
                         r = take("decode", label=label, repeat=repeat, **fields)["result"]
-                        if r["Signature"] != warms[n]["decode"]:
+                        if not same_json(r["Signature"], warms[n]["decode"]):
                             raise ValueError("sample signature differs")
                         if (
                             len(r["Ns"]) != SPEC["steps"]

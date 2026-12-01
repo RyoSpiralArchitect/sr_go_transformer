@@ -585,5 +585,7 @@ Q4 projection. Moving the last range onto the calling goroutine reduced observed
 worker wakes from 6,300 to 4,928 across seven Llama 3.2 3B forward steps.
 In a separate uninstrumented comparison the candidate lost all eight paired
 single-session rounds (12.53 to 12.27 aggregate tok/s). The existing policy
-therefore stays in use. The [measurement and raw Go traces](../validation/performance/m4-worker-wake-20261202/)
+therefore stays in use. A second trial kept all four worker ranges and joined
+them with one reusable WaitGroup. Its single-session paired time ratio was
+1.0113 across eight rounds. The [measurements and raw Go traces](../validation/performance/m4-worker-wake-20261202/)
 include both session counts and the Qwen2.5 and GPT-2 controls.

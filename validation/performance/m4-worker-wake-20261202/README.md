@@ -10,12 +10,12 @@ The release keeps its four-worker scheduling policy. In the primary Llama 3.2 3B
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Llama 3.2 3B | 1 | 12.53 | 12.27 | 1.0175 | 0/8 | 0/8 | Missed target |
 | Llama 3.2 3B | 2 | 14.80 | 14.82 | 0.9991 | 4/8 | 2/8 | Passed |
-| Qwen2.5 0.5B | 1 | 54.77 | 54.70 | 1.0103 | 2/8 | 0/8 | Passed |
-| Qwen2.5 0.5B | 2 | 83.15 | 82.89 | 0.9997 | 4/8 | 2/8 | Passed |
+| Qwen2.5 0.5B Instruct | 1 | 54.77 | 54.70 | 1.0103 | 2/8 | 0/8 | Passed |
+| Qwen2.5 0.5B Instruct | 2 | 83.15 | 82.89 | 0.9997 | 4/8 | 2/8 | Passed |
 | GPT-2 | 1 | 159.00 | 155.93 | 1.0199 | 0/8 | 0/8 | Passed |
 | GPT-2 | 2 | 250.17 | 250.69 | 0.9943 | 6/8 | 1/8 | Passed |
 
-Throughput is the median aggregate output tokens per second. The paired ratio uses the seven timed forward calls per replay. Prefix preparation, logits hashing, greedy selection and HTTP handling are outside the forward timer. Two sessions emit two tokens per forward. Both arms allocated a median of 14 objects and 29,568 bytes per seven-step replay in all six cases. The minimum sampled free memory in the ordinary runs was 76% on Llama and 86% on Qwen and GPT-2. Swapouts stayed constant. [Paired results](results.json) · [Frozen criteria](protocol.json)
+Throughput is the median aggregate output tokens per second. The paired ratio uses the seven timed forward calls per replay. Prefix preparation, logits hashing, greedy selection and HTTP handling are outside the forward timer. Two sessions emit two tokens per forward. Both arms allocated a median of 14 objects and 29,568 bytes per seven-step replay in all six cases. The minimum journaled free memory in the ordinary runs was 76% on Llama and 86% on Qwen and GPT-2. Swapouts stayed constant. Additional readings before each worker process starts enforce the same memory limits. [Paired results](results.json) · [Frozen criteria](protocol.json)
 
 ## What changed in the scheduler
 
@@ -36,9 +36,31 @@ Two ordinary resident executables compare commits `21190ef` and `6880d9e` at fou
 
 Llama single-session had to improve by at least 3% in paired time, win at least seven rounds, separate both candidate samples from both controls in six rounds, beat both within-binary repeat deviations, and improve in both waves. Each of the five controls had a 5% paired-median and 8% per-wave regression limit. Median allocation counts had to match. All sampled host readings including startup required at least 30% free memory and no new swapouts during the run. RSS is a resident-process reading before exit in each wave.
 
-Before collecting the completed journals, an initial Llama run reached both handshakes and encountered `ENOSPC` writing the first warmup. A second attempt stopped during model loading after the host swapout counter increased by 1,812 pages. Neither contains a timed sample. A host restart discarded the temporary RAM working directory. The post-restart collection rebuilt and verified all four binary hashes, used fresh processes for all three models and retained the original thresholds and schedule. Only the completed journals enter scoring. [Initial journal](first-llama-incomplete.jsonl) · [Memory stop](llama-memory-stop.jsonl)
+Before collecting the completed journals, an initial Llama run reached both handshakes and encountered `ENOSPC` writing the first warmup. A second attempt stopped during model loading after the host swapout counter increased by 1,812 pages. Neither contains a timed sample. A host restart discarded the temporary RAM working directory. The post-restart collection rebuilt and verified all four binary hashes, used fresh processes for all three models and retained the original thresholds and schedule. Only the completed journals enter scoring. [Initial journal](first-llama-incomplete.jsonl) · [Memory stop](llama-memory-stop.jsonl) · [Write error and post-restart preflight](host-recovery.json)
 
-A separate ordinary CLI check compares four successive full-vocabulary logit vectors and greedy IDs with the previous release at default startup. It covers Q4-mixed on all three models and GPT-2 at full Q4. Compiler instrumentation only appears in the separate Llama scheduler observer. [CLI evidence](cli.json)
+The ordinary `infer-hf` CLI uses the direct fallback path. It reproduced four successive full-vocabulary logit vectors and greedy IDs from the released CLI on all three models at Q4-mixed and on GPT-2 at full Q4. The resident comparisons exercise the fixed four-worker pool. Only the separate Llama observer includes Go trace instrumentation. [CLI evidence](cli.json)
+
+## Shared completion follow-up
+
+The second candidate sends the same four partitions as the release. The
+executor owns a reusable `sync.WaitGroup`. It calls `Add(4)` before publishing
+the first job and each worker calls `Done` after its output and borrowed references
+are finished. The owner waits once for the group. This changes the join for all
+parallel projections in the four-worker benchmark. The executor struct grows
+from 120 to 128 bytes and drops its buffered completion channel. The two arms
+use the same resident fixture, Go compiler, native kernels and model snapshot.
+[Build manifest](barrier/builds.json) · [Frozen screening order](barrier/protocol.json)
+
+| Model | Sessions | Reference tok/s | Shared completion tok/s | Paired time B/A | Faster rounds | Fully separated rounds | Criterion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Llama 3.2 3B | 1 | 12.11 | 12.14 | 1.0113 | 3/8 | 0/8 | Missed target |
+| Llama 3.2 3B | 2 | 15.02 | 15.06 | 1.0032 | 3/8 | 3/8 | Passed |
+
+The single-session candidate won three of eight rounds, with wave time ratios of 1.0257 and 0.9978. The per-arm throughput medians use independent order statistics. The decision compares elapsed times within each paired round, giving a 1.0113 median ratio. Both arms again recorded 14 allocations and 29,568 bytes per seven steps at both session counts. The lowest journaled free memory was 85% and swapouts stayed constant.
+
+The shared completion missed the Llama criterion. The prespecified stop ended collection after both Llama session counts. Qwen and GPT-2 were conditional controls. The release keeps its completion channel.
+
+[Paired results](barrier/results.json) · [Llama 3.2 3B journal](barrier/llama32-3b.jsonl)
 
 ## Reproduce
 
@@ -61,6 +83,9 @@ cp "$out/diag/events.jsonl" "$out/diagnostic.jsonl"
 python3 -B -S "$v/score.py" --directory "$out"
 python3 -B -S "$v/trace_report.py" export "$out/diag" "$out/traces"
 python3 -B -S "$v/cli_logits.py" "$LLAMA_SNAPSHOT" "$QWEN_SNAPSHOT" "$GPT2_SNAPSHOT" "$out/cli"
+python3 -B -S "$v/barrier.py" build "$out/builds/A" "$out/barrier-builds"
+python3 -B -S "$v/barrier.py" run "$LLAMA_SNAPSHOT" "$QWEN_SNAPSHOT" "$GPT2_SNAPSHOT" "$out/barrier-builds" "$out/barrier"
+python3 -B -S "$v/barrier.py" score --directory "$out/barrier"
 ```
 
 The checked-in time and numerical results can also be replayed on Linux without weights or a Go installation. Recounting the raw execution traces uses Go 1.27.1 and no model files.
