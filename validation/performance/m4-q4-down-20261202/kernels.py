@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from down import HERE, SPEC, compile_files, design, probe, replay, sources
 from trial import golden, replace_once, same_json, stage
 
-AUX_SHA = "PENDING_AUX_SHA"
+AUX_SHA = "71f889e29c1fd091bb6056fb42f9dd1cbd6cbe435666e25e885e32ecb33ed8b4"
 REFERENCE_DOWN = """func linearDecodeDown(e *kernelExecutor, y, x []float32, w *Param, n, sessions int) {
     linearIntoWithExecutor(e, y, x, w, n)
 }"""
