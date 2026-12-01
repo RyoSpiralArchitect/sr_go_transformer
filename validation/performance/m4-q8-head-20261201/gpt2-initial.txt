@@ -1,0 +1,3 @@
+--- FAIL: TestHFResidentHeadPerf (0.00s)
+    resident_test.go:218: invalid GPT-2 context limit
+FAIL
