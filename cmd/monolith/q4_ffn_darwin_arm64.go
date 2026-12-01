@@ -5,7 +5,12 @@ package main
 import "os"
 
 func init() {
-	switch os.Getenv("MONOLITH_Q4_FFN_NEON") {
+	mode, explicit := os.LookupEnv("MONOLITH_Q4_FFN_NEON")
+	if !explicit && arm64FusedMulAdd {
+		q4AutoProjections = true
+		mode = "all+attention"
+	}
+	switch mode {
 	case "all+attention":
 		q4NativeAttention = true
 		fallthrough

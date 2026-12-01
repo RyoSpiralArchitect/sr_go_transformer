@@ -3859,13 +3859,17 @@ var q4NativeQuadDot func(x []float32, packed []byte, scales []float32) (float32,
 
 var q4NativeAttention bool
 
+// Limit automatic Darwin selection to large, block-aligned layer projections.
+var q4AutoProjections bool
+
 // Expanded Linux FMA builds match each row to its single-row projection even
 // when the compiler contracts different scalar expressions across batch shapes.
 var q4MatchSingleRows bool
 
 func selectNativeQ4(enabled bool, weights ...*Param) {
 	for _, p := range weights {
-		p.q4Native = enabled && p.Q4 != nil
+		p.q4Native = enabled && p.Q4 != nil && (!q4AutoProjections ||
+			p.Cols >= 768 && p.Cols%q8Block == 0 && p.Rows >= 128)
 	}
 }
 
@@ -4227,7 +4231,7 @@ var q8NativeHead func(*kernelExecutor, []float32, []float32, *Param, int)
 func linearHeadInto(e *kernelExecutor, y, x []float32, head *Param, rows int) {
 	if q8NativeHead != nil && head.Q8 != nil && (rows == 1 || rows == 2) &&
 		head.Rows >= 32<<10 && head.Cols >= 768 && head.Cols%q8Block == 0 &&
-		q8HeadInputsFit(x[:rows*head.Cols]) {
+		quantizedNarrowInputsFit(x[:rows*head.Cols]) {
 		q8NativeHead(e, y, x, head, rows)
 		return
 	}
@@ -4236,7 +4240,7 @@ func linearHeadInto(e *kernelExecutor, y, x []float32, head *Param, rows int) {
 
 // The native dot uses FP32 partial sums. Keep nonfinite activations on the
 // portable path as well so its NaN propagation stays authoritative.
-func q8HeadInputsFit(x []float32) bool {
+func quantizedNarrowInputsFit(x []float32) bool {
 	for _, v := range x {
 		if math.Float32bits(v)&0x7fffffff > math.Float32bits(q8NarrowLimit) {
 			return false
@@ -4565,7 +4569,17 @@ func linearQ8WideInto(e *kernelExecutor, y, x []float32, w *Param, n int) {
 // uses the same reduction order across batching/workers.
 func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 	in, out := w.Cols, w.Rows
-	if q8NeedsWideSum(x[:n*in]) {
+	input := x[:n*in]
+	if q4AutoProjections && w.q4Native && n <= 2 {
+		if !quantizedNarrowInputsFit(input) {
+			// Use the original row-specific overflow and NaN handling without
+			// changing a matrix shared by engines or other sessions.
+			portable := *w
+			portable.q4Native = false
+			linearQ4Into(e, y, x, &portable, n)
+			return
+		}
+	} else if q8NeedsWideSum(input) {
 		linearQ4WideInto(e, y, x, w, n)
 		return
 	}
@@ -6704,6 +6718,7 @@ func loadGPT2(ctx context.Context, a *hfArchive) (*Model, error) {
 				return nil, err
 			}
 		}
+		selectNativeQ4(q4AutoProjections, b.Gate, b.Down)
 		selectNativeQ4(q4NativeAttention, b.Q, b.K, b.V, b.O)
 		if err := conv(p+"attn.c_attn.weight", b.Q, b.K, b.V); err != nil {
 			return nil, err

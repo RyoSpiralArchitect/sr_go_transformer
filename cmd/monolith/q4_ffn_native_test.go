@@ -38,7 +38,8 @@ func TestQ4FFNPairNativeStartup(t *testing.T) {
 	mode := os.Getenv(testQ4NativeEnv)
 	wantAttention := mode == "all+attention" && testQ4NativeAvailable()
 	want := (mode == "1" || mode == "all" || mode == "all+attention") && testQ4NativeAvailable()
-	if (q4NativePairDot != nil) != want {
+	auto := testQ4Automatic()
+	if q4AutoProjections != auto || (q4NativePairDot != nil) != (want || auto) {
 		t.Fatalf("native kernel registration = %t, want %t", q4NativePairDot != nil, want)
 	}
 	c, err := preset("tiny")
@@ -46,7 +47,7 @@ func TestQ4FFNPairNativeStartup(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := allocateModelStorageFormat(c, nil, "q4-mixed").Blocks[0]
-	if b.Gate.q4Native != want || b.Up.q4Native != want || b.Down.q4Native != want || b.O.q4Native != wantAttention || q4NativeAttention != wantAttention {
+	if b.Gate.q4Native != want || b.Up.q4Native != want || b.Down.q4Native != want || b.O.q4Native != wantAttention || q4NativeAttention != (wantAttention || auto) {
 		t.Fatal("model projection selection does not match startup policy")
 	}
 }
@@ -61,11 +62,11 @@ func TestQ4AttentionModelWeights(t *testing.T) {
 			want := make(map[*Param]bool)
 			for _, b := range m.Blocks {
 				for _, p := range [...]*Param{b.Q, b.K, b.V, b.O} {
-					want[p] = q4NativeAttention && p.Q4 != nil
+					want[p] = !q4AutoProjections && q4NativeAttention && p.Q4 != nil
 				}
 				if m.hf.ModelType != "gpt2" {
 					for _, p := range [...]*Param{b.Gate, b.Up, b.Down} {
-						want[p] = q4NativePairDot != nil && p.Q4 != nil
+						want[p] = !q4AutoProjections && q4NativePairDot != nil && p.Q4 != nil
 					}
 				}
 			}
@@ -98,10 +99,10 @@ func TestQ4FFNPairNativeProjection(t *testing.T) {
 		expected := make(map[*Param]bool)
 		for _, b := range m.Blocks {
 			for _, p := range [...]*Param{b.Q, b.K, b.V, b.O} {
-				expected[p] = q4NativeAttention && p.Q4 != nil
+				expected[p] = !q4AutoProjections && q4NativeAttention && p.Q4 != nil
 			}
 			for _, p := range [...]*Param{b.Gate, b.Up, b.Down} {
-				expected[p] = format == "q4" || format == "q4-mixed"
+				expected[p] = !q4AutoProjections && (format == "q4" || format == "q4-mixed")
 			}
 		}
 		for _, p := range m.Params {
@@ -184,7 +185,7 @@ func TestQ4FFNQuadNativeCodes(t *testing.T) {
 
 func TestQ4FFNQuadNativeProjection(t *testing.T) {
 	mode := os.Getenv(testQ4NativeEnv)
-	if (q4NativeQuadDot != nil) != (testQ4NativeAvailable() && (mode == "all" || mode == "all+attention")) {
+	if (q4NativeQuadDot != nil) != (testQ4Automatic() || testQ4NativeAvailable() && (mode == "all" || mode == "all+attention")) {
 		t.Fatal("unexpected single-row native registration")
 	}
 	if !testQ4NativeAvailable() {

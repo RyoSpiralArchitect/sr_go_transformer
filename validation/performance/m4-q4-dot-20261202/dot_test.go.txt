@@ -1,0 +1,44 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func BenchmarkM4Q4Dot(b *testing.B) {
+	for _, shape := range []struct {
+		name    string
+		in, out int
+	}{{"GateUp", 3072, 8192}, {"Down", 8192, 3072}, {"SmallKV", 896, 128}} {
+		w := newInferenceParamFormat("projection", shape.out, shape.in, true, "q4")
+		w.q4Native = q4NativePairDot != nil && q4NativeQuadDot != nil
+		for i := range w.Q4.Values {
+			w.Q4.Values[i] = byte(37*i + i/31)
+		}
+		for i := range w.Q4.Scales {
+			w.Q4.Scales[i] = float32(1+i%13) / 7
+		}
+		for _, n := range []int{1, 2} {
+			x, y := make([]float32, n*shape.in), make([]float32, n*shape.out)
+			for i := range x {
+				x[i] = float32(i%37-18) / 19
+			}
+			for _, workers := range []int{1, 4} {
+				b.Run(fmt.Sprintf("%s/rows%d/workers%d", shape.name, n, workers), func(b *testing.B) {
+					e := newKernelExecutor(workers)
+					defer e.close()
+					linearQ4Into(e, y, x, w, n)
+					b.ReportAllocs()
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
+						linearQ4Into(e, y, x, w, n)
+					}
+					b.StopTimer()
+				})
+			}
+		}
+	}
+}

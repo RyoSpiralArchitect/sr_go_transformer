@@ -1,0 +1,66 @@
+{
+  "base": "203965675d0fd8a7595957a89e8d727f408a92df",
+  "candidate": "e292c7385690d8f64d2761e04e43e88f285b6c0f",
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "workers": 4,
+  "weights": "q4-mixed",
+  "kv": "f16",
+  "prefix": 128,
+  "steps": 7,
+  "replays_per_sample": 2,
+  "waves": [
+    {
+      "load": "AB",
+      "sessions": [
+        1,
+        2
+      ],
+      "orders": [
+        "AabB",
+        "aBAb",
+        "BbaA",
+        "bABa"
+      ]
+    },
+    {
+      "load": "BA",
+      "sessions": [
+        2,
+        1
+      ],
+      "orders": [
+        "bABa",
+        "BbaA",
+        "aBAb",
+        "AabB"
+      ]
+    }
+  ],
+  "limits": {
+    "max_median_time_ratio": 0.95,
+    "min_faster_rounds": 7,
+    "max_wave_time_ratio_exclusive": 1,
+    "min_rounds_both_candidate_samples_beat_both_controls": 6,
+    "min_free_percent": 30,
+    "max_new_swapouts": 0,
+    "require_improvement_above_both_repeat_deviations": true
+  },
+  "models": {
+    "llama32-3b": {
+      "golden": "b7b6b43674da7382f5cb706cf1e8cba15c01338264176257781487fac379c9a3",
+      "attention": 112,
+      "ffn": 84
+    },
+    "qwen25": {
+      "golden": "d60204ad22e8d38042675e0385d2cb34e40d327c080e4d25013d50ca5b41a931",
+      "attention": 96,
+      "ffn": 72
+    },
+    "gpt2": {
+      "golden": "8cc59388ef9281b4d668ea96c44348c2332b58622776dad28c45b62d1abfe32f",
+      "attention": 48,
+      "ffn": 24
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "A-2": {
+    "original_sha256": "d88241192d4f83af9183b0690b92439b76d792bc1438116a7c9f52ed07f430c7",
+    "published_sha256": "a279288b9911bfd957787505b46d70a336ba5bc53794395aed2a8f2b11effeef",
+    "total_cpu_ms": 26070,
+    "scalar_dot_cpu_ms": 17970,
+    "native_dot_cpu_ms": 0,
+    "flat_cpu_ms": {
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4TwoRowOutputPair64": 17970,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ4TwoRowOutputPairRange": 2280,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ8HeadNEON": 2000,
+      "runtime.pthread_cond_signal": 1670,
+      "runtime.pthread_cond_wait": 800,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attendF16": 690,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.halfFloat": 270,
+      "math.Float32frombits": 160,
+      "crypto/internal/fips140/sha256.blockSHA2": 50,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange.func3": 30,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ8HeadNEON.func1": 30,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentFinish": 30,
+      "runtime.usleep": 30,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.fromF16": 20,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*Model).rope": 10,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.q8NeedsWideSum": 10,
+      "math.IsInf": 10,
+      "math.archExp": 10
+    }
+  },
+  "B-2": {
+    "original_sha256": "379bb261f25ba1d56f6c82a48f91c9c93bbb96ce0fea1b90c5e77692ce048ba5",
+    "published_sha256": "5c02dc2cffe5a0342e22eabf9848c606eaa00afc67e440dff79427e6b53aef0e",
+    "total_cpu_ms": 17400,
+    "scalar_dot_cpu_ms": 0,
+    "native_dot_cpu_ms": 11810,
+    "flat_cpu_ms": {
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4FFNPairNEON": 11810,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ8HeadNEON": 1920,
+      "runtime.pthread_cond_signal": 1320,
+      "runtime.pthread_cond_wait": 980,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attendF16": 560,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.halfFloat": 300,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ4TwoRowOutputPairRange": 130,
+      "math.archExp": 80,
+      "runtime.usleep": 80,
+      "math.Float32frombits": 60,
+      "crypto/internal/fips140/sha256.blockSHA2": 40,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange.func3": 30,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentIDs": 20,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*KVCache).rowF16": 10,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*Model).prefillSelected": 10,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ8HeadNEON.func1": 10,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentFinish": 10,
+      "runtime.(*listHeadManual).getNode": 10,
+      "runtime.kevent": 10,
+      "runtime.nanotime1": 10
+    }
+  },
+  "B-1": {
+    "original_sha256": "156ea4ae1c059e1c85530be56bbbee80daa073892e3aa6f26b65c5bcf63445dc",
+    "published_sha256": "0900a71fc2451cf6a07ccb62f07152ca46a2a5ddcea3077820615904e7a9a683",
+    "total_cpu_ms": 9500,
+    "scalar_dot_cpu_ms": 0,
+    "native_dot_cpu_ms": 3520,
+    "flat_cpu_ms": {
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4FFNQuadNEON": 3520,
+      "runtime.pthread_cond_signal": 2420,
+      "runtime.pthread_cond_wait": 1640,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ8HeadNEON": 1560,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attendF16": 100,
+      "runtime.usleep": 70,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.halfFloat": 60,
+      "crypto/internal/fips140/sha256.blockSHA2": 30,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ4OutputQuadDirectRange": 20,
+      "math.Float32frombits": 20,
+      "runtime.kevent": 20,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*KVCache).rowF16": 10,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ4Into.func2": 10,
+      "math.archExp": 10,
+      "runtime.pthread_mutex_unlock": 10
+    }
+  },
+  "A-1": {
+    "original_sha256": "acd31c87b93dec2ebdbebd9bd00918e3043075ff79320f059c5c9a320e78c727",
+    "published_sha256": "78fc89470f0cbd42ac8e9df36bcb9e49abaf36395155bf4c7013a969418dada6",
+    "total_cpu_ms": 16130,
+    "scalar_dot_cpu_ms": 6500,
+    "native_dot_cpu_ms": 0,
+    "flat_cpu_ms": {
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4OutputQuadDirect64": 6500,
+      "runtime.pthread_cond_signal": 4290,
+      "runtime.pthread_cond_wait": 2350,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ8HeadNEON": 1610,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.linearQ4OutputQuadDirectRange": 1010,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attendF16": 130,
+      "runtime.usleep": 100,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.halfFloat": 50,
+      "math.Float32frombits": 50,
+      "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentFinish": 30,
+      "crypto/internal/fips140/sha256.blockSHA2": 10
+    }
+  }
+}

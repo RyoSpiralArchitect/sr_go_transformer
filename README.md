@@ -1,8 +1,8 @@
 # sr_go_tranformer
 
-A self-contained decoder-only Transformer written in Go, with training, text generation, and an HTTP inference server. The portable runtime lives in [`monolith.go`](cmd/monolith/monolith.go). On Apple Silicon, `MONOLITH_Q4_FFN_NEON=1` enables two-row Q4 feed-forward projections. Set it to `all` to also try the experimental single-row feed-forward kernel. The `all+attention` setting extends both row counts to Q/K/V/O projections. [Q4 inference and measurements](docs/Q4_INFERENCE.md)
+A self-contained decoder-only Transformer written in Go, with training, text generation, and an HTTP inference server. The portable runtime lives in [monolith.go](cmd/monolith/monolith.go).
 
-Apple Silicon builds automatically use NEON for large Q8 vocabulary projections with one or two output positions. This also applies to Q4-mixed weights and works with the optional Q4 projection settings above. [Eligibility and M4 measurements](docs/Q8_INFERENCE.md#storage-and-execution)
+On Apple Silicon, ordinary builds automatically use NEON for large packed Q4 attention and feed-forward projections and for large Q8 vocabulary heads. This includes Q4-mixed inference on Llama, Qwen and GPT-2. Set `MONOLITH_Q4_FFN_NEON=0` to compare Q4 with its portable Go implementation. [Q4 eligibility and M4 measurements](docs/Q4_INFERENCE.md#apple-silicon-q4-projections) · [Q8 vocabulary heads](docs/Q8_INFERENCE.md#storage-and-execution)
 
 On supported Linux amd64 CPUs, `MONOLITH_Q4_FFN_AVX2=1` accelerates two input rows for Q4 Gate, Up and Down in gated models. Use `all` to include single-row decode. The `all+attention` setting also accelerates Q/K/V/O, including GPT-2 attention. [Intel CPU measurements](validation/performance/q4-intel-avx2-20261125/)
 
