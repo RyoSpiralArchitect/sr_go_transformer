@@ -3779,9 +3779,10 @@ type kernelExecutor struct {
 }
 
 type fp32Kernel struct {
-	x, y []float32
-	w    *Param
-	n    int
+	wideDown bool
+	x, y     []float32
+	w        *Param
+	n        int
 }
 
 type kernelJob struct {
@@ -3853,6 +3854,9 @@ type Param struct {
 
 // Installed at startup by package builds with a native two-row Q4 kernel.
 var q4NativePairDot func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32)
+
+// Registered only in the automatic Darwin/arm64 mode.
+var q4DownWidePairDot func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32)
 
 // Optional companion for one input row and four consecutive Q4 output rows.
 var q4NativeQuadDot func(x []float32, packed []byte, scales []float32) (float32, float32, float32, float32)
@@ -4568,6 +4572,21 @@ func linearQ8WideInto(e *kernelExecutor, y, x []float32, w *Param, n int) {
 // four rows, including a shared pair for a two/three-row remainder. Every path
 // uses the same reduction order across batching/workers.
 func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
+	linearQ4Projection(e, y, x, w, n, false)
+}
+
+// This entry point is used only for the FFN Down projection in inference. Two
+// nonempty sessions with two rows total each contribute one decode token.
+func linearDecodeDown(e *kernelExecutor, y, x []float32, w *Param, n, sessions int) {
+	if q4DownWidePairDot != nil && n == 2 && sessions == 2 && e != nil && e.workers == 4 &&
+		w.q4Native && w.Q4 != nil && w.Cols == 8192 && w.Rows == 3072 {
+		linearQ4Projection(e, y, x, w, n, true)
+		return
+	}
+	linearIntoWithExecutor(e, y, x, w, n)
+}
+
+func linearQ4Projection(e *kernelExecutor, y, x []float32, w *Param, n int, wideDown bool) {
 	in, out := w.Cols, w.Rows
 	input := x[:n*in]
 	if q4AutoProjections && w.q4Native && n <= 2 {
@@ -4592,7 +4611,7 @@ func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 		})
 		return
 	}
-	job := fp32Kernel{x: x, y: y, w: w, n: n}
+	job := fp32Kernel{x: x, y: y, w: w, n: n, wideDown: wideDown}
 	if e.workers < 2 || tasks < 2 || work < 131072 {
 		linearQ4Range(&job, 0, tasks)
 		return
@@ -4781,6 +4800,10 @@ func linearQ4TwoRowOutputPairRange(job *fp32Kernel, lo, hi int) {
 	in, out := w.Cols, w.Rows
 	x0, x1 := x[:in], x[in:2*in]
 	groups, stride := in/64, in/2
+	pairDot := q4NativePairDot
+	if job.wideDown {
+		pairDot = q4DownWidePairDot
+	}
 	for tile := lo; tile < hi; tile++ {
 		end := min((tile+1)*32, out)
 		o := tile * 32
@@ -4788,7 +4811,7 @@ func linearQ4TwoRowOutputPairRange(job *fp32Kernel, lo, hi int) {
 			w0, w1 := w.Q4.Values[o*stride:(o+1)*stride], w.Q4.Values[(o+1)*stride:(o+2)*stride]
 			s0, s1 := w.Q4.Scales[o*groups:(o+1)*groups], w.Q4.Scales[(o+1)*groups:(o+2)*groups]
 			if w.q4Native {
-				y[o], y[o+1], y[out+o], y[out+o+1] = q4NativePairDot(x0, x1, w0, w1, s0, s1)
+				y[o], y[o+1], y[out+o], y[out+o+1] = pairDot(x0, x1, w0, w1, s0, s1)
 				continue
 			}
 			var a00, a01, a10, a11 float32
@@ -8662,7 +8685,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 				w.G[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * w.U[i]
 			}
 		}
-		linearIntoWithExecutor(executor, w.Q, w.G, b.Down, n)
+		linearDecodeDown(executor, w.Q, w.G, b.Down, n, sessions)
 		addBias(w.Q, b.DownB)
 		if b.QNorm != nil {
 			rmsInto(w.Q, w.Q, b.N2, n, c.NormEps)
