@@ -1,0 +1,18 @@
+{
+  "base": "3d3da392ff56113ab1e1f793537b0ef352181a29",
+  "candidate": "7e48c4528d0fe38d7e289536a931be029184207e",
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "models": ["llama32-3b", "qwen25", "gpt2"],
+  "workers": 4, "weights": "q4-mixed", "kv": "f16", "prefix": 128, "steps": 7,
+  "replays_per_sample": 2,
+  "waves": [
+    {"load": "AB", "sessions": [1, 2], "orders": ["AabB", "aBAb", "BbaA", "bABa"]},
+    {"load": "BA", "sessions": [2, 1], "orders": ["bABa", "BbaA", "aBAb", "AabB"]}
+  ],
+  "limits": {
+    "max_median_time_ratio": 0.98, "min_faster_rounds": 7, "max_wave_time_ratio_exclusive": 1.0,
+    "min_rounds_both_candidate_samples_beat_both_controls": 6,
+    "min_free_percent": 30, "max_new_swapouts": 0
+  }
+}
