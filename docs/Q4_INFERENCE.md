@@ -192,36 +192,43 @@ balanced comparison with the previous kernel. The same probe
 checked one-session decode and both two-row prefill shapes.
 [Model measurements and controls](../validation/performance/q4-projection-20261112/).
 
-For gated feed-forward layers, ordinary Darwin arm64 builds include a NEON
-kernel. Set `MONOLITH_Q4_FFN_NEON=1` before starting the CLI or server to
-enable it. The default uses the existing scalar Q4 projection. The switch applies to Gate,
-Up and Down when there are exactly two input rows and the input width is a
-multiple of 64. Two decoding sessions and a two-token prefill can both
-produce that shape. The kernel expands signed nibbles in registers and applies
-each block scale after the same four-lane reduction as the Go implementation.
-Odd output channels and inputs requiring wide accumulation use the existing Go
-paths. Build with `go build -tags=purego ./cmd/monolith` for a portable control.
-See the [ordinary-build comparison](../validation/performance/q4-ffn-neon-20261122/).
+### Apple Silicon Q4 projections
 
-On the same Darwin arm64 builds, `MONOLITH_Q4_FFN_NEON=all` enables both the
-two-row kernel and an experimental single-row kernel for Q4 Gate, Up and
-Down. The single-row kernel reuses 16 input values across four output
-channels and applies the original scale to each 64-value block. Widths that
-need a partial input block, up to three trailing output channels, and wide
-accumulations take the existing Go paths. A local M4 comparison on Llama
-3.2 3B measured a 26.3% shorter paired median one-session decode time.
-Repeated settings exceeded the timing noise budget, and the host recorded
-swapouts during loading and warmup. See the [experiment and raw samples](../validation/performance/q4-ffn-single-neon-20261124/).
+Ordinary Darwin arm64 builds automatically select NEON for Q4 layer matrices
+with at least 768 input columns, a width divisible by 64, and at least 128
+output rows. Selection covers rotary-model Q/K/V/O and Gate/Up/Down, plus
+GPT-2's split attention and its two GELU MLP projections. One input row shares
+an activation load across four outputs. Two input rows share the packed
+weight expansion across both sessions. A two-token prefill can also use the
+two-row kernel. Each output retains its four FP32 accumulators and block-scale
+rounding. Incomplete output tiles use Go. The automatic path checks the input
+range and preserves Go's existing handling of large values, infinities and NaNs.
 
-Set `MONOLITH_Q4_FFN_NEON=all+attention` before starting the CLI or server
-to include Q, K, V and attention output (O) in the same one- and two-row
-NEON modes. Q4 and Q4-mixed weights use the existing packed representation.
-The selection covers rotary models and GPT-2's split Q/K/V and transposed
-output projection. The existing width, tail and wide-accumulation rules apply.
-With Q4-mixed storage the vocabulary head uses Q8. The [M4 comparison](../validation/performance/q4-attention-neon-20261124/)
-uses `all` as its FFN-only control. The median paired decode time was 14.6%
-shorter for one session and 7.5% shorter for two. The single-session control
-exceeded the repeatability limit.
+Set `MONOLITH_Q4_FFN_NEON` before starting the CLI or server to choose a mode.
+
+| Setting | Q4 attention | Gated Q4 FFN | GPT-2 Q4 MLP |
+| --- | --- | --- | --- |
+| Unset (automatic) | One or two rows | One or two rows | One or two rows |
+| `0` | Go | Go | Go |
+| `1` | Go | Two rows | Go |
+| `all` | Go | One or two rows | Go |
+| `all+attention` | One or two rows | One or two rows | Go |
+
+The minimum matrix size applies to automatic selection. The named opt-ins
+keep their existing aligned-width behavior, including for smaller projections.
+An explicitly empty or unknown setting uses Go for Q4. Q4 vocabulary heads
+also use Go. With Q4-mixed, a large Q8 vocabulary head can select its own
+NEON kernel regardless of the Q4 setting. Build with `-tags=purego` for the
+portable implementation throughout, including when debugging per-site FMA
+selection. Automatic Q4 selection requires the usual fused multiply-add behavior.
+
+The [ordinary M4 comparison](../validation/performance/m4-q4-dot-20261202/)
+covers Llama 3.2 3B, Qwen2.5 0.5B and GPT-2, with one or two sessions. Earlier
+experiments measured [two-row FFN](../validation/performance/q4-ffn-neon-20261122/),
+[single-row FFN](../validation/performance/q4-ffn-single-neon-20261124/) and
+[attention versus FFN only](../validation/performance/q4-attention-neon-20261124/).
+
+### Linux amd64 Q4 projections
 
 Linux amd64 accepts three values for `MONOLITH_Q4_FFN_AVX2` at CLI or server startup.
 

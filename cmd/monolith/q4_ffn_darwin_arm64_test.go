@@ -3,9 +3,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 )
@@ -125,5 +127,45 @@ func TestQ4AutomaticDecode(t *testing.T) {
 			}
 		}
 		e.close()
+	}
+}
+
+// Exercise the GPT-2 loader with eligible shapes, including a Q4 vocabulary
+// matrix that would qualify by size alone but must stay portable.
+func TestQ4AutomaticGPT2Loader(t *testing.T) {
+	if !testQ4Automatic() {
+		t.Skip("automatic Darwin kernel is disabled")
+	}
+	dir := t.TempDir()
+	hfWriteJSON(t, filepath.Join(dir, "config.json"), map[string]any{
+		"model_type": "gpt2", "architectures": []string{"GPT2LMHeadModel"},
+		"vocab_size": 258, "n_embd": 768, "n_inner": 768, "n_layer": 1,
+		"n_head": 12, "n_positions": 16, "bos_token_id": 1, "eos_token_id": 2,
+	})
+	h, c, err := readHFConfig(dir, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := make(map[string]any)
+	size := 0
+	for _, spec := range gpt2Specs(c, h) {
+		length := 2 // F16 bytes per element
+		for _, dim := range spec.Shape {
+			length *= dim
+		}
+		header[spec.Name] = hfTensor{DType: "F16", Shape: spec.Shape, Offsets: []int64{int64(size), int64(size + length)}}
+		size += length
+	}
+	hfWriteShard(t, filepath.Join(dir, "model.safetensors"), header, make([]byte, size))
+	m, _, err := loadHFModelFormat(context.Background(), dir, 16, 32, "q4")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := m.Blocks[0]
+	selected := map[*Param]bool{b.Q: true, b.K: true, b.V: true, b.O: true, b.Gate: true, b.Down: true}
+	for _, p := range m.Params {
+		if p.q4Native != selected[p] {
+			t.Fatalf("%s native=%t, want %t", p.Name, p.q4Native, selected[p])
+		}
 	}
 }
