@@ -97,6 +97,10 @@ def build(fixture, out, go):
 
 
 def run(model, snapshot, builds, out, diagnostic):
+    if diagnostic and model != "llama32-3b":
+        raise ValueError(
+            "the frozen wake trace covers Llama only; GPT-2 role names require a different observer"
+        )
     if (
         platform.system(),
         platform.machine(),
@@ -114,6 +118,9 @@ def run(model, snapshot, builds, out, diagnostic):
             print(json.dumps(dict(event=ev, **fields), separators=(",", ":"), allow_nan=False), file=log)
 
         initial = probe.memory()
+        if initial["free_percent"] < SPEC["decision"]["min_free_percent"]:
+            emit("memory_stop", phase="before_staging", memory=initial)
+            raise ValueError("insufficient free memory before staging")
 
         def memory():
             m = probe.memory()
