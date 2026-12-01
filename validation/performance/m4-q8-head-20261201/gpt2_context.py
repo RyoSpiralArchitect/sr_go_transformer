@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 RyoSpiralArchitect
 # SPDX-License-Identifier: Apache-2.0
-"""Rebuild the frozen probes with GPT-2's 1,024-position context capacity."""
+"""Rebuild the frozen probes with GPT-2's 1,024-position capacity and its ungated FFN."""
 
 import argparse
 import hashlib
@@ -15,10 +15,14 @@ from build import HERE, probe
 def prepare(original, out, go):
     manifest = json.loads((HERE / "manifest.json").read_bytes())
     fixture = str(probe.PACKAGE / "resident_test.go")
+    observer = str(probe.PACKAGE / "attention_probe_test.go")
+    gated = b"{b.Gate, b.Up, b.Down} {\n\t\t\tif p.q4Native {"
     old = b'loadHFModelFormat(ctx, dir, 2048, 8192, "q4-mixed")'
     new = old.replace(b"2048", b"1024")
     env = probe.isolated_go_environment()
-    patch = dict(context=1024, fixture=fixture, script_sha256=probe.sha(Path(__file__)), builds={})
+    patch = dict(
+        context=1024, fixture=fixture, observer=observer, script_sha256=probe.sha(Path(__file__)), builds={}
+    )
     for arm, expected in manifest["builds"].items():
         base, dest = original / arm, out / arm
         if (
@@ -37,6 +41,10 @@ def prepare(original, out, go):
                 if data.count(old) != 1:
                     raise ValueError("unexpected resident load call")
                 data = data.replace(old, new)
+            elif name == observer:
+                if data.count(gated) != 1:
+                    raise ValueError("unexpected FFN routing observer")
+                data = data.replace(gated, gated.replace(b"if p.q4Native", b"if p != nil && p.q4Native"))
             (dest / name).write_bytes(data)
             sources[name] = hashlib.sha256(data).hexdigest()
         binary = dest / "resident.test"
@@ -48,7 +56,11 @@ def prepare(original, out, go):
         )
         identity = dict(expected, sources=sources, sha256=probe.sha(binary))
         (dest / "build.json").write_text(json.dumps(identity, indent=2) + "\n")
-        patch["builds"][arm] = dict(fixture_sha256=sources[fixture], binary_sha256=identity["sha256"])
+        patch["builds"][arm] = dict(
+            fixture_sha256=sources[fixture],
+            observer_sha256=sources[observer],
+            binary_sha256=identity["sha256"],
+        )
     (out / "gpt2-fixture.json").write_text(json.dumps(patch, indent=2) + "\n")
 
 
