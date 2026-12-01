@@ -1,0 +1,20 @@
+{
+  "comparison": "Same candidate microbenchmark executable and four-worker Down call, selecting the released 8-byte pair kernel or the 16-byte pair kernel before timing.",
+  "case": "Down/rows2/workers4",
+  "load_bytes": {
+    "A": 8,
+    "B": 16
+  },
+  "order": [
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB"
+  ],
+  "iterations": 24,
+  "decision": "Diagnostic only. Report every ratio, the median and the number of faster rounds separately from the frozen adoption rule."
+}

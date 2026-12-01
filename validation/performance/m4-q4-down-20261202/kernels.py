@@ -28,6 +28,20 @@ WIDE_COUNTER = """func observeWideCalls(o *downObservation) func() {
 }"""
 
 
+LOAD_CONTROL_SHA = "54cd234a7dc58b34382423dffe5b7c62de2de4b3b4953e51c80557a1613a3377"
+LOAD_SWITCH = """func selectBenchmarkLoad(b *testing.B, mode string) {
+    if !q4AutoProjections || q4DownWidePairDot == nil {b.Fatal("expected automatic native Down")}
+    original := q4DownWidePairDot
+    switch mode {
+    case "8": q4DownWidePairDot = dotQ4FFNPairNEON
+    case "16": q4DownWidePairDot = dotQ4DownPairWideNEON
+    default: b.Fatal("unknown benchmark kernel", mode)
+    }
+    b.Cleanup(func(){q4DownWidePairDot=original})
+    fmt.Printf("M4LOAD %s\\n", mode)
+}"""
+
+
 def build(fixture, out, go):
     design()
     env = probe.isolated_go_environment()
@@ -39,7 +53,9 @@ def build(fixture, out, go):
         micro = {k: v for k, v in source.items() if not k.endswith("_test.go")}
         bench = (HERE / "projection_test.go.txt").read_bytes()
         if arm == "A":
-            bench += ("\n" + REFERENCE_DOWN + "\n").encode()
+            bench += ("\n" + REFERENCE_DOWN + '\nfunc selectBenchmarkLoad(b *testing.B, mode string){b.Fatal("requires candidate executable")}' + "\n").encode()
+        else:
+            bench += ("\n" + LOAD_SWITCH + "\n").encode()
         micro["cmd/monolith/projection_test.go"] = bench
         manifest["micro-" + arm] = compile_files(micro, out / ("micro-" + arm), go, env)
         runtime = "cmd/monolith/monolith.go"
@@ -74,7 +90,9 @@ def executable(builds, key):
 def environment():
     if probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") != SPEC["cpu"]:
         raise ValueError("requires Apple M4")
-    return probe.isolated_go_environment()
+    env = probe.isolated_go_environment()
+    env.pop("M4_DOWN_BENCH_LOAD", None)
+    return env
 
 
 CASES = [f"{role}/rows{rows}/workers{workers}" for role in ("GateUp", "Down")
@@ -99,6 +117,59 @@ def micro(builds, out):
                 emit(event="bench", round=rnd, arm=arm, binary=probe.sha(binary), raw=raw)
 
 
+def load_control():
+    path = HERE / "load-control.json"
+    if probe.sha(path) != LOAD_CONTROL_SHA:
+        raise ValueError("load-width diagnostic changed")
+    return json.loads(path.read_bytes())
+
+
+def measure_widths(builds, out):
+    spec = load_control()
+    binary = executable(builds, "micro-B")
+    env = environment()
+    with (out / "widths.jsonl").open("x", buffering=1) as log:
+        for rnd, order in enumerate(spec["order"]):
+            for arm in order:
+                width = spec["load_bytes"][arm]
+                raw = subprocess.check_output([binary, "-test.run=^$", "-test.bench=^BenchmarkM4Down$/^Down$/^rows2$/^workers4$",
+                          "-test.benchtime=" + str(spec["iterations"]) + "x", "-test.benchmem"],
+                          env=dict(env, M4_DOWN_BENCH_LOAD=str(width)), text=True)
+                print(json.dumps(dict(round=rnd, arm=arm, load_bytes=width, binary=probe.sha(binary), raw=raw)), file=log)
+
+
+def replay_widths(path):
+    spec = load_control()
+    events = iter(map(json.loads, path.read_bytes().splitlines()))
+    binary = manifest()["micro-B"]["binary"]
+    ratios = []
+    for rnd, order in enumerate(spec["order"]):
+        times = {}
+        for arm in order:
+            row = next(events, {})
+            width = spec["load_bytes"][arm]
+            if not all(same_json(row.get(k), v) for k, v in dict(round=rnd, arm=arm, binary=binary, load_bytes=width).items()):
+                raise ValueError("load-width binary or crossover differs")
+            if re.findall(r"^M4LOAD (\d+)$", row["raw"], re.M) != [str(width)]:
+                raise ValueError("load selection was not confirmed")
+            samples = benchmark_rows(row["raw"])
+            if len(samples) != 1 or samples[0][0] != spec["case"]:
+                raise ValueError("unexpected load-width case")
+            _, count, duration, allocated, allocs = samples[0]
+            if int(count) != spec["iterations"] or float(duration) <= 0 or int(allocated) or int(allocs):
+                raise ValueError("invalid load-width sample")
+            times[arm] = float(duration)
+        ratios.append(times["B"] / times["A"])
+    end = object()
+    if next(events, end) is not end:
+        raise ValueError("trailing load-width events")
+    return dict(median_ratio=median(ratios), wins=sum(r < 1 for r in ratios), rounds=ratios, sha256=probe.sha(path))
+
+
+def benchmark_rows(raw):
+    return re.findall(r"^BenchmarkM4Down/(\S+)-4\s+(\d+)\s+([\d.]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op$", raw, re.M)
+
+
 def replay_micro(path):
     identities = manifest()
     events = iter(map(json.loads, path.read_bytes().splitlines()))
@@ -116,17 +187,20 @@ def replay_micro(path):
     if vectors[0] != vectors[1]:
         raise ValueError("projection inputs or outputs differ")
     ratios = {case: [] for case in CASES}
+    maximum_bytes = maximum_allocs = 0
     for rnd, order in enumerate(SPEC["micro"]["rounds"]):
         timings = {}
         for arm in order:
             raw = take(arm, event="bench", round=rnd)
-            rows = re.findall(r"^BenchmarkM4Down/(\S+)-4\s+(\d+)\s+([\d.]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op$", raw, re.M)
+            rows = benchmark_rows(raw)
             if [v[0] for v in rows] != CASES:
                 raise ValueError("incomplete projection timings")
             timings[arm] = {}
             for case, iterations, duration, allocated, allocs in rows:
-                if int(iterations) != SPEC["micro"]["iterations"] or float(duration) <= 0 or int(allocated) or int(allocs):
-                    raise ValueError("invalid projection iterations, timing or allocation")
+                if int(iterations) != SPEC["micro"]["iterations"] or float(duration) <= 0:
+                    raise ValueError("invalid projection iterations or timing")
+                maximum_bytes = max(maximum_bytes, int(allocated))
+                maximum_allocs = max(maximum_allocs, int(allocs))
                 timings[arm][case] = float(duration)
         for case in CASES:
             ratios[case].append(timings["B"][case] / timings["A"][case])
@@ -136,7 +210,8 @@ def replay_micro(path):
     cases = {k: dict(median_ratio=median(v), wins=sum(x < 1 for x in v), rounds=v) for k, v in ratios.items()}
     rule = SPEC["micro"]
     target = cases[rule["primary"]]
-    return dict(cases=cases, sha256=probe.sha(path), passed=target["median_ratio"] < rule["max_median_ratio"]
+    return dict(cases=cases, sha256=probe.sha(path), max_bytes_per_op=maximum_bytes, max_allocs_per_op=maximum_allocs,
+                passed=maximum_bytes == maximum_allocs == 0 and target["median_ratio"] < rule["max_median_ratio"]
                 and target["wins"] >= rule["minimum_wins"])
 
 
@@ -196,7 +271,7 @@ def assess(directory):
     resident = replay(directory)
     micro = replay_micro(directory / "micro.jsonl")
     boundaries = replay_witness(directory / "witness.jsonl")
-    return dict(resident=resident, micro=micro, witness=boundaries,
+    return dict(resident=resident, micro=micro, witness=boundaries, load_control=replay_widths(directory / "widths.jsonl"),
                 qualified=resident["resident_passed"] and micro["passed"] and boundaries["matched"])
 
 
@@ -220,3 +295,4 @@ if __name__ == "__main__":
         witness(a.snapshot.resolve(), a.builds.resolve(), a.out.resolve())
     else:
         micro(a.builds.resolve(), a.out.resolve())
+        measure_widths(a.builds.resolve(), a.out.resolve())
