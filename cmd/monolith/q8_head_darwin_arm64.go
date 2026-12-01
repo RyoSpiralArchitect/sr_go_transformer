@@ -6,7 +6,7 @@
 package main
 
 func init() {
-	// Match the active Go compiler's contraction policy, including debug builds.
+	// A globally noncontracting build uses Go. Per-site FMA diagnostics require purego.
 	if q8HeadMulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0 {
 		q8NativeHead = linearQ8HeadNEON
 	}

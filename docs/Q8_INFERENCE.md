@@ -57,6 +57,17 @@ Fixed Go workers share
 immutable weights; each engine owns its bounded workspace and session KV.
 No cgo, assembly, GPU runtime or external inference library is required.
 
+On Apple Silicon Macs, standard builds use NEON for the final Q8 vocabulary
+projection with one or two output positions, at least 32,768 vocabulary entries,
+and a hidden width of at least 768 divisible by 64. This includes Q8 heads in
+Q4-mixed models, with either tied or separate output weights. Two vocabulary
+entries share an activation load, and two sessions share each weight conversion.
+The kernel preserves the four FP32 accumulation lanes and block-scale rounding.
+Large or nonfinite activations use the existing Go path. The kernel adds no
+persistent buffers and requires no environment flag. Build with `-tags=purego`
+to use Go throughout, including when debugging per-site compiler FMA selection
+(`-d=fmahash`). [M4 measurements and reproduction](../validation/performance/m4-q8-head-20261201/)
+
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.
