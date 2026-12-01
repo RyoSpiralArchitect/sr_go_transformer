@@ -6,8 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from down import HERE, PRIOR, SPEC, journal_path, replay
-from kernels import assess, replay_micro, replay_witness
+from down import HERE, PRIOR, SPEC, journal_path, replay, verify_collection
+from kernels import assess, replay_micro, replay_widths, replay_witness
 
 
 class DownStudy(unittest.TestCase):
@@ -88,3 +88,28 @@ class DownStudy(unittest.TestCase):
             path.write_text("\n".join(map(json.dumps, rows)))
             with self.assertRaises(ValueError):
                 replay_micro(path)
+
+    def test_reject_unbound_or_overlapping_journals(self):
+        blocks = json.loads((HERE / "results.json").read_bytes())["resident"]["blocks"]
+        original = (HERE / "collection.json").read_bytes()
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            for key, value in (("sha256", "0" * 64), ("created_ns", 1)):
+                with self.subTest(key=key):
+                    records = json.loads(original)
+                    records[1][key] = value
+                    (directory / "collection.json").write_text(json.dumps(records))
+                    with self.assertRaisesRegex(ValueError, "collection order"):
+                        verify_collection(directory, blocks)
+
+    def test_reject_unconfirmed_width_switch(self):
+        source = (HERE / "widths.jsonl").read_bytes().splitlines()
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "widths.jsonl"
+            rows = list(map(json.loads, source))
+            observed = "M4LOAD " + str(rows[0]["load_bytes"])
+            self.assertIn(observed, rows[0]["raw"])
+            rows[0]["raw"] = rows[0]["raw"].replace(observed, "M4LOAD 0")
+            path.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "load selection"):
+                replay_widths(path)
