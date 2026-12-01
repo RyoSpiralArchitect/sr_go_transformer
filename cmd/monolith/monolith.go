@@ -3824,23 +3824,10 @@ func (e *kernelExecutor) parallel(n, work int, fn func(lo, hi int)) {
 		fn(0, n)
 		return
 	}
-	e.dispatch(n, workers, fn, false)
-}
-
-// A participating owner computes the same last partition that used to be queued.
-// Both paths join all borrowed ranges before the next projection can reuse them.
-func (e *kernelExecutor) dispatch(n, workers int, fn func(lo, hi int), owner bool) {
-	queued := workers
-	if owner {
-		queued--
-	}
-	for w := 0; w < queued; w++ {
+	for w := 0; w < workers; w++ {
 		e.jobs <- kernelJob{lo: n * w / workers, hi: n * (w + 1) / workers, fn: fn}
 	}
-	if owner {
-		fn(n*queued/workers, n)
-	}
-	for w := 0; w < queued; w++ {
+	for w := 0; w < workers; w++ {
 		<-e.completed
 	}
 }
@@ -4614,8 +4601,7 @@ func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 		e.q4Fn = func(lo, hi int) { linearQ4Range(&e.linear, lo, hi) }
 	}
 	e.linear = job
-	owner := q4AutoProjections && w.q4Native && n == 1 && e.workers == 4 && work >= 1<<20
-	e.dispatch(tasks, min(e.workers, tasks), e.q4Fn, owner)
+	e.parallel(tasks, work, e.q4Fn)
 	e.linear = fp32Kernel{}
 }
 
