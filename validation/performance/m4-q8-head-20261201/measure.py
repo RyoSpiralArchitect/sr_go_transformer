@@ -73,9 +73,12 @@ def collect(model_id, snapshot, artifacts, out):
                     cleanup.callback(worker.stop)
                     info = worker.receive(300)
                     emit("ready", wave=wave, arm=arm, result=info, memory=observe())
-                    if ready is not None and info != ready:
+                    if info["native_q8"] != (arm == "B") or not info["q8_output"]:
+                        raise ValueError("unexpected output kernel registration or storage")
+                    common = {k:v for k,v in info.items() if k != "native_q8"}
+                    if ready is not None and common != ready:
                         raise ValueError("loaded model or routing differs")
-                    workers[arm], ready = worker, info
+                    workers[arm], ready = worker, common
                 for n in design["sessions"]:
                     case = dict(sessions=n,prefix=spec["prefix"],kv=spec["kv"])
                     print(f"{model_id} wave {wave+1}, {n} session(s)", flush=True)

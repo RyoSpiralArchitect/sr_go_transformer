@@ -22,6 +22,12 @@ def build(revision, dest, go):
     if files[resident].count(floor) != 1:
         raise ValueError("unexpected resident vocabulary gate")
     files[resident] = files[resident].replace(floor, b"head.Rows < 32<<10").replace(b"65,536 outputs", b"32,768 outputs")
+    ready = b'"routing": attentionProbeRoutes(m)'
+    if files[resident].count(ready) != 1:
+        raise ValueError("unexpected model handshake")
+    available = b"q8NativeHead != nil" if b"var q8NativeHead " in files[str(probe.PACKAGE / "monolith.go")] else b"false"
+    fields = b', "q8_output": head.Q8 != nil, "head_shape": []int{head.Rows,head.Cols}, "native_q8": ' + available
+    files[resident] = files[resident].replace(ready, ready+fields)
     marker = b'case "quit":'
     if files[resident].count(marker) != 1:
         raise ValueError("unexpected resident protocol")
