@@ -1,0 +1,89 @@
+{
+  "events_sha256": "d60204ad22e8d38042675e0385d2cb34e40d327c080e4d25013d50ca5b41a931",
+  "sessions": {
+    "1": {
+      "exact_replays": 64,
+      "aggregate_tok_s": {
+        "A": 16.90341368060006,
+        "B": 21.828407283544763
+      },
+      "median_paired_time_ratio": 0.7364984323925978,
+      "wave_ratios": [
+        0.7624679846113653,
+        0.7213369850167646
+      ],
+      "wins": 8,
+      "separated_rounds": 7,
+      "repeat": {
+        "A": {
+          "median_ratio": 0.9829854648977003,
+          "median_abs_from_one": 0.0791787855468265
+        },
+        "B": {
+          "median_ratio": 0.9822814012018892,
+          "median_abs_from_one": 0.11946126576174221
+        }
+      },
+      "passed": true,
+      "median_allocations_per_replay": {
+        "A": 14.0,
+        "B": 14.0
+      },
+      "median_allocated_bytes_per_replay": {
+        "A": 29456.0,
+        "B": 29568.0
+      }
+    },
+    "2": {
+      "exact_replays": 64,
+      "aggregate_tok_s": {
+        "A": 21.432689882226242,
+        "B": 29.51215653939345
+      },
+      "median_paired_time_ratio": 0.7863197352027242,
+      "wave_ratios": [
+        0.7863197352027242,
+        0.7871833229114398
+      ],
+      "wins": 8,
+      "separated_rounds": 6,
+      "repeat": {
+        "A": {
+          "median_ratio": 0.9433333830004342,
+          "median_abs_from_one": 0.12811897119416749
+        },
+        "B": {
+          "median_ratio": 0.8908070708892444,
+          "median_abs_from_one": 0.10919292911075562
+        }
+      },
+      "passed": true,
+      "median_allocations_per_replay": {
+        "A": 14.0,
+        "B": 14.0
+      },
+      "median_allocated_bytes_per_replay": {
+        "A": 29456.0,
+        "B": 29568.0
+      }
+    }
+  },
+  "head_shape": [
+    151936,
+    896
+  ],
+  "rss_after_cases_kib": [
+    {
+      "A": 519328,
+      "B": 519360
+    },
+    {
+      "B": 523312,
+      "A": 523728
+    }
+  ],
+  "min_free_percent": 68,
+  "new_swapouts": 0,
+  "profile_sha256": {},
+  "passed": true
+}

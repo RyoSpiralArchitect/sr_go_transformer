@@ -1,0 +1,313 @@
+{
+  "go": "go version go1.27.1 darwin/arm64",
+  "cpu": "Apple M4",
+  "builds": {
+    "A": {
+      "runtime": "3d3da392ff56113ab1e1f793537b0ef352181a29",
+      "sha256": "44a3cbfd2611ef8cfdb87befd1fc4cbdab5b5ccd44ca0689a367896685666ea1"
+    },
+    "B": {
+      "runtime": "a0cd209e9fd330457111b4b2052760d54b4e3b1e",
+      "sha256": "73af0e8af472633bc6b77b67a2c8daee3c599c1b5e42b6bfdd7f073b3918fc05"
+    }
+  },
+  "cases": [
+    {
+      "model": "llama32-3b",
+      "revision": "60a99aaf43164077157d64bf909b7b61143c6a6d",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4-mixed",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "128000,791,95307,9277,264,2678,6307,38266",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "q4_neon": "",
+      "vocab": 128256,
+      "outputs": {
+        "A": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        },
+        "B": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        }
+      }
+    },
+    {
+      "model": "llama32-3b",
+      "revision": "60a99aaf43164077157d64bf909b7b61143c6a6d",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4-mixed",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "128000,791,95307,9277,264,2678,6307,38266",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "q4_neon": "all+attention",
+      "vocab": 128256,
+      "outputs": {
+        "A": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        },
+        "B": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen25",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q8",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "785,94207,9099,264,2613,6176,37166,29388",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "q4_neon": "",
+      "vocab": 151936,
+      "outputs": {
+        "A": {
+          "ids": [
+            279,
+            6888,
+            2311,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "d35e18bde7fb52bcecdee49652b3daad3c96128dcc0d2e627680bbc5252e8f8a",
+            "c9b291d76a6bff2f78d708255f28755af5c7d71abfd6bf4dad3b2d7bcdf03150",
+            "32042126d02988faccce4922ef09f8948e220b4ce5dd7b347cbc17c9c11eb41e",
+            "3387f5e39cd08c029a24dd10c6b6db51ad84b61bcce049cfa3ab1cf2e02eacad"
+          ]
+        },
+        "B": {
+          "ids": [
+            279,
+            6888,
+            2311,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "d35e18bde7fb52bcecdee49652b3daad3c96128dcc0d2e627680bbc5252e8f8a",
+            "c9b291d76a6bff2f78d708255f28755af5c7d71abfd6bf4dad3b2d7bcdf03150",
+            "32042126d02988faccce4922ef09f8948e220b4ce5dd7b347cbc17c9c11eb41e",
+            "3387f5e39cd08c029a24dd10c6b6db51ad84b61bcce049cfa3ab1cf2e02eacad"
+          ]
+        }
+      }
+    },
+    {
+      "model": "gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q8",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "464,300,35808,4624,257,1402,4077,20922",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "q4_neon": "",
+      "vocab": 50257,
+      "outputs": {
+        "A": {
+          "ids": [
+            287,
+            262,
+            5228,
+            286
+          ],
+          "logits_sha256_le_f32": [
+            "336579faabd326de9513400db10e6696d00b5ee4dd450770c22bbc17a1a6e929",
+            "d17542d8eeef278555460fe82aa8b71cb9fcdb89e8566e036f7ea273472be382",
+            "e4b28c82a302ad633eddf4ee161551839b04cf28c436840344c2b734144b8c07",
+            "d8dd32510576f932ea4244f02acaef8fe955d0872ddcdd89153ab189bc0209da"
+          ]
+        },
+        "B": {
+          "ids": [
+            287,
+            262,
+            5228,
+            286
+          ],
+          "logits_sha256_le_f32": [
+            "336579faabd326de9513400db10e6696d00b5ee4dd450770c22bbc17a1a6e929",
+            "d17542d8eeef278555460fe82aa8b71cb9fcdb89e8566e036f7ea273472be382",
+            "e4b28c82a302ad633eddf4ee161551839b04cf28c436840344c2b734144b8c07",
+            "d8dd32510576f932ea4244f02acaef8fe955d0872ddcdd89153ab189bc0209da"
+          ]
+        }
+      }
+    },
+    {
+      "model": "gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "f32",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "464,300,35808,4624,257,1402,4077,20922",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "q4_neon": "",
+      "vocab": 50257,
+      "outputs": {
+        "A": {
+          "ids": [
+            319,
+            262,
+            6915,
+            290
+          ],
+          "logits_sha256_le_f32": [
+            "6392f66cc60a7c6076dfe85d3c923c1a76a890a207aaf938c2c742ed145b24e8",
+            "ffe07e4ab34b4404d60f9b00cf8b4b5dcebfa7bd4c8ac63f1bca8a6f6690b56d",
+            "0a1a918f32c85d67e3bc2d53011dc79f0c39f106de9ac947aeeedf8ba2f438af",
+            "165f966d08fb29b4cbcd07c66d6e96e695ec98ae11d4fc98e85ea674cf03fbbc"
+          ]
+        },
+        "B": {
+          "ids": [
+            319,
+            262,
+            6915,
+            290
+          ],
+          "logits_sha256_le_f32": [
+            "6392f66cc60a7c6076dfe85d3c923c1a76a890a207aaf938c2c742ed145b24e8",
+            "ffe07e4ab34b4404d60f9b00cf8b4b5dcebfa7bd4c8ac63f1bca8a6f6690b56d",
+            "0a1a918f32c85d67e3bc2d53011dc79f0c39f106de9ac947aeeedf8ba2f438af",
+            "165f966d08fb29b4cbcd07c66d6e96e695ec98ae11d4fc98e85ea674cf03fbbc"
+          ]
+        }
+      }
+    }
+  ],
+  "candidate_text": {
+    "timed_revision": "7e48c4528d0fe38d7e289536a931be029184207e",
+    "reviewed_revision": "a0cd209e9fd330457111b4b2052760d54b4e3b1e",
+    "timed_source": {
+      "bytes": 3570605,
+      "sha256": "4703623b095b259d13571a8dd54b6c528cdbc728cb65c0dec2b2d09ac4c94e89"
+    },
+    "reviewed": {
+      "bytes": 3570605,
+      "sha256": "4703623b095b259d13571a8dd54b6c528cdbc728cb65c0dec2b2d09ac4c94e89"
+    }
+  },
+  "resident_text": {
+    "timed_source": {
+      "bytes": 2387133,
+      "sha256": "9830944dd9b8a63ea0a8842ecad7d74231420ffa5c497ed4ee2b7d7de682bbae"
+    },
+    "reviewed": {
+      "bytes": 2387133,
+      "sha256": "9830944dd9b8a63ea0a8842ecad7d74231420ffa5c497ed4ee2b7d7de682bbae"
+    }
+  }
+}
