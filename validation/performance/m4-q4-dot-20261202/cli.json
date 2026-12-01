@@ -1,0 +1,288 @@
+{
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "builds": {
+    "A": {
+      "runtime": "203965675d0fd8a7595957a89e8d727f408a92df",
+      "sha256": "73af0e8af472633bc6b77b67a2c8daee3c599c1b5e42b6bfdd7f073b3918fc05"
+    },
+    "B": {
+      "runtime": "e292c7385690d8f64d2761e04e43e88f285b6c0f",
+      "sha256": "4b9f029c04c6b2386ba839ce3eba75667fc62c01ac761b34725a984825398bb5"
+    }
+  },
+  "cases": [
+    {
+      "model": "llama32-3b",
+      "revision": "60a99aaf43164077157d64bf909b7b61143c6a6d",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4-mixed",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "128000,791,95307,9277,264,2678,6307,38266",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "vocab": 128256,
+      "outputs": {
+        "A/unset": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        },
+        "B/unset": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        },
+        "B/0": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        },
+        "B/all+attention": {
+          "ids": [
+            389,
+            279,
+            18496,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "77895a4d4c20f0f7370f77387e8ca89f7a825e033dbd758ace284fe7828edc16",
+            "a9d284830d9337d3ea72420d68b5fbecfb5a00de3570f1fcae1769d3ca1e3c5d",
+            "ec2c39aa6df66d4403c073498cb2b1790ef5c54690aa1911b93f66055c6473ca",
+            "94582f630ea52e09f65821579308994f0496c838ba562609490fb611f34a0cb6"
+          ]
+        }
+      }
+    },
+    {
+      "model": "qwen25",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4-mixed",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "785,94207,9099,264,2613,6176,37166,29388",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "vocab": 151936,
+      "outputs": {
+        "A/unset": {
+          "ids": [
+            1817,
+            5458,
+            594,
+            18010
+          ],
+          "logits_sha256_le_f32": [
+            "bc2f4525e4a995ab5f5a7ca4c5834cf690355ef328281508b3068842c09c7608",
+            "7a700221092e6152eb36ba31c7e1f4d26c9930e8932cb16769754affb5baa05b",
+            "eed564cab04fc7b702a2225f0212f06cafe9e70c247d090549d06ed7af11f442",
+            "0a555b4b6f80da0414d5fab013473c40a14b07239fc14220b88a950e0278f99f"
+          ]
+        },
+        "B/unset": {
+          "ids": [
+            1817,
+            5458,
+            594,
+            18010
+          ],
+          "logits_sha256_le_f32": [
+            "bc2f4525e4a995ab5f5a7ca4c5834cf690355ef328281508b3068842c09c7608",
+            "7a700221092e6152eb36ba31c7e1f4d26c9930e8932cb16769754affb5baa05b",
+            "eed564cab04fc7b702a2225f0212f06cafe9e70c247d090549d06ed7af11f442",
+            "0a555b4b6f80da0414d5fab013473c40a14b07239fc14220b88a950e0278f99f"
+          ]
+        }
+      }
+    },
+    {
+      "model": "gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4-mixed",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "464,300,35808,4624,257,1402,4077,20922",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "vocab": 50257,
+      "outputs": {
+        "A/unset": {
+          "ids": [
+            287,
+            465,
+            10000,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "944e71d887b7f2a3554b3aef2de05ff88b7a103c2747ab8d74f1c9be9736a074",
+            "078809d4f2a6d3157db3eb2fae54342d5156840b1ecf8c652b12448c506de5cb",
+            "754964ec4f174792809a115cf066e6f8d8929e90897688b2b8edff9301057423",
+            "0811e431b035485c5c30e035b7f51cf1388b62132f05efb9be6b01fd996cc825"
+          ]
+        },
+        "B/unset": {
+          "ids": [
+            287,
+            465,
+            10000,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "944e71d887b7f2a3554b3aef2de05ff88b7a103c2747ab8d74f1c9be9736a074",
+            "078809d4f2a6d3157db3eb2fae54342d5156840b1ecf8c652b12448c506de5cb",
+            "754964ec4f174792809a115cf066e6f8d8929e90897688b2b8edff9301057423",
+            "0811e431b035485c5c30e035b7f51cf1388b62132f05efb9be6b01fd996cc825"
+          ]
+        },
+        "B/0": {
+          "ids": [
+            287,
+            465,
+            10000,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "944e71d887b7f2a3554b3aef2de05ff88b7a103c2747ab8d74f1c9be9736a074",
+            "078809d4f2a6d3157db3eb2fae54342d5156840b1ecf8c652b12448c506de5cb",
+            "754964ec4f174792809a115cf066e6f8d8929e90897688b2b8edff9301057423",
+            "0811e431b035485c5c30e035b7f51cf1388b62132f05efb9be6b01fd996cc825"
+          ]
+        },
+        "B/all+attention": {
+          "ids": [
+            287,
+            465,
+            10000,
+            13
+          ],
+          "logits_sha256_le_f32": [
+            "944e71d887b7f2a3554b3aef2de05ff88b7a103c2747ab8d74f1c9be9736a074",
+            "078809d4f2a6d3157db3eb2fae54342d5156840b1ecf8c652b12448c506de5cb",
+            "754964ec4f174792809a115cf066e6f8d8929e90897688b2b8edff9301057423",
+            "0811e431b035485c5c30e035b7f51cf1388b62132f05efb9be6b01fd996cc825"
+          ]
+        }
+      }
+    },
+    {
+      "model": "gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "flags": [
+        "-context",
+        "128",
+        "-prefill-chunk",
+        "2",
+        "-threads",
+        "4",
+        "-kv-format",
+        "f16",
+        "-weight-format",
+        "q4",
+        "-weight-mib",
+        "8192",
+        "-ids",
+        "464,300,35808,4624,257,1402,4077,20922",
+        "-max-tokens",
+        "4",
+        "-logits"
+      ],
+      "vocab": 50257,
+      "outputs": {
+        "A/unset": {
+          "ids": [
+            13,
+            383,
+            3002,
+            11
+          ],
+          "logits_sha256_le_f32": [
+            "4b2460e5c1eaea797046048ff63b344c4b2fc012edca3f24b27ed177a0eb9378",
+            "ab7dcb6358f6bc7466429ff4fc1541d466fbcfc0e2a182b71cc08f4d1f7d3794",
+            "6dd50dfb58d37271d571771c9fdb8ca82c0a1261e003adeccd3a059952d2a44a",
+            "251a6d0fc3a5e0f7e41e1464adf8235a116a6081b6574064b7e629922eb8bd5c"
+          ]
+        },
+        "B/unset": {
+          "ids": [
+            13,
+            383,
+            3002,
+            11
+          ],
+          "logits_sha256_le_f32": [
+            "4b2460e5c1eaea797046048ff63b344c4b2fc012edca3f24b27ed177a0eb9378",
+            "ab7dcb6358f6bc7466429ff4fc1541d466fbcfc0e2a182b71cc08f4d1f7d3794",
+            "6dd50dfb58d37271d571771c9fdb8ca82c0a1261e003adeccd3a059952d2a44a",
+            "251a6d0fc3a5e0f7e41e1464adf8235a116a6081b6574064b7e629922eb8bd5c"
+          ]
+        }
+      }
+    }
+  ]
+}

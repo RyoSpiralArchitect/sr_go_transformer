@@ -97,7 +97,8 @@ def assess(model, path):
             raise ValueError("invalid resident RSS")
         rss.append(sizes)
     take("complete")
-    if next(events, None) is not None:
+    end = object()
+    if next(events, end) is not end:
         raise ValueError("trailing events")
     free = min(m["free_percent"] for m in memory)
     swap = memory[-1]["swapouts"] - memory[0]["swapouts"]
