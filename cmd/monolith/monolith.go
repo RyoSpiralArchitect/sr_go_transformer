@@ -3854,7 +3854,7 @@ type Param struct {
 // Installed at startup by package builds with a native two-row Q4 kernel.
 var q4NativePairDot func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32)
 
-// Installed by the automatic Darwin/arm64 path for two-row, four-output FFN projections.
+// Installed by the automatic Darwin/arm64 path for two-row, four-output layer projections.
 var q4FFNFourDot func(x0, x1 []float32, packed []byte, scales []float32, y0, y1 *[4]float32)
 
 // Optional companion for one input row and four consecutive Q4 output rows.
@@ -4051,7 +4051,7 @@ func linearIntoWithExecutor(e *kernelExecutor, y, x []float32, w *Param, n int) 
 	e.parallelDenseOrFourOutput(job, tasks, work)
 }
 
-// Dense projections and four-output Q4 FFN projections share the borrowed
+// Dense projections and four-output Q4 projections share the borrowed
 // descriptor and one lazily bound callback. Ordinary Q4 uses e.q4Fn.
 func (e *kernelExecutor) parallelDenseOrFourOutput(job fp32Kernel, tasks, work int) {
 	if e.linearFn == nil {
@@ -4629,6 +4629,15 @@ func linearDecodeFFN(e *kernelExecutor, y, x []float32, w *Param, n, sessions in
 		linearIntoWithExecutor(e, y, x, w, n)
 		return
 	}
+	linearQ4FourInto(e, y, x, w, n)
+}
+
+func fourOutputAttentionWeight(w *Param, rows int) bool {
+	return w.q4Native && w.Q4 != nil && w.Cols == 3072 && w.Rows == rows
+}
+
+// Callers have checked both input rows and the shape of the packed matrix.
+func linearQ4FourInto(e *kernelExecutor, y, x []float32, w *Param, n int) {
 	e.parallelDenseOrFourOutput(fp32Kernel{x: x, y: y, w: w, n: n}, w.Rows/32, n*w.Rows*w.Cols)
 }
 
@@ -8606,6 +8615,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 	d, kd := c.Dim, c.KVDim()
 	compactFFNBatch := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == 2 && sessions == 2 &&
 		m.Position == nil && c.Hidden == 8192 && d == 3072 && executor != nil && executor.workers == 4
+	compactAttentionBatch := compactFFNBatch && kd == 1024 && q4FFNFourDot != nil
 	upElements := n * c.Hidden
 	if m.Position != nil {
 		upElements = 0
@@ -8654,9 +8664,17 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 			inferenceNorm(w.N, w.X, b.N1, b.N1B, n, c.NormEps)
 			input = w.N
 		}
-		linearIntoWithExecutor(executor, w.Q, input, b.Q, n)
-		linearIntoWithExecutor(executor, w.K, input, b.K, n)
-		linearIntoWithExecutor(executor, w.V, input, b.V, n)
+		// Q, K and V share the same two input rows. Check their finite range once.
+		if compactAttentionBatch && fourOutputAttentionWeight(b.Q, d) && fourOutputAttentionWeight(b.K, kd) &&
+			fourOutputAttentionWeight(b.V, kd) && quantizedNarrowInputsFit(input) {
+			linearQ4FourInto(executor, w.Q, input, b.Q, n)
+			linearQ4FourInto(executor, w.K, input, b.K, n)
+			linearQ4FourInto(executor, w.V, input, b.V, n)
+		} else {
+			linearIntoWithExecutor(executor, w.Q, input, b.Q, n)
+			linearIntoWithExecutor(executor, w.K, input, b.K, n)
+			linearIntoWithExecutor(executor, w.V, input, b.V, n)
+		}
 		if b.QNorm != nil {
 			// OLMo 2 normalizes whole projection rows before splitting heads for RoPE.
 			rmsInto(w.Q, w.Q, b.QNorm, n, c.NormEps)
@@ -8678,7 +8696,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		w.attend(executor, c, l, n, attention)
 		// Attention has joined every Q reader. Reuse Q for both residual
 		// projections; their inputs (A and G) remain separate.
-		linearIntoWithExecutor(executor, w.Q, w.A, b.O, n)
+		if compactAttentionBatch && fourOutputAttentionWeight(b.O, d) && quantizedNarrowInputsFit(w.A) {
+			linearQ4FourInto(executor, w.Q, w.A, b.O, n)
+		} else {
+			linearIntoWithExecutor(executor, w.Q, w.A, b.O, n)
+		}
 		addBias(w.Q, b.OB)
 		if b.QNorm != nil {
 			rmsInto(w.Q, w.Q, b.N1, n, c.NormEps)

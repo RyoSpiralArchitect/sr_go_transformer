@@ -57,6 +57,12 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
                 replace_once(site, f'contextSweepTimedProjection(timing, false, {bound}, {args})')
     if ordinary_layers != 4:
         raise ValueError('context sweep expected four attention projection call sites')
+    # The two-row attention route has the ordinary projection signature.
+    compact = 'linearQ4FourInto(executor, '
+    if compact in body:
+        for args in ('w.Q, input, b.Q', 'w.K, input, b.K', 'w.V, input, b.V', 'w.Q, w.A, b.O'):
+            site = f'{compact}{args}, n)'
+            replace_once(site, f'contextSweepTimedProjection(timing, false, linearQ4FourInto, executor, {args}, n)')
     body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, executor, ')
     runtime.write_text(text[:start]+body+text[end:])
 
