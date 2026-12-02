@@ -58,7 +58,8 @@ def identities():
     check_design()
     check_arms(json.loads((HERE / "builds.json").read_bytes()))
     # Include the acquisition/scoring modules actually used in the ordinary decoder run.
-    paths = [Path(__file__).resolve(), HERE / "attention_witness.py", HERE / "attention_witness.go.txt"] + [
+    paths = [Path(__file__).resolve(), HERE / "attention_witness.py", HERE / "attention_witness.go.txt",
+             RELEASE / "ffn_witness.py"] + [
         Path(sys.modules[name].__file__).resolve() for name in
         ("ordinary", "measure_tiles", "assess_tiles", "experiment", "assess_real", "kernels",
          "down", "trial", "score", "replay", "barrier", "study", "build", "measure", "probe", "run", "variants")

@@ -3,7 +3,7 @@
   "builds": "9e2d14f3da8b6df5ba16349ed8f2e3274e3e63868a6d03df98f9bb64e51ac49f",
   "witness_builds": "311f6a8e334b92b7bd7a1a9db9d7b84cb3f9f66c1bcb82275f4e02d76a7b2d86",
   "drivers": {
-    "m4-compact-attention-20261202/attention.py": "9c51c15f3bfedb2bebe64b42668e4739b475a1d095e2a3b34689bc2cec1cf513",
+    "m4-compact-attention-20261202/attention.py": "212add42ceea3790a4b87f9368db2d7ef8b2faa7c7b4eec5880191a87b1ca120",
     "m4-compact-attention-20261202/attention_witness.py": "3a5b5e42043d71e8c7733c164b510929f1b57b8a744dd02233d954d86195ed01",
     "m4-compact-attention-20261202/attention_witness.go.txt": "85a799491bef3b460e05058d2f0e10ba63da21e751fddf9ed9b557c088973157",
     "m4-down-four-outputs-20261202/ordinary.py": "0d5508e07e212559e5c80ea6c33b63176c50881eee6bdba1003ead348d57ce44",
@@ -22,6 +22,7 @@
     "m4-q8-head-20261201/measure.py": "86d26b6f35836f979d76ba5ea72f4fac811395bc1b66e2683f0d76974cd2d9a5",
     "q4-attention-neon-20261124/probe.py": "d52c6d1c5b478c9446074ef9cf24fac98d02b938d5a2a2afffa50cc7b394760b",
     "q8-compact-head-20261118/run.py": "03d74616434ff8b35958c2edbf3bb1fd9570db6e6dd501105ca2580bb27cfeec",
-    "q8-compact-head-20261118/variants.py": "2ad8e9662f1e0f9e71bedcef5a9341df35ce10bb967ebf0e7f4994394a7580e6"
+    "q8-compact-head-20261118/variants.py": "2ad8e9662f1e0f9e71bedcef5a9341df35ce10bb967ebf0e7f4994394a7580e6",
+    "m4-compact-down-four-20261202/ffn_witness.py": "9ece7df2e6c660688b44fb12ea5dad3d2dfb1e461345e8ef70c722beacd85ce8"
   }
 }

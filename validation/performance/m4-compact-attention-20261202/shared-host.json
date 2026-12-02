@@ -1,0 +1,10 @@
+{
+  "observed_local": "2026-12-02T14:34:56+09:00",
+  "block": "llama-second",
+  "other_compiler": "rustc",
+  "cpu_percent": [
+    90.1,
+    2.4
+  ],
+  "scope": "one process snapshot"
+}
