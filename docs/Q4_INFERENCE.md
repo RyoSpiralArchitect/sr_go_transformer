@@ -236,6 +236,11 @@ same executable favored 16-byte reads in 6 of 8 synthetic projection rounds,
 with time ratios ranging from 0.560 to 1.371. The released kernel continues
 to use eight-byte reads for these projections.
 
+A subsequent [same-process replay on real Llama Down inputs](../validation/performance/m4-real-down-20261202/)
+held all 196 activation pairs and the 28 layers' packed weights and scales fixed.
+Sixteen-byte reads shortened the median paired time by 0.22% and won 14 of 24
+pairs. The eight same-width controls had a median absolute time change of 1.45%.
+
 ### Linux amd64 Q4 projections
 
 Linux amd64 accepts three values for `MONOLITH_Q4_FFN_AVX2` at CLI or server startup.

@@ -1,0 +1,174 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"hash"
+	"math"
+	"os"
+	"runtime"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const (
+	downLayers     = 28
+	downCols       = 8192
+	downRows       = 3072
+	downSessions   = 2
+	downBoundaries = residentSteps * downLayers
+)
+
+type capturedDown struct {
+	executor        *kernelExecutor
+	weights         [downLayers]*Param
+	inputs          []float32
+	dest            [2][]float32
+	reference       hash.Hash
+	count, sequence int
+}
+
+// Only the staged test executable calls this hook at the model's Down boundary.
+var collectingDown *capturedDown
+
+func recordRealDown(e *kernelExecutor, y, x []float32, w *Param, n, sessions, layer int) {
+	c := collectingDown
+	if c != nil {
+		if c.count >= downBoundaries || layer != c.count%downLayers || e != c.executor ||
+			n != downSessions || sessions != downSessions || w != c.weights[layer] {
+			panic("wrong Down boundary or executor")
+		}
+		copy(c.input(c.count), x[:downSessions*downCols])
+	}
+	linearDecodeDown(e, y, x, w, n, sessions)
+	if c != nil {
+		perfHashFloats(c.reference, y[:downSessions*downRows])
+		c.count++
+	}
+}
+
+func (c *capturedDown) input(i int) []float32 {
+	const size = downSessions * downCols
+	return c.inputs[i*size : (i+1)*size]
+}
+
+func realDigest(x []float32) string {
+	h := sha256.New()
+	perfHashFloats(h, x)
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+type downWeightID struct{ Packed, Scales string }
+
+func (c *capturedDown) identities() map[string]any {
+	layers := make([]downWeightID, len(c.weights))
+	for i, p := range c.weights {
+		layers[i] = downWeightID{
+			Packed: fmt.Sprintf("%x", sha256.Sum256(p.Q4.Values)),
+			Scales: realDigest(p.Q4.Scales),
+		}
+	}
+	return map[string]any{"pid": os.Getpid(), "boundaries": c.count, "inputs": realDigest(c.inputs),
+		"outputs": fmt.Sprintf("%x", c.reference.Sum(nil)), "weights": layers}
+}
+
+func captureRealDown(t *testing.T, ctx context.Context, resident *residentCase) (*capturedDown, map[string]any) {
+	t.Helper()
+	if resident == nil || len(resident.prefix) != downSessions || len(resident.model.Blocks) != downLayers ||
+		resident.e.workers != 4 || runtime.GOMAXPROCS(0) != 4 || !q4AutoProjections || q4DownWidePairDot == nil {
+		t.Fatal("requires two Llama sessions and four automatic native workers")
+	}
+	c := &capturedDown{executor: resident.e, inputs: make([]float32, downBoundaries*downSessions*downCols),
+		reference: sha256.New()}
+	for i := range c.dest {
+		c.dest[i] = make([]float32, downBoundaries*downSessions*downRows)
+	}
+	for layer, block := range resident.model.Blocks {
+		p := block.Down
+		if p == nil || !p.q4Native || p.Q4 == nil || p.Cols != downCols || p.Rows != downRows ||
+			len(p.Q4.Values) != downRows*downCols/2 || len(p.Q4.Scales) != downRows*downCols/64 {
+			t.Fatal("unexpected Down weight at layer", layer)
+		}
+		c.weights[layer] = p
+	}
+	original := q4DownWidePairDot
+	q4DownWidePairDot = dotQ4FFNPairNEON
+	collectingDown = c
+	defer func() { collectingDown = nil; q4DownWidePairDot = original }()
+	sample, err := resident.decode(ctx)
+	if err != nil || c.count != downBoundaries {
+		t.Fatal("incomplete live Down capture", c.count, err)
+	}
+	info := c.identities()
+	info["signature"] = sample.Signature
+	return c, info
+}
+
+type realPairDot = func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32)
+
+func realDot(width int) realPairDot {
+	switch width {
+	case 8:
+		return dotQ4FFNPairNEON
+	case 16:
+		return dotQ4DownPairWideNEON
+	default:
+		panic("unexpected Q4 load width")
+	}
+}
+
+func (c *capturedDown) sweep(dst []float32) {
+	const size = downSessions * downRows
+	for i := 0; i < c.count; i++ {
+		linearDecodeDown(c.executor, dst[i*size:(i+1)*size], c.input(i), c.weights[i%downLayers], downSessions, downSessions)
+	}
+}
+
+// Overwriting both buffers before a pair makes stale or partial results detectable.
+func poisonDown(dst []float32) {
+	poison := math.Float32frombits(0x7fc00001)
+	for i := range dst {
+		dst[i] = poison
+	}
+}
+
+func (c *capturedDown) witness(width int) map[string]any {
+	dot := realDot(width)
+	var calls atomic.Int64
+	original := q4DownWidePairDot
+	defer func() { q4DownWidePairDot = original }()
+	q4DownWidePairDot = func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32) {
+		calls.Add(1)
+		return dot(x0, x1, w0, w1, s0, s1)
+	}
+	poisonDown(c.dest[0])
+	c.sweep(c.dest[0])
+	return map[string]any{"pid": os.Getpid(), "width": width, "calls": calls.Load(), "outputs": realDigest(c.dest[0])}
+}
+
+func (c *capturedDown) pair(widths [2]int) map[string]any {
+	original := q4DownWidePairDot
+	defer func() { q4DownWidePairDot = original }()
+	for _, dst := range c.dest {
+		poisonDown(dst)
+	}
+	var before, after runtime.MemStats
+	var ns [2]int64
+	runtime.ReadMemStats(&before)
+	for slot, width := range widths {
+		q4DownWidePairDot = realDot(width)
+		start := time.Now()
+		c.sweep(c.dest[slot])
+		ns[slot] = time.Since(start).Nanoseconds()
+	}
+	runtime.ReadMemStats(&after)
+	c.sequence++
+	return map[string]any{"pid": os.Getpid(), "sequence": c.sequence, "widths": widths, "ns": ns,
+		"outputs": [2]string{realDigest(c.dest[0]), realDigest(c.dest[1])},
+		"gc":      after.NumGC - before.NumGC, "allocations": after.Mallocs - before.Mallocs, "bytes": after.TotalAlloc - before.TotalAlloc}
+}

@@ -1,0 +1,75 @@
+{
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "release": "521d3802284c72e44c7086043fd71bb5fbaa6a32",
+  "candidate": "2677cb242026067501c771a2106260450a3250e7",
+  "parent_witness_sha256": "41853a29d8ac347de6db62da0dc66e50ad06f44c1928ce1490a29c0d48805eb2",
+  "corpus_sha256": "af7b705a420ffe50fd0c97622d0339d988f0656de4b0c104c4f09a095c9354bb",
+  "model": "llama32-3b",
+  "sessions": 2,
+  "workers": 4,
+  "prefix": 128,
+  "kv": "f16",
+  "steps": 7,
+  "layers": 28,
+  "columns": 8192,
+  "outputs": 3072,
+  "weight_format": "q4-mixed",
+  "runs": [
+    {
+      "warm": [
+        8,
+        16
+      ],
+      "pairs": [
+        "8/16",
+        "16/8",
+        "8/8",
+        "16/8",
+        "8/16",
+        "16/16",
+        "16/8",
+        "8/16",
+        "8/16",
+        "16/8",
+        "16/16",
+        "8/16",
+        "16/8",
+        "8/8",
+        "16/8",
+        "8/16"
+      ]
+    },
+    {
+      "warm": [
+        16,
+        8
+      ],
+      "pairs": [
+        "16/8",
+        "8/16",
+        "16/16",
+        "8/16",
+        "16/8",
+        "8/8",
+        "8/16",
+        "16/8",
+        "16/8",
+        "8/16",
+        "8/8",
+        "16/8",
+        "8/16",
+        "16/16",
+        "8/16",
+        "16/8"
+      ]
+    }
+  ],
+  "limits": {
+    "max_median_ratio": 0.995,
+    "min_faster_pairs": 18,
+    "min_free_percent": 30,
+    "max_new_swapouts": 0
+  },
+  "decision": "Collect both processes once, including all same-width controls. For a reproducible advantage require the median paired 16/8 time ratio <= 0.995, at least 18 of 24 faster pairs, a median < 1 within each process and for each first width, and a median improvement larger than the median absolute second/first change in same-width controls. Verify every full output and both uninstrumented widths with separate counted untimed witnesses. This is a projection-only experiment."
+}
