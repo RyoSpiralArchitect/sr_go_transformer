@@ -19,8 +19,18 @@ class ContextStageTests(unittest.TestCase):
             modified = source.read_text()
             self.assertTrue(modified.startswith(original[:start]))
             self.assertTrue(modified.endswith(original[end:]))
-            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false,'), 14)
-            self.assertEqual(modified.count('timing, false, linearQ4FourInto,'), 4)
+            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false,'), 6)
+            self.assertEqual(modified.count('timing.LayerProjections.Calls += 3'), 1)
+            self.assertEqual(modified.count('timing.LayerProjections.Calls += 1'), 1)
+            for role in ('Q', 'O'):
+                begin = modified.index(f'projectionStart{role} = time.Now()')
+                end = modified.index(f'time.Since(projectionStart{role})')
+                section = modified[begin:end]
+                self.assertIn('if compactAttentionBatch &&', section)
+                self.assertIn('quantizedNarrowInputsFit(', section)
+                self.assertIn('linearQ4FourInto(executor,', section)
+                self.assertIn('linearIntoWithExecutor(executor,', section)
+                self.assertNotIn('contextSweepTimedProjection', section)
             self.assertEqual(modified.count('linearDecodeFFN(e, y, x, w, n, sessions)'), 3)
             self.assertEqual(modified.count('contextSweepTimedProjection(timing, true, linearHeadInto,'), 1)
             self.assertEqual(modified.count('contextSweepTimedAttention(timing,'), 1)
@@ -29,11 +39,19 @@ class ContextStageTests(unittest.TestCase):
             legacy = original.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
             # Simulate the direct-only source of earlier builds.
             legacy = legacy.replace('compactFFNBatch := ', 'compactFFNBatch := false && ')
+            for role in ('Q', 'O'):
+                start = legacy.index(f'\t\tif compactAttentionBatch && fourOutputAttentionWeight(b.{role},')
+                middle = legacy.index('\t\t} else {\n', start) + len('\t\t} else {\n')
+                end = legacy.index('\t\t}\n', middle)
+                legacy = legacy[:start] + legacy[middle:end].replace('\t\t\t', '\t\t') + legacy[end+len('\t\t}\n'):]
             legacy = '\n'.join(line for line in legacy.split('\n')
-                               if not line.lstrip().startswith(('linearDecodeFFN(executor,', 'linearQ4FourInto(executor,')))
+                               if not line.lstrip().startswith('linearDecodeFFN(executor,'))
             source.write_text(legacy)
             instrument_context_sweep(source)
-            self.assertEqual(source.read_text().count('contextSweepTimedProjection(timing, true, linearIntoWithExecutor,'), 1)
+            staged = source.read_text()
+            self.assertEqual(staged.count('contextSweepTimedProjection(timing, true, linearIntoWithExecutor,'), 1)
+            self.assertEqual(staged.count('timing.LayerProjections.Calls += 3'), 1)
+            self.assertEqual(staged.count('timing.LayerProjections.Calls += 1'), 1)
 
     @staticmethod
     def samples():

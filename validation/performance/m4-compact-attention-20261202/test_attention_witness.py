@@ -19,8 +19,10 @@ class AttentionWitnessTests(unittest.TestCase):
         ready = {"executor_bytes": 120}
         warm = {n: {"decode": {"IDs": [n]}} for n in (1, 2)}
         arms = {arm: {"binary": arm} for arm in "AB"}
-        self.enterContext(patch.object(witness, "pinned", return_value=("builds", arms)))
-        self.enterContext(patch.object(witness.prior.parent, "golden", return_value=(None, ready, warm)))
+        for context in (patch.object(witness, "pinned", return_value=("builds", arms)),
+                        patch.object(witness.prior.parent, "golden", return_value=(None, ready, warm))):
+            context.start()
+            self.addCleanup(context.stop)
         self.rows = [dict(event="start", builds="builds")]
         for arm in "AB":
             for n in (1, 2):
