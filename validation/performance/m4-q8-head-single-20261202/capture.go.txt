@@ -1,0 +1,163 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"math"
+	"os"
+	"runtime"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const headWidth, headVocab = 3072, 128256
+const headLogits = headVocab
+
+type capturedHead struct {
+	e               *kernelExecutor
+	head            *Param
+	inputs          [residentSteps][]float32
+	outputs         [residentSteps]string
+	dest            [2][]float32
+	count, sequence int
+}
+
+var collectingHead *capturedHead
+var routeCounts [3]atomic.Int64
+
+func headDigest(v []float32) string {
+	h := sha256.New()
+	perfHashFloats(h, v)
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+
+func recordHead(e *kernelExecutor, y, x []float32, h *Param, n int) {
+	c := collectingHead
+	if c != nil {
+		if c.count >= residentSteps || e != c.e || h != c.head || n != 1 || len(x) != headWidth || len(y) != headLogits {
+			panic("wrong real head boundary")
+		}
+		c.inputs[c.count] = append([]float32(nil), x...)
+	}
+	linearHeadInto(e, y, x, h, n)
+	if c != nil {
+		c.outputs[c.count] = headDigest(y)
+		c.count++
+	}
+}
+
+func (c *capturedHead) identities() map[string]any {
+	var inputs [residentSteps]string
+	for i, x := range c.inputs {
+		inputs[i] = headDigest(x)
+	}
+	h := sha256.New()
+	var buf [8192]byte
+	for w := c.head.Q8.Values; len(w) > 0; {
+		n := min(len(buf), len(w))
+		for i, v := range w[:n] {
+			buf[i] = byte(v)
+		}
+		h.Write(buf[:n])
+		w = w[n:]
+	}
+	return map[string]any{"pid": os.Getpid(), "inputs": inputs, "outputs": c.outputs, "boundaries": c.count,
+		"weight_sha256": fmt.Sprintf("%x", h.Sum(nil)), "scale_sha256": headDigest(c.head.Q8.Scales)}
+}
+
+func captureRealHead(t *testing.T, ctx context.Context, r *residentCase) (*capturedHead, map[string]any) {
+	t.Helper()
+	if r == nil || len(r.prefix) != 1 || r.e == nil || r.e.workers != 4 || runtime.GOMAXPROCS(0) != 4 || q8NativeHead == nil ||
+		r.model.output != nil || len(r.model.Blocks) != 28 || r.model.Emb.Rows != headVocab || r.model.Emb.Cols != headWidth {
+		t.Fatal("requires a one-session tied Llama Q8 head and four workers")
+	}
+	h := r.model.Emb
+	if h.Q8 == nil || len(h.Q8.Values) != headVocab*headWidth || len(h.Q8.Scales) != headVocab*headWidth/64 {
+		t.Fatal("wrong packed Q8 geometry")
+	}
+	c := &capturedHead{e: r.e, head: h}
+	for i := range c.dest {
+		c.dest[i] = make([]float32, residentSteps*headLogits)
+	}
+	original := q8NativeHead
+	q8NativeHead = releasedHead
+	collectingHead = c
+	defer func() { collectingHead = nil; q8NativeHead = original }()
+	sample, err := r.decode(ctx)
+	if err != nil || c.count != residentSteps {
+		t.Fatal("incomplete head capture", c.count, err)
+	}
+	v := c.identities()
+	v["signature"] = sample.Signature
+	return c, v
+}
+
+func poisonHead(dst []float32) {
+	for i := range dst {
+		dst[i] = math.Float32frombits(0x7fc00001)
+	}
+}
+
+func (c *capturedHead) sweep(dst []float32) {
+	for i, x := range c.inputs {
+		linearHeadInto(c.e, dst[i*headLogits:(i+1)*headLogits], x, c.head, 1)
+	}
+}
+
+func headOutputHashes(v []float32) (out [residentSteps]string) {
+	for i := range out {
+		out[i] = headDigest(v[i*headLogits : (i+1)*headLogits])
+	}
+	return out
+}
+
+// These counters are installed only for the untimed witness. Timed sweeps
+// use the complete ordinary dispatchers and direct calls to the assembly.
+type headDispatcher = func(*kernelExecutor, []float32, []float32, *Param, int)
+
+var timedHeads = [3]headDispatcher{releasedHead, singlePairHead, linearQ8HeadNEON}
+var countedHeads = [3]headDispatcher{countReleasedHead, countSinglePairHead, countSingleFourHead}
+
+func (c *capturedHead) witness(arm byte) map[string]any {
+	original := q8NativeHead
+	defer func() { q8NativeHead = original }()
+	q8NativeHead = countedHeads[arm-'A']
+	for i := range routeCounts {
+		routeCounts[i].Store(0)
+	}
+	poisonHead(c.dest[0])
+	c.sweep(c.dest[0])
+	return map[string]any{"pid": os.Getpid(), "arm": string(arm),
+		"counts": [3]int64{routeCounts[0].Load(), routeCounts[1].Load(), routeCounts[2].Load()},
+		"outputs": headOutputHashes(c.dest[0])}
+}
+
+func (c *capturedHead) pair(order string) map[string]any {
+	original := q8NativeHead
+	defer func() { q8NativeHead = original }()
+	var ns [2]int64
+	var allocs, bytes, cycles [2]uint64
+	for _, dst := range c.dest {
+		poisonHead(dst)
+	}
+	for slot := 0; slot < len(c.dest); slot++ {
+		q8NativeHead = timedHeads[order[slot]-'A']
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		start := time.Now()
+		c.sweep(c.dest[slot])
+		ns[slot] = time.Since(start).Nanoseconds()
+		runtime.ReadMemStats(&after)
+		allocs[slot] = after.Mallocs - before.Mallocs
+		bytes[slot] = after.TotalAlloc - before.TotalAlloc
+		cycles[slot] = uint64(after.NumGC - before.NumGC)
+	}
+	c.sequence++
+	return map[string]any{"pid": os.Getpid(), "sequence": c.sequence, "order": order, "ns": ns,
+		"allocations": allocs, "bytes": bytes, "gc": cycles,
+		"outputs": [2][residentSteps]string{headOutputHashes(c.dest[0]), headOutputHashes(c.dest[1])}}
+}

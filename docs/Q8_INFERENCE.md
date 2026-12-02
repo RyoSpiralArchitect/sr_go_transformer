@@ -73,6 +73,8 @@ to use Go throughout, including when debugging per-site compiler FMA selection
 
 On Apple M4, the four-output tile changed the paired median time for the Llama 3.2 3B Q8 head by -25.53% across 24 pairs of seven-projection sweeps. The two-session decoder's paired median time changed by -3.28%, with 13/16 faster rounds. [Four-output Q8 head study](../validation/performance/m4-q8-head-four-20261202/)
 
+On M4, a dedicated one-row, four-output kernel reduced median paired Llama 3.2 3B projection time by 36.35% and single-session decoder time by 6.96%. The first decoder wave took 5.52% longer, so the default one-row path still uses the released pair kernel. [Single-row Q8 head study](../validation/performance/m4-q8-head-single-20261202/)
+
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.

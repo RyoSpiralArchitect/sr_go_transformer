@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+    "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f",
+    "cmd/monolith/inference_perf_test.go": "64fdabaf8000c0417cefdf1cab3dc10f26f3bf436b5ee8815d3fa4423b1635a9",
+    "cmd/monolith/monolith.go": "32fb49034fa529971c641f2d4e9fb116610050ceaecd5df21624d5eea274a96b",
+    "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+    "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+    "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+    "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+    "cmd/monolith/q8_head_darwin_arm64.go": "544970c5e239bd61927beb5f651c87fdb0aad99557aaa56ef980daf10eb35d73",
+    "cmd/monolith/q8_head_darwin_arm64.s": "5d036e10d8764d00ef9c292f649b67273a6c0b358519caa8653937a7736fb318",
+    "cmd/monolith/resident_test.go": "9dbc3ad84475dfb2223ccf1d36c8dcbe5cc483db9be5b13b439236ea7b562e50",
+    "cmd/monolith/attention_probe_test.go": "b8c0563f435e47ec6758cf4c79f62e3b8f4ba664b33eb2b37be3fbbaff1edca1",
+    "cmd/monolith/profile_test.go": "d2c16a382283004cb8dac885ee8ce51dd4c56040e01a8821b61c71fc7634ec2d",
+    "cmd/monolith/captured_head_test.go": "0f9664ce4fea6828873fbfded332de3c545f5376a03d6d5313f97fd95743f659"
+  },
+  "binary": "1e9a8f941b3ccce6da7522a47daabf667d76c65c657bacc2d488088e8eb41444",
+  "revisions": {
+    "A": "81b341394578c49eabb85d83ca37ccdd3d11ac98",
+    "B": "439215839c5ec9a83664108d2188bb2d7c85270f",
+    "C": "626c43b9471dc3c2e2b57921641c39f0ec9317c3"
+  },
+  "protocol": "7697499bd3c8bfdb9cda07d5461ecee9330556463d8a2941e5865f8045495a42",
+  "go": "go version go1.27.1 darwin/arm64"
+}

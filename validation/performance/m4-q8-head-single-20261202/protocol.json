@@ -1,0 +1,17 @@
+{
+  "revisions": {
+    "A": "81b341394578c49eabb85d83ca37ccdd3d11ac98",
+    "B": "439215839c5ec9a83664108d2188bb2d7c85270f",
+    "C": "626c43b9471dc3c2e2b57921641c39f0ec9317c3"
+  },
+  "parent_protocol": "439c223eff69c7310cc8a1875f9e601d5fd60cdff4bf184970aeb3076a5ed6f3",
+  "parent_builds": "db45ec6fbd223867a4b18a7933825faffe2d7feed22f908048cbe37988f4419d",
+  "parent_routing": "f0e36e5927fedae4dce90125e291db411610c14cb364c139317b91fa9bc819ef",
+  "ordinary_protocol": "83409452039f97353d478be7c4fdad913bd869a11001d16342cda9d86bc5d21c",
+  "executor_bytes": 120,
+  "target_sessions": 1,
+  "scope": "Apple M4, Go 1.27.1 darwin/arm64, Q4-mixed Llama 3.2 3B, FP16 KV, 128-token prefix, four Go workers. Reproduce seven final normalized inputs and all 128256 logits from #101. Compare the shipped generic two-output kernel (A), dedicated single-row two-output kernel (B) and dedicated single-row four-output kernel (C).",
+  "screen": "In each of two fresh processes use the same seven live single-row activation vectors and Q8 weights. Collect six pairs per mixed contrast (AB, AC, BC) per process with balanced orders, and two same-mode pairs per mode per process. Each contrast requires median paired B/A, C/A or C/B time ratio <=0.995, at least 9/12 faster, medians below 1 in both processes and orders, and improvement larger than pooled same-mode median absolute change. Require no increase in median allocation count or bytes for a qualified candidate versus A, at least 30% sampled free memory and zero new swapouts.",
+  "selection": "Select C when AC passes and either BC passes or AB fails. Otherwise select B when AB passes. If both candidates miss their qualifying comparisons, keep A and close ordinary collection.",
+  "ordinary": "Only the selected binary runs against A. Run Llama, Qwen, Llama, GPT-2 once each. The paired journal's B label denotes the selected single-row arm. Single-session Llama across its 16 rounds requires a median paired time ratio <=0.995, >=13 faster rounds, >=8 fully separated rounds and all four wave medians below 1. Two-session Llama and every Qwen and GPT-2 control require an overall paired median <=1.03 and each wave median <=1.05. All cases require exact output signatures, unchanged median allocations/bytes, at least 30% sampled free memory and zero new swapouts. Adopt the selected arm only when every ordinary criterion passes."
+}
