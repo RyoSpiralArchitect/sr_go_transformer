@@ -86,3 +86,79 @@ done:
 	VMOV V0.S[3], R8
 	MOVW R8, a11+156(FP)
 	RET
+
+// Each expanded weight feeds both input rows. Interleave the two independent
+// output-channel accumulators; both sets of activation vectors stay in registers
+// across both pairs of output channels.
+#define Q8_ACC_PAIR(a,b,c,d) \
+	VFMLA V8.S4, V24.S4, a;  VFMLA V12.S4, V24.S4, b; \
+	VFMLA V8.S4, V28.S4, c;  VFMLA V12.S4, V28.S4, d; \
+	VFMLA V9.S4, V25.S4, a;  VFMLA V13.S4, V25.S4, b; \
+	VFMLA V9.S4, V29.S4, c;  VFMLA V13.S4, V29.S4, d; \
+	VFMLA V10.S4, V26.S4, a; VFMLA V14.S4, V26.S4, b; \
+	VFMLA V10.S4, V30.S4, c; VFMLA V14.S4, V30.S4, d; \
+	VFMLA V11.S4, V27.S4, a; VFMLA V15.S4, V27.S4, b; \
+	VFMLA V11.S4, V31.S4, c; VFMLA V15.S4, V31.S4, d
+
+TEXT ·dotQ8HeadFourNEON(SB), NOSPLIT, $0-112
+	MOVD x0_base+0(FP), R0
+	MOVD x1_base+24(FP), R1
+	MOVD x0_len+8(FP), R11
+	MOVD weights_base+48(FP), R2
+	ADD R11, R2, R3
+	ADD R11, R3, R4
+	ADD R11, R4, R5
+	LSR $6, R11, R10
+	LSL $2, R10, R11
+	MOVD scales_base+72(FP), R6
+	ADD R11, R6, R7
+	ADD R11, R7, R8
+	ADD R11, R8, R9
+	VEOR V0.B16, V0.B16, V0.B16
+	VEOR V23.B16, V23.B16, V23.B16
+	CBZ R10, headFourDone
+
+headFourBlock:
+	VEOR V1.B16, V1.B16, V1.B16
+	VEOR V2.B16, V2.B16, V2.B16
+	VEOR V3.B16, V3.B16, V3.B16
+	VEOR V4.B16, V4.B16, V4.B16
+	VEOR V16.B16, V16.B16, V16.B16
+	VEOR V17.B16, V17.B16, V17.B16
+	VEOR V18.B16, V18.B16, V18.B16
+	VEOR V19.B16, V19.B16, V19.B16
+	MOVD $4, R12
+headFourLanes:
+	VLD1.P 64(R0), [V24.S4, V25.S4, V26.S4, V27.S4]
+	VLD1.P 64(R1), [V28.S4, V29.S4, V30.S4, V31.S4]
+	EXPAND16(R2,8,9,10,11)
+	EXPAND16(R3,12,13,14,15)
+	Q8_ACC_PAIR(V1.S4,V2.S4,V16.S4,V17.S4)
+	EXPAND16(R4,8,9,10,11)
+	EXPAND16(R5,12,13,14,15)
+	Q8_ACC_PAIR(V3.S4,V4.S4,V18.S4,V19.S4)
+	SUB $1, R12
+	CBNZ R12, headFourLanes
+
+	// Reduce (a+b)+(c+d) per channel, then accumulate its scaled block.
+	FADDP4(1,1,2)
+	FADDP4(3,3,4)
+	FADDP4(1,1,3)
+	FADDP4(16,16,17)
+	FADDP4(18,18,19)
+	FADDP4(16,16,18)
+	VLD1.P 4(R6), V5.S[0]
+	VLD1.P 4(R7), V5.S[1]
+	VLD1.P 4(R8), V5.S[2]
+	VLD1.P 4(R9), V5.S[3]
+	VFMLA V5.S4, V1.S4, V0.S4
+	VFMLA V5.S4, V16.S4, V23.S4
+	SUB $1, R10
+	CBNZ R10, headFourBlock
+
+headFourDone:
+	MOVD y0+96(FP), R11
+	MOVD y1+104(FP), R12
+	VST1 [V0.S4], (R11)
+	VST1 [V23.S4], (R12)
+	RET
