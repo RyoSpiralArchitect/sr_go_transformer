@@ -251,6 +251,8 @@ Q4-mixed throughput rose from 13.17 to 15.28 aggregate tokens/s. The paired
 median decode time fell 13.96%, and all 16 rounds favored the new kernel.
 [Model measurements and selection tests](../validation/performance/m4-compact-down-four-20261202/)
 
+Automatic Darwin arm64 dispatch also uses four-output tiles for Q, K, V and O when the compact FFN batch above has KV width 1024 and eligible native Q4 matrices. Q, K and V share a single input range check. O checks its own input. On Apple M4 this increased two-session aggregate throughput from 14.12 to 16.06 tokens/s on the Llama 3.2 3B decoder, with 13 of 16 faster rounds. [Attention study](../validation/performance/m4-compact-attention-20261202/)
+
 ### Linux amd64 Q4 projections
 
 Linux amd64 accepts three values for `MONOLITH_Q4_FFN_AVX2` at CLI or server startup.

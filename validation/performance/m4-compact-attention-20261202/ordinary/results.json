@@ -1,0 +1,411 @@
+{
+  "blocks": {
+    "llama-first": {
+      "journal_sha256": "24498d8e0047ba7ca04207c47885dc1a22a2a5b8b01554ef0fb99f4ea3c68a2f",
+      "min_free_percent": 38,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 2169440,
+          "B": 2166816
+        },
+        {
+          "B": 2009248,
+          "A": 2045120
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 10.773039346110856,
+            "B": 11.356973708053228
+          },
+          "median_paired_time_ratio": 0.9936566083667102,
+          "wave_ratios": [
+            0.9673605877301237,
+            1.0008317432779301
+          ],
+          "wins": 5,
+          "separated_rounds": 2,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.984617960094659,
+              "median_abs_from_one": 0.02306771198074925
+            },
+            "B": {
+              "median_ratio": 1.007569354766483,
+              "median_abs_from_one": 0.03518809130449907
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 15.086847859209332,
+            "B": 17.364401081137043
+          },
+          "median_paired_time_ratio": 0.9243245719060221,
+          "wave_ratios": [
+            0.8970571047132665,
+            0.9287281011825266
+          ],
+          "wins": 7,
+          "separated_rounds": 6,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.971997188813369,
+              "median_abs_from_one": 0.05994329081798483
+            },
+            "B": {
+              "median_ratio": 0.9877034429643321,
+              "median_abs_from_one": 0.029871221524458202
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true
+          }
+        }
+      }
+    },
+    "qwen": {
+      "journal_sha256": "5c10e84eb7f7e3a9b5190d9222ed7a91a9a271046eefeb8828c1265b45e4814b",
+      "min_free_percent": 56,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 519536,
+          "B": 519536
+        },
+        {
+          "B": 523408,
+          "A": 523120
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 51.33689058746287,
+            "B": 52.860422511776164
+          },
+          "median_paired_time_ratio": 0.978571824691927,
+          "wave_ratios": [
+            1.0381040241446655,
+            0.9497560487141852
+          ],
+          "wins": 5,
+          "separated_rounds": 3,
+          "repeat": {
+            "A": {
+              "median_ratio": 1.0240195628624953,
+              "median_abs_from_one": 0.03648398349280235
+            },
+            "B": {
+              "median_ratio": 1.0295131295110336,
+              "median_abs_from_one": 0.04135244952830275
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 77.6646778604412,
+            "B": 75.16825619751434
+          },
+          "median_paired_time_ratio": 1.0001610179885643,
+          "wave_ratios": [
+            1.0402587812716901,
+            0.9672001967431227
+          ],
+          "wins": 4,
+          "separated_rounds": 3,
+          "repeat": {
+            "A": {
+              "median_ratio": 1.0100226217212507,
+              "median_abs_from_one": 0.032066344662692425
+            },
+            "B": {
+              "median_ratio": 1.0055650862061574,
+              "median_abs_from_one": 0.028939513809139172
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        }
+      }
+    },
+    "llama-second": {
+      "journal_sha256": "28c544e9dba50edf3d07346f36baa51f3587099f71ffafd600a63abc9a35e44b",
+      "min_free_percent": 35,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 2003456,
+          "B": 2002784
+        },
+        {
+          "B": 2082624,
+          "A": 2184832
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 8.892318308939359,
+            "B": 9.067175162134728
+          },
+          "median_paired_time_ratio": 0.941937471317005,
+          "wave_ratios": [
+            0.9369227542762495,
+            0.9804766849127711
+          ],
+          "wins": 5,
+          "separated_rounds": 1,
+          "repeat": {
+            "A": {
+              "median_ratio": 1.0176637382871339,
+              "median_abs_from_one": 0.08320464990966814
+            },
+            "B": {
+              "median_ratio": 0.9832342378566531,
+              "median_abs_from_one": 0.08839133261018794
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 11.942941257968872,
+            "B": 12.925550248269424
+          },
+          "median_paired_time_ratio": 0.9389666418279485,
+          "wave_ratios": [
+            0.9153740598141136,
+            0.9476249454458714
+          ],
+          "wins": 6,
+          "separated_rounds": 3,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9909802453300189,
+              "median_abs_from_one": 0.07821208636703653
+            },
+            "B": {
+              "median_ratio": 0.9756286256845779,
+              "median_abs_from_one": 0.17556576547229413
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true
+          }
+        }
+      }
+    },
+    "gpt2": {
+      "journal_sha256": "34e211764e1e945da691a47ad4c0959f85dcefb7bac9338af87fd13fc3c05004",
+      "min_free_percent": 58,
+      "new_swapouts": 0,
+      "rss_after_cases_kib": [
+        {
+          "A": 149744,
+          "B": 150016
+        },
+        {
+          "B": 148752,
+          "A": 148784
+        }
+      ],
+      "sessions": {
+        "1": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 145.94100039122947,
+            "B": 143.0808516109488
+          },
+          "median_paired_time_ratio": 1.0133402619211833,
+          "wave_ratios": [
+            1.0279733129749098,
+            1.0123804242899546
+          ],
+          "wins": 2,
+          "separated_rounds": 0,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9894234088791318,
+              "median_abs_from_one": 0.025055881144635195
+            },
+            "B": {
+              "median_ratio": 0.9886767997645325,
+              "median_abs_from_one": 0.06485300991199311
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        },
+        "2": {
+          "exact_replays": 64,
+          "aggregate_tok_s": {
+            "A": 225.65683207735856,
+            "B": 235.5521351682427
+          },
+          "median_paired_time_ratio": 0.9746563575637739,
+          "wave_ratios": [
+            1.0066754946410028,
+            0.9485783545251414
+          ],
+          "wins": 6,
+          "separated_rounds": 3,
+          "repeat": {
+            "A": {
+              "median_ratio": 0.9716549220732001,
+              "median_abs_from_one": 0.03217213164767463
+            },
+            "B": {
+              "median_ratio": 0.9484048487348877,
+              "median_abs_from_one": 0.06715471892297237
+            }
+          },
+          "median_allocations": {
+            "A": 14.0,
+            "B": 14.0
+          },
+          "median_allocated_bytes": {
+            "A": 29568.0,
+            "B": 29568.0
+          },
+          "checks": {
+            "memory": true,
+            "allocations": true,
+            "bytes": true,
+            "control_median": true,
+            "control_waves": true
+          }
+        }
+      }
+    }
+  },
+  "target": {
+    "exact_replays": 128,
+    "aggregate_tok_s": {
+      "A": 14.12408006376796,
+      "B": 16.063500898893665
+    },
+    "median_paired_time_ratio": 0.9343130002110106,
+    "wave_ratios": [
+      0.8970571047132665,
+      0.9287281011825266,
+      0.9153740598141136,
+      0.9476249454458714
+    ],
+    "wins": 13,
+    "separated_rounds": 9,
+    "repeat": {
+      "A": {
+        "median_ratio": 0.971997188813369,
+        "median_abs_from_one": 0.07821208636703653
+      },
+      "B": {
+        "median_ratio": 0.9830354061654814,
+        "median_abs_from_one": 0.040333227403580085
+      }
+    },
+    "passed": true
+  },
+  "controls_and_memory_passed": true,
+  "passed": true,
+  "witness_sha256": "96d162666d4fa82130ea519383e8fda138480408f614eab9e7605306f68cd4c5",
+  "adopt": true
+}

@@ -51,13 +51,35 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
         if direct > 1 or specialized > 1 or direct + specialized == 0:
             raise ValueError(f'context sweep expected a unique implementation of each FFN route for {args}')
         ordinary_layers -= direct
+        if direct:
+            replace_once(f'linearIntoWithExecutor({args})',
+                         f'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, {args})')
         for fn, site in calls:
             if site in body:
                 bound = f'func(e *kernelExecutor, y, x []float32, w *Param, n int) {{ {fn}(e, y, x, w, n, sessions) }}'
                 replace_once(site, f'contextSweepTimedProjection(timing, false, {bound}, {args})')
     if ordinary_layers != 4:
         raise ValueError('context sweep expected four attention projection call sites')
-    body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, executor, ')
+    # Use the same two intervals in either build. Include route selection and
+    # finite scans, and count the three sequential Q/K/V projections separately.
+    compact = 'linearQ4FourInto(executor, ' in body
+    for weight, roles in (('Q', ('w.Q, input, b.Q', 'w.K, input, b.K', 'w.V, input, b.V')),
+                          ('O', ('w.Q, w.A, b.O',))):
+        indent = '\t\t\t' if compact else '\t\t'
+        ordinary = '\n'.join(f'{indent}linearIntoWithExecutor(executor, {role}, n)' for role in roles)
+        block = ordinary
+        if compact:
+            guard = f'\t\tif compactAttentionBatch && fourOutputAttentionWeight(b.{weight}, d)'
+            tail = (ordinary.replace('linearIntoWithExecutor(', 'linearQ4FourInto(')
+                    +'\n\t\t} else {\n'+ordinary+'\n\t\t}')
+            first = body.index(guard)
+            last = body.index(tail, first) + len(tail)
+            block = body[first:last]
+        timer = 'projectionStart'+weight
+        begin = f'\t\tvar {timer} time.Time\n\t\tif timing != nil {{ {timer} = time.Now() }}'
+        finish = (f'\t\tif timing != nil {{\n\t\t\ttiming.LayerProjections.Elapsed += time.Since({timer})\n'
+                  f'\t\t\ttiming.LayerProjections.Calls += {len(roles)}\n\t\t}}')
+        replace_once(block, begin+'\n'+block+'\n'+finish)
     runtime.write_text(text[:start]+body+text[end:])
 
 

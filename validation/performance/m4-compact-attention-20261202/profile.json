@@ -1,0 +1,31 @@
+{
+  "revision": "9e53dff39d89189d331d7b7bd8ae3ea754bef962",
+  "binary": "147509632d53975ea56519d8c2abb8bc5450297dab62a9ed5935502d2f05d2f3",
+  "model": "60a99aaf43164077157d64bf909b7b61143c6a6d",
+  "case": {
+    "sessions": 2,
+    "prefix": 128,
+    "kv": "f16"
+  },
+  "replays": 4,
+  "profile_sha256": "354ac204fd90fb5435e752a65bd167305d6a652e1fab8265278aa8f92fb68345",
+  "total_cpu_ms": 10600,
+  "flat_cpu_ms": {
+    "runtime.pthread_cond_signal": 5180,
+    "runtime.pthread_cond_wait": 2410,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4FFNFourNEON": 1230,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ8HeadNEON": 1120,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.dotQ4FFNPairNEON": 360,
+    "runtime.usleep": 100,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attendF16": 80,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.halfFloat": 30,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentFinish": 20,
+    "crypto/internal/fips140/sha256.blockSHA2": 10,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*Model).prefillSelected": 10,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange.func3": 10,
+    "github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.residentIDs": 10,
+    "math.Float32frombits": 10,
+    "math.archExp": 10,
+    "runtime.kevent": 10
+  }
+}

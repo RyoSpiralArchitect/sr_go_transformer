@@ -1,0 +1,138 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"hash"
+	"runtime"
+	"sync/atomic"
+	"testing"
+)
+
+// Only installed in the separate untimed witness executable.
+var currentAttentionWitness *attentionObservation
+
+type attentionSite struct {
+	input, output              hash.Hash
+	boundaries, one, two, four int
+}
+
+type attentionObservation struct {
+	c                  *residentCase
+	rows, next, active int
+	sites              [4]attentionSite
+	one, two, four     atomic.Int64
+}
+
+// Each projection's existing worker dispatch and join synchronizes active.
+// Other projections, including FFN's four-output dot, run with active == -1.
+func enterAttentionSite(site, layer, n int, x []float32, p *Param) {
+	o := currentAttentionWitness
+	if o == nil {
+		return
+	}
+	if o.active != -1 || site != o.next%4 || layer != (o.next/4)%28 || n != o.rows {
+		panic("unexpected attention boundary")
+	}
+	b := o.c.model.Blocks[layer]
+	if p != [4]*Param{b.Q, b.K, b.V, b.O}[site] || p.Q4 == nil || !p.q4Native ||
+		p.Cols != 3072 || p.Rows != [4]int{3072, 1024, 1024, 3072}[site] {
+		panic("wrong Llama projection or native eligibility")
+	}
+	src := o.c.decodeWork.N // Q, K and V consume the same normalized input.
+	if site == 3 {
+		src = o.c.decodeWork.A
+	}
+	if &x[0] != &src[0] {
+		panic("unexpected projection input")
+	}
+	perfHashFloats(o.sites[site].input, x[:n*p.Cols])
+	o.active = site
+}
+
+func leaveAttentionSite(site int, y []float32, p *Param) {
+	o := currentAttentionWitness
+	if o == nil {
+		return
+	}
+	if o.active != site {
+		panic("unmatched attention projection")
+	}
+	o.active = -1
+	s := &o.sites[site]
+	perfHashFloats(s.output, y[:o.rows*p.Rows])
+	one, two, four := int(o.one.Swap(0)), int(o.two.Swap(0)), int(o.four.Swap(0))
+	var wantOne, wantTwo, wantFour int
+	switch {
+	case o.rows == 1:
+		wantOne = p.Rows / 4
+	case witnessFourAttention:
+		wantFour = p.Rows / 4
+	default:
+		wantTwo = p.Rows / 2
+	}
+	if one != wantOne || two != wantTwo || four != wantFour {
+		panic(fmt.Sprintf("wrong dispatch at site %d, boundary %d: got %d/%d/%d want %d/%d/%d",
+			site, o.next, one, two, four, wantOne, wantTwo, wantFour))
+	}
+	s.one += one
+	s.two += two
+	s.four += four
+	s.boundaries++
+	o.next++
+}
+
+func witnessAttention(t *testing.T, ctx context.Context, c *residentCase, n int) map[string]any {
+	t.Helper()
+	one, two, four := q4NativeQuadDot, q4NativePairDot, q4FFNFourDot
+	if c == nil || len(c.prefix) != n || (n != 1 && n != 2) || len(c.model.Blocks) != 28 ||
+		c.e.workers != 4 || runtime.GOMAXPROCS(0) != 4 || !q4AutoProjections || !q4NativeAttention ||
+		one == nil || two == nil || four == nil {
+		t.Fatal("unexpected native mode or Llama geometry")
+	}
+	o := &attentionObservation{c: c, rows: n, active: -1}
+	for i := range o.sites {
+		o.sites[i] = attentionSite{input: sha256.New(), output: sha256.New()}
+	}
+	q4NativeQuadDot = func(x []float32, p []byte, s []float32) (float32, float32, float32, float32) {
+		if o.active >= 0 {
+			o.one.Add(1)
+		}
+		return one(x, p, s)
+	}
+	q4NativePairDot = func(x, z []float32, p, q []byte, a, b []float32) (float32, float32, float32, float32) {
+		if o.active >= 0 {
+			o.two.Add(1)
+		}
+		return two(x, z, p, q, a, b)
+	}
+	q4FFNFourDot = func(x, z []float32, p []byte, s []float32, a, b *[4]float32) {
+		if o.active >= 0 {
+			o.four.Add(1)
+		}
+		four(x, z, p, s, a, b)
+	}
+	currentAttentionWitness = o
+	defer func() {
+		currentAttentionWitness = nil
+		q4NativeQuadDot, q4NativePairDot, q4FFNFourDot = one, two, four
+	}()
+	sample, err := c.decode(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.active != -1 || o.next != 4*28*7 {
+		t.Fatal("incomplete attention replay")
+	}
+	roles := make(map[string]any)
+	for i, name := range []string{"q", "k", "v", "o"} {
+		s := &o.sites[i]
+		roles[name] = map[string]any{"inputs": fmt.Sprintf("%x", s.input.Sum(nil)), "outputs": fmt.Sprintf("%x", s.output.Sum(nil)),
+			"boundaries": s.boundaries, "single_calls": s.one, "pair_calls": s.two, "four_calls": s.four}
+	}
+	return map[string]any{"sites": roles, "signature": sample.Signature}
+}

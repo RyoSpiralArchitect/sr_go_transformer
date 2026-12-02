@@ -1,0 +1,12 @@
+{
+  "release": "9e53dff39d89189d331d7b7bd8ae3ea754bef962",
+  "candidate": "02989fdfedebf5f22ca6f04f83d79bbcbad2c95b",
+  "executor_bytes": 120,
+  "parent_protocol": "3529c622cb2adb7f827011e0bfc40da93f76fd7267e57c0bca2e5448ca0135f5",
+  "parent_builds": "73eb57f43877447762264f32a654c254dda93bdbbc2bf759c9ca8b6188519c83",
+  "ordinary_protocol": "83409452039f97353d478be7c4fdad913bd869a11001d16342cda9d86bc5d21c",
+  "scope": "Darwin arm64, Apple M4, Go 1.27.1, Llama 3.2 3B, four workers, two decoding sessions. Compare the current release with four adjacent Q4 outputs per native call at matching Q, K, V and O sites.",
+  "witness": "Before timing, require identical ordinary replay signatures and per-site input/output digests across A and B for seven forwards and 28 layers at one and two sessions. Verify expected native calls at all four sites.",
+  "plan": "Collect Llama, Qwen, Llama and GPT-2 once each using the inherited two-wave crossover with ordinary uninstrumented executables. Preserve each acquisition including a stopped or incomplete block.",
+  "gate": "Adopt only if the Llama two-session median paired B/A time ratio is <=0.995, B wins >=13/16 rounds, both B samples beat both A samples in >=8/16, and all four wave ratios are <1. Require every one-session and other-model control median <=1.03 and each control wave <=1.05, identical median allocated bytes and counts, >=30% free memory and zero new swapouts in each block. Apply the existing exact-signature and 120-byte executor checks to both arms."
+}
