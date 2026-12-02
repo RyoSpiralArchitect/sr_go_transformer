@@ -1,0 +1,27 @@
+{
+  "protocol": "71e476512a8f97952b33d32dd1242a46b232d4b31878bf91546ee67bfec91092",
+  "builds": "9e2d14f3da8b6df5ba16349ed8f2e3274e3e63868a6d03df98f9bb64e51ac49f",
+  "witness_builds": "311f6a8e334b92b7bd7a1a9db9d7b84cb3f9f66c1bcb82275f4e02d76a7b2d86",
+  "drivers": {
+    "m4-compact-attention-20261202/attention.py": "9c51c15f3bfedb2bebe64b42668e4739b475a1d095e2a3b34689bc2cec1cf513",
+    "m4-compact-attention-20261202/attention_witness.py": "3a5b5e42043d71e8c7733c164b510929f1b57b8a744dd02233d954d86195ed01",
+    "m4-compact-attention-20261202/attention_witness.go.txt": "85a799491bef3b460e05058d2f0e10ba63da21e751fddf9ed9b557c088973157",
+    "m4-down-four-outputs-20261202/ordinary.py": "0d5508e07e212559e5c80ea6c33b63176c50881eee6bdba1003ead348d57ce44",
+    "m4-down-four-outputs-20261202/measure_tiles.py": "c5d95a577436f75c0d27362d751c50e7d845fa981456a23189128e1c66caa39c",
+    "m4-down-four-outputs-20261202/assess_tiles.py": "1c246fa06364e58616e6bc7b7e9683f44fcf7abfcae791fae145ff11c4111167",
+    "m4-real-down-20261202/experiment.py": "6eefcd86965768bed70aaff6e66f453d2fe99b7b566c92bf3a33250ad96175af",
+    "m4-real-down-20261202/assess_real.py": "bcd5cf07d318f50a5b7f1ea5f461c0d71d4cfa22be814f1fd425e35db559f5b8",
+    "m4-q4-down-20261202/kernels.py": "b80ac4013eac11d199ee16070990046af5b2dc3fc2ff53b7772ab9dbf5174523",
+    "m4-q4-down-20261202/down.py": "645f5605179a2d7a90003d2910408161872906182131e3333ff4c3ea0a407fe3",
+    "m4-worker-wake-20261202/trial.py": "b7205f667d7c1dfc7b43e03818ff265ed6925a0fdb7fef97935636fae834f0af",
+    "m4-worker-wake-20261202/score.py": "e27fa524caed489f100db5cec711ce039f1d0dfcda0deb32c2f32fc9952fc9e0",
+    "m4-q8-head-20261201/replay.py": "7d71af927ea8a1a776c78044082f882a23dbe0285f167d3fbf1f7da2c27f5baa",
+    "m4-worker-wake-20261202/barrier.py": "db5e863e0ea8494283638243c7fb27efcc869f67353d3139b0df5f5b983337e9",
+    "m4-q4-dot-20261202/study.py": "b9dc5b457dc116eae5071d8b7aeb12e998c713af139fd84563086641bae6863e",
+    "m4-q8-head-20261201/build.py": "c3f11776bbdd930b88563b632890c3169815d206a089c4a85ae0a3fbaa9291fd",
+    "m4-q8-head-20261201/measure.py": "86d26b6f35836f979d76ba5ea72f4fac811395bc1b66e2683f0d76974cd2d9a5",
+    "q4-attention-neon-20261124/probe.py": "d52c6d1c5b478c9446074ef9cf24fac98d02b938d5a2a2afffa50cc7b394760b",
+    "q8-compact-head-20261118/run.py": "03d74616434ff8b35958c2edbf3bb1fd9570db6e6dd501105ca2580bb27cfeec",
+    "q8-compact-head-20261118/variants.py": "2ad8e9662f1e0f9e71bedcef5a9341df35ce10bb967ebf0e7f4994394a7580e6"
+  }
+}
