@@ -1,0 +1,227 @@
+{
+  "journal_sha256": "cb4fded8abc63621f061082eadf8ace213d39489a9f1d8c945af3388c0e775e2",
+  "comparisons": {
+    "AB": {
+      "target": {
+        "pairs": 12,
+        "median": 0.9928596879207029,
+        "faster": 7,
+        "minimum": 0.9545804590917625,
+        "maximum": 1.0316210592796369
+      },
+      "by_process": [
+        {
+          "pairs": 6,
+          "median": 0.9979345374562913,
+          "faster": 3,
+          "minimum": 0.9545804590917625,
+          "maximum": 1.0316210592796369
+        },
+        {
+          "pairs": 6,
+          "median": 0.9928596879207029,
+          "faster": 4,
+          "minimum": 0.9730882148065368,
+          "maximum": 1.0107648101781543
+        }
+      ],
+      "by_first": {
+        "A": {
+          "pairs": 6,
+          "median": 0.9855594837888102,
+          "faster": 5,
+          "minimum": 0.9545804590917625,
+          "maximum": 1.0007118510234587
+        },
+        "B": {
+          "pairs": 6,
+          "median": 1.008545717992478,
+          "faster": 2,
+          "minimum": 0.9850847502754471,
+          "maximum": 1.0316210592796369
+        }
+      },
+      "medians": {
+        "A": {
+          "ns": 101508729.0,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        },
+        "B": {
+          "ns": 101098667.0,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        }
+      },
+      "passed": false,
+      "checks": {
+        "median": true,
+        "wins": false,
+        "both_processes": true,
+        "both_orders": false,
+        "exceeds_same_kernel_variation": false,
+        "allocations": true,
+        "bytes": true
+      }
+    },
+    "AC": {
+      "target": {
+        "pairs": 12,
+        "median": 0.636512027350844,
+        "faster": 12,
+        "minimum": 0.5934515311039577,
+        "maximum": 0.6686514316203787
+      },
+      "by_process": [
+        {
+          "pairs": 6,
+          "median": 0.6193308453677113,
+          "faster": 6,
+          "minimum": 0.5934515311039577,
+          "maximum": 0.6686514316203787
+        },
+        {
+          "pairs": 6,
+          "median": 0.6395917666367217,
+          "faster": 6,
+          "minimum": 0.6269952905799172,
+          "maximum": 0.6550909299234048
+        }
+      ],
+      "by_first": {
+        "A": {
+          "pairs": 6,
+          "median": 0.6548433232209208,
+          "faster": 6,
+          "minimum": 0.5934515311039577,
+          "maximum": 0.6686514316203787
+        },
+        "C": {
+          "pairs": 6,
+          "median": 0.6265636782434562,
+          "faster": 6,
+          "minimum": 0.599267547163896,
+          "maximum": 0.6421146226683979
+        }
+      },
+      "medians": {
+        "A": {
+          "ns": 101472854.5,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        },
+        "C": {
+          "ns": 64266291.5,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        }
+      },
+      "passed": true,
+      "checks": {
+        "median": true,
+        "wins": true,
+        "both_processes": true,
+        "both_orders": true,
+        "exceeds_same_kernel_variation": true,
+        "allocations": true,
+        "bytes": true
+      }
+    },
+    "BC": {
+      "target": {
+        "pairs": 12,
+        "median": 0.6451433466424338,
+        "faster": 12,
+        "minimum": 0.6210359054413002,
+        "maximum": 0.684941182302394
+      },
+      "by_process": [
+        {
+          "pairs": 6,
+          "median": 0.6504269044757875,
+          "faster": 6,
+          "minimum": 0.6210359054413002,
+          "maximum": 0.684941182302394
+        },
+        {
+          "pairs": 6,
+          "median": 0.6442431195252578,
+          "faster": 6,
+          "minimum": 0.6389770097385867,
+          "maximum": 0.6739665924983703
+        }
+      ],
+      "by_first": {
+        "B": {
+          "pairs": 6,
+          "median": 0.6561076531085415,
+          "faster": 6,
+          "minimum": 0.6210359054413002,
+          "maximum": 0.684941182302394
+        },
+        "C": {
+          "pairs": 6,
+          "median": 0.6437144439936123,
+          "faster": 6,
+          "minimum": 0.6383309242307685,
+          "maximum": 0.6562391378407869
+        }
+      },
+      "medians": {
+        "B": {
+          "ns": 100183583.0,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        },
+        "C": {
+          "ns": 64311062.5,
+          "allocations": 7.0,
+          "bytes": 896.0,
+          "gc": 0.0
+        }
+      },
+      "passed": true,
+      "checks": {
+        "median": true,
+        "wins": true,
+        "both_processes": true,
+        "both_orders": true,
+        "exceeds_same_kernel_variation": true
+      }
+    }
+  },
+  "selected": "C",
+  "passed": true,
+  "same_mode": {
+    "A": {
+      "pairs": 4,
+      "median": 1.0108051656319643,
+      "faster": 0,
+      "minimum": 1.0042037691208145,
+      "maximum": 1.0466542280111402
+    },
+    "B": {
+      "pairs": 4,
+      "median": 0.9953427350585761,
+      "faster": 3,
+      "minimum": 0.964403298835047,
+      "maximum": 1.0115091578888917
+    },
+    "C": {
+      "pairs": 4,
+      "median": 1.0222180712274476,
+      "faster": 1,
+      "minimum": 0.9177764735264735,
+      "maximum": 1.0350083601896407
+    }
+  },
+  "same_mode_median_absolute_change": 0.01561866785427124,
+  "evaluated_projections": 672,
+  "min_free_percent": 69,
+  "new_swapouts": 0
+}

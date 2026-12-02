@@ -161,12 +161,6 @@ func TestQ8HeadFourNEONBits(t *testing.T) {
 			}
 			dotQ8HeadFourNEON(x[:width], x[width:], weights, scales,
 				(*[4]float32)(got[0][1:]), (*[4]float32)(got[1][1:]))
-			single := [6]float32{0: 42, 5: -17}
-			dotQ8HeadSingleFourNEON(x[:width], weights, scales, (*[4]float32)(single[1:]))
-			exactLinearBits(t, single[1:5], want[0][:])
-			if single[0] != 42 || single[5] != -17 {
-				t.Fatal("single-row tile wrote outside its destination")
-			}
 			for row := range want {
 				exactLinearBits(t, got[row][1:5], want[row][:])
 			}
@@ -188,24 +182,21 @@ func TestQ8HeadFourNEONBits(t *testing.T) {
 	}
 }
 
-func TestQ8HeadLlamaTileSelection(t *testing.T) {
-	for _, tc := range []struct {
-		rows, in, out, workers int
-		want                   bool
-	}{
-		{2, 3072, 128256, 4, true}, {1, 3072, 128256, 4, true}, {3, 3072, 128256, 4, false},
-		{2, 3072, 128256, 1, false}, {2, 3072, 128256, 0, false}, {2, 3072, 128256, 8, false},
-		{1, 3072, 128256, 1, false}, {1, 3072, 128256, 0, false}, {1, 3072, 128256, 8, false},
-		{1, 896, 151936, 4, false}, {2, 768, 50257, 4, false},
-		{1, 3072, 128255, 4, false}, {2, 3073, 128256, 4, false},
+func TestQ8HeadFourNEONSelection(t *testing.T) {
+	for _, tc := range []struct{ rows, in, out, workers, want int }{
+		{2, 3072, 128256, 4, 4}, {1, 3072, 128256, 4, 2}, {3, 3072, 128256, 4, 2},
+		{2, 3072, 128256, 1, 2}, {2, 3072, 128256, 0, 2}, {2, 3072, 128256, 8, 2},
+		{2, 896, 151936, 4, 2}, {2, 768, 50257, 4, 2},
+		{2, 3072, 128255, 4, 2}, {2, 3073, 128256, 4, 2},
 	} {
 		var e *kernelExecutor
 		if tc.workers != 0 {
 			e = &kernelExecutor{workers: tc.workers}
 		}
 		head := &Param{Rows: tc.out, Cols: tc.in}
-		if got := q8HeadLlamaTile(e, head, tc.rows); got != tc.want {
-			t.Errorf("%d rows, %d x %d head, %d workers: specialized = %v, want %v", tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
+		if got := q8HeadOutputsPerDot(e, head, tc.rows); got != tc.want {
+			t.Errorf("%d rows, %d x %d head, %d workers: got %d outputs per dot, want %d",
+				tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
 		}
 	}
 }
