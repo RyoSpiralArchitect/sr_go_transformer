@@ -1,0 +1,10 @@
+{
+  "release": "442e9ae780fc2c281a23ca5cb43cb93604b3735c",
+  "candidate": "4d8d6a524e091b8b41dac16a55fd2d6b68e7e090",
+  "executor_bytes": 120,
+  "projection_protocol": "c4893224f4b48695ec28ee1ef19a77af577383c8aff322a69ec15042ddca8de7",
+  "ordinary_protocol": "83409452039f97353d478be7c4fdad913bd869a11001d16342cda9d86bc5d21c",
+  "plan": "Run the two-process captured-input comparison once. Only a passing screen opens the four ordinary blocks (Llama, Qwen, Llama, GPT-2), each once. Apply the inherited target, single-session, other-model, allocation, numerical and memory requirements. Both ordinary executors and the diagnostic executor must occupy 120 bytes.",
+  "scope": "Test two input rows, four fixed workers and the native two-by-four FP32 accumulation with Q4 weights at gated FFN sites. Gate and Up target 3072 inputs by 8192 outputs, and Down targets 8192 inputs by 3072 outputs. The projection screen isolates Down. Ordinary decode includes all three sites.",
+  "witness": "Require a source- and binary-pinned untimed Llama witness matching full ordinary reference replay signatures for one and two sessions. On seven forwards through all 28 layers the candidate two-session native calls must be 401408 each for Gate and Up and 150528 for Down. One-session calls and baseline four-output calls must be zero everywhere."
+}
