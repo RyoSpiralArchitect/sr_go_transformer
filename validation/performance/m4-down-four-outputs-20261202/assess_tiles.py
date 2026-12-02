@@ -26,7 +26,10 @@ def summary(ratios):
 
 
 def assess(path):
-    old = previous()
+    return assess_crossover(path, previous(), header(), SPEC)
+
+
+def assess_crossover(path, old, expected_header, spec):
     stream = iter(map(json.loads, path.read_bytes().splitlines()))
 
     def take(**fields):
@@ -35,10 +38,10 @@ def assess(path):
                 "missing or out-of-order event")
         return row
 
-    start = take(phase="start", header=header())
+    start = take(phase="start", header=expected_header)
     swap = start["memory"]["swapouts"]
     free = []
-    limits = SPEC["limits"]
+    limits = spec["limits"]
 
     def memory(m):
         require(positive_int(m["swapouts"], 0) and m["swapouts"] == swap and
@@ -51,7 +54,7 @@ def assess(path):
     process, ratios, counters = [], [], []
     by_first, control, durations = {2: [], 4: []}, {2: [], 4: []}, {2: [], 4: []}
     end = 0
-    for run, design in enumerate(SPEC["runs"]):
+    for run, design in enumerate(spec["runs"]):
         pid, sequence, run_ratios = None, 0, []
         for phase, op in schedule(design):
             row = take(phase=phase, op=op, run=run)
@@ -106,7 +109,7 @@ def assess(path):
                 same_tile_second_over_first={str(k): summary(v) for k, v in control.items()},
                 same_tile_median_absolute_change=noise,
                 median_ms_per_sweep={str(k): median(v) / 1e6 for k, v in durations.items()},
-                evaluated_projections=2 * len(counters) * SPEC["layers"] * SPEC["steps"],
+                evaluated_projections=2 * len(counters) * spec["layers"] * spec["steps"],
                 max_pair_allocations=max(c[0] for c in counters), max_pair_bytes=max(c[1] for c in counters),
                 pair_gc_cycles=sum(c[2] for c in counters), min_free_percent=min(free), new_swapouts=0,
                 checks=checks, passed=all(checks.values()))

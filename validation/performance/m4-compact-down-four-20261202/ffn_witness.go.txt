@@ -1,0 +1,116 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"hash"
+	"runtime"
+	"sync/atomic"
+	"testing"
+)
+
+var activeFFNWitness *ffnObservation
+
+type ffnSite struct {
+	input, output            hash.Hash
+	boundaries, pairs, fours int
+}
+
+type ffnObservation struct {
+	c                  *residentCase
+	rows, next, active int
+	fourEnabled        bool
+	sites              [3]ffnSite
+	pairs, fours       atomic.Int64
+}
+
+// Model forwards and the pool's existing send/join synchronize the active site
+// with the four workers. Atomic counts cover only this untimed executable.
+func enterFFNSite(site, layer, rows int, x []float32, w *Param) {
+	o := activeFFNWitness
+	if o == nil {
+		return
+	}
+	if o.active != -1 || o.next%3 != site || layer != (o.next/3)%28 || rows != o.rows {
+		panic("unexpected FFN site, session count or layer")
+	}
+	b := o.c.model.Blocks[layer]
+	if w != [3]*Param{b.Gate, b.Up, b.Down}[site] || w.Q4 == nil || !w.q4Native ||
+		w.Cols != [3]int{3072, 3072, 8192}[site] || w.Rows != [3]int{8192, 8192, 3072}[site] {
+		panic("wrong Llama FFN weights or native eligibility")
+	}
+	o.active = site
+	perfHashFloats(o.sites[site].input, x[:rows*w.Cols])
+}
+
+func leaveFFNSite(site int, y []float32, w *Param) {
+	o := activeFFNWitness
+	if o == nil {
+		return
+	}
+	if site != o.active {
+		panic("FFN observation lost its matching site")
+	}
+	s := &o.sites[site]
+	perfHashFloats(s.output, y[:o.rows*w.Rows])
+	pairs, fours := int(o.pairs.Swap(0)), int(o.fours.Swap(0))
+	var wantPairs, wantFours int
+	if o.rows == 2 {
+		if o.fourEnabled {
+			wantFours = w.Rows / 4
+		} else {
+			wantPairs = w.Rows / 2
+		}
+	}
+	if pairs != wantPairs || fours != wantFours {
+		panic(fmt.Sprintf("wrong native dispatch at site %d boundary %d: pair=%d four=%d, want %d/%d",
+			site, o.next, pairs, fours, wantPairs, wantFours))
+	}
+	s.pairs += pairs
+	s.fours += fours
+	s.boundaries++
+	o.next++
+	o.active = -1
+}
+
+func witnessFFN(t *testing.T, ctx context.Context, c *residentCase, n int) map[string]any {
+	t.Helper()
+	if c == nil || len(c.prefix) != n || (n != 1 && n != 2) || len(c.model.Blocks) != 28 ||
+		c.e.workers != 4 || runtime.GOMAXPROCS(0) != 4 || !q4AutoProjections || q4NativePairDot == nil {
+		t.Fatal("unexpected Llama FFN witness geometry or mode")
+	}
+	o := &ffnObservation{c: c, rows: n, active: -1}
+	for i := range o.sites {
+		o.sites[i] = ffnSite{input: sha256.New(), output: sha256.New()}
+	}
+	pair := q4NativePairDot
+	q4NativePairDot = func(x, z []float32, p, q []byte, a, b []float32) (float32, float32, float32, float32) {
+		if o.active >= 0 {
+			o.pairs.Add(1)
+		}
+		return pair(x, z, p, q, a, b)
+	}
+	defer func() { q4NativePairDot = pair }()
+	restoreFour := installFourWitness(o)
+	defer restoreFour()
+	activeFFNWitness = o
+	defer func() { activeFFNWitness = nil }()
+	sample, err := c.decode(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.next != 3*28*7 || o.active != -1 {
+		t.Fatal("incomplete FFN forward")
+	}
+	roles := make(map[string]any)
+	for i, name := range []string{"gate", "up", "down"} {
+		s := &o.sites[i]
+		roles[name] = map[string]any{"inputs": fmt.Sprintf("%x", s.input.Sum(nil)), "outputs": fmt.Sprintf("%x", s.output.Sum(nil)),
+			"boundaries": s.boundaries, "pair_calls": s.pairs, "four_calls": s.fours}
+	}
+	return map[string]any{"sites": roles, "signature": sample.Signature}
+}

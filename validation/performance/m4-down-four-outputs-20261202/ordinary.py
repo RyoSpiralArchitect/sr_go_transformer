@@ -50,6 +50,10 @@ def collect(models, builds, out):
 
 def replay(directory):
     design()
+    return assess_blocks(directory, HERE, SPEC_SHA, BUILDS_SHA, down.SPEC["candidate_executor_bytes"])
+
+
+def assess_blocks(directory, archive, protocol_sha, builds_sha, executor_bytes):
     limits = down.SPEC["gate"]
     parent = json.loads((down.PRIOR / "protocol.json").read_bytes())
     chronology = list(map(json.loads, (directory / "collection.jsonl").read_bytes().splitlines()))
@@ -62,8 +66,8 @@ def replay(directory):
                 type(stamp["begin"]) is int and type(stamp["end"]) is int and
                 last_end < stamp["begin"] < stamp["end"], "invalid block sequence, interval or digest")
         last_end = stamp["end"]
-        block = down.score(model, path, archive=HERE, protocol_sha=SPEC_SHA, builds_sha=BUILDS_SHA,
-                           candidate_executor_bytes=down.SPEC["candidate_executor_bytes"])
+        block = down.score(model, path, archive=archive, protocol_sha=protocol_sha, builds_sha=builds_sha,
+                           candidate_executor_bytes=executor_bytes)
         block.pop("passed")
         for session, case in block["sessions"].items():
             case.pop("passed")
@@ -71,7 +75,7 @@ def replay(directory):
                           block["new_swapouts"] <= limits["max_new_swapouts"],
                           allocations=case["median_allocations"]["A"] == case["median_allocations"]["B"],
                           bytes=case["median_allocated_bytes"]["A"] == case["median_allocated_bytes"]["B"])
-            if model == SPEC["model"] and int(session) == SPEC["sessions"]:
+            if model == down.SPEC["target"] and int(session) == down.SPEC["target_sessions"]:
                 target.extend(down.target_rounds(path, first_wave, seen))
                 first_wave += len(parent["waves"])
             else:
@@ -83,7 +87,7 @@ def replay(directory):
                 min_faster_rounds=limits["target_min_faster_rounds"],
                 min_rounds_both_candidate_samples_beat_both_controls=limits["target_min_separated_rounds"],
                 max_wave_time_ratio_exclusive=limits["target_max_wave_ratio_exclusive"])
-    result = down.summarize_rounds(target, SPEC["sessions"], dict(parent, limits=rule))
+    result = down.summarize_rounds(target, down.SPEC["target_sessions"], dict(parent, limits=rule))
     guards = all(all(case["checks"].values()) for block in blocks.values() for case in block["sessions"].values())
     return dict(blocks=blocks, target=result, controls_and_memory_passed=guards, passed=result["passed"] and guards)
 
