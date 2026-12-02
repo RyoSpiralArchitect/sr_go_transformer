@@ -47,7 +47,7 @@ def assess(path):
         free.append(m["free_percent"])
 
     memory(start["memory"])
-    pids, timings = set(), set()
+    pids = set()
     process, ratios, counters = [], [], []
     by_first, control, durations = {2: [], 4: []}, {2: [], 4: []}, {2: [], 4: []}
     end = 0
@@ -74,9 +74,6 @@ def assess(path):
             ns = result["ns"]
             require(isinstance(ns, list) and len(ns) == 2 and all(positive_int(x) for x in ns) and
                     sum(ns) <= end - row["begin"], "invalid native durations")
-            key = tuple(sorted(ns))
-            require(key not in timings, "duplicate native durations")
-            timings.add(key)
             count = [result[k] for k in ("allocations", "bytes", "gc")]
             require(all(positive_int(x, 0) for x in count), "invalid allocation or GC counter")
             if phase == "prime":

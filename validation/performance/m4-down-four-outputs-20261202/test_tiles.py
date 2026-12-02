@@ -30,7 +30,7 @@ class DownTiles(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         assess(path)
 
-    def test_reversed_duplicate_and_missing_exit(self):
+    def test_matching_durations_are_valid_but_reused_requests_are_not(self):
         source = (HERE / "events.jsonl").read_bytes()
         rows = list(map(json.loads, source.splitlines()))
         a = next(r for r in rows if r["phase"] == "pair" and r["op"] == "2/4" and r["run"] == 0)
@@ -39,7 +39,15 @@ class DownTiles(unittest.TestCase):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "events.jsonl"
             path.write_text("\n".join(map(json.dumps, rows)))
-            with self.assertRaisesRegex(ValueError, "duplicate native durations"):
+            self.assertEqual(assess(path)["target"]["pairs"], 24)
+            b["result"]["sequence"] -= 1
+            path.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "missing native sweep"):
+                assess(path)
+            b["result"]["sequence"] += 1
+            b["begin"] = a["begin"]
+            path.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "request interval"):
                 assess(path)
             path.write_bytes(source.rsplit(b"\n", 2)[0])
             with self.assertRaisesRegex(ValueError, "missing"):
