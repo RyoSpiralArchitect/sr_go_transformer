@@ -1,0 +1,53 @@
+// The staging script appends these methods to the pinned capture fixture.
+func selectedDownTile(tile int) func([]float32, []float32, []byte, []float32, *[4]float32, *[4]float32) {
+	switch tile {
+	case 2:
+		return nil // ordinary two-output route
+	case 4:
+		return dotQ4DownFourNEON
+	default:
+		panic("unknown Down output tile")
+	}
+}
+
+func (c *capturedDown) witness(tile int) map[string]any {
+	pair, four := q4NativePairDot, q4DownFourDot
+	defer func() { q4NativePairDot, q4DownFourDot = pair, four }()
+	var pairs, fours atomic.Int64
+	q4NativePairDot = func(x, z []float32, p, q []byte, a, b []float32) (float32, float32, float32, float32) {
+		pairs.Add(1)
+		return pair(x, z, p, q, a, b)
+	}
+	q4DownFourDot = selectedDownTile(tile)
+	if kernel := q4DownFourDot; kernel != nil {
+		q4DownFourDot = func(x, z []float32, p []byte, scales []float32, a, b *[4]float32) {
+			fours.Add(1)
+			kernel(x, z, p, scales, a, b)
+		}
+	}
+	poisonDown(c.dest[0])
+	c.sweep(c.dest[0])
+	return map[string]any{"pid": os.Getpid(), "tile": tile, "pair_calls": pairs.Load(), "four_calls": fours.Load(), "outputs": realDigest(c.dest[0])}
+}
+
+func (c *capturedDown) pair(tiles [2]int) map[string]any {
+	original := q4DownFourDot
+	defer func() { q4DownFourDot = original }()
+	for _, dst := range c.dest {
+		poisonDown(dst)
+	}
+	var before, after runtime.MemStats
+	var ns [2]int64
+	runtime.ReadMemStats(&before)
+	for slot, tile := range tiles {
+		q4DownFourDot = selectedDownTile(tile)
+		start := time.Now()
+		c.sweep(c.dest[slot])
+		ns[slot] = time.Since(start).Nanoseconds()
+	}
+	runtime.ReadMemStats(&after)
+	c.sequence++
+	return map[string]any{"pid": os.Getpid(), "sequence": c.sequence, "tiles": tiles, "ns": ns,
+		"outputs": [2]string{realDigest(c.dest[0]), realDigest(c.dest[1])},
+		"gc": after.NumGC-before.NumGC, "allocations": after.Mallocs-before.Mallocs, "bytes": after.TotalAlloc-before.TotalAlloc}
+}
