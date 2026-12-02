@@ -1,0 +1,83 @@
+{
+  "release": "bfad6c943c3b7e64e1ea7208e2edb49fb8afb023",
+  "candidate": "a8b5067c75376e8550f4d9f4e8cfc306d8b9b5a7",
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "model": "llama32-3b",
+  "sessions": 2,
+  "workers": 4,
+  "prefix": 128,
+  "kv": "f16",
+  "steps": 7,
+  "layers": 28,
+  "columns": 8192,
+  "outputs": 3072,
+  "packed_load_bytes": 8,
+  "previous_events_sha256": "cced8973547062b9d261294222b044512184bfba59ab0fc34c4b7de10e9a26ed",
+  "runs": [
+    {
+      "warm": [
+        2,
+        4
+      ],
+      "pairs": [
+        "2/4",
+        "4/2",
+        "2/2",
+        "4/2",
+        "2/4",
+        "4/4",
+        "4/2",
+        "2/4",
+        "2/4",
+        "4/2",
+        "4/4",
+        "2/4",
+        "4/2",
+        "2/2",
+        "4/2",
+        "2/4"
+      ]
+    },
+    {
+      "warm": [
+        4,
+        2
+      ],
+      "pairs": [
+        "4/2",
+        "2/4",
+        "4/4",
+        "2/4",
+        "4/2",
+        "2/2",
+        "2/4",
+        "4/2",
+        "4/2",
+        "2/4",
+        "2/2",
+        "4/2",
+        "2/4",
+        "4/4",
+        "2/4",
+        "4/2"
+      ]
+    }
+  ],
+  "limits": {
+    "max_median_ratio": 0.995,
+    "min_faster_pairs": 18,
+    "min_free_percent": 30,
+    "max_new_swapouts": 0
+  },
+  "ordinary": {
+    "parent_protocol": "m4-q4-down-20261202/protocol.json",
+    "blocks": [
+      "llama-first",
+      "qwen",
+      "llama-second",
+      "gpt2"
+    ],
+    "decision": "Apply the preceding release's 16-round ordinary Llama target and all single-session, Qwen and GPT-2 control rules if the captured replay passes."
+  }
+}

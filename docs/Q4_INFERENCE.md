@@ -241,6 +241,8 @@ held all 196 activation pairs and the 28 layers' packed weights and scales fixed
 Sixteen-byte reads shortened the median paired time by 0.22% and won 14 of 24
 pairs. The eight same-width controls had a median absolute time change of 1.45%.
 
+On the same Llama inputs, computing four Down output channels per native call kept eight-byte reads and shortened projection time by 24.06% at the paired median (24/24 faster). Across the ordinary two-session decode blocks, the candidate took 6.19% less time at the paired median. The candidate won 12 of 16 rounds against a minimum of 13. One single-session Llama wave and the GPT-2 two-session control also exceeded their slowdown limits. The released runtime retains its two-output kernel and compact executor. [Four-output study](../validation/performance/m4-down-four-outputs-20261202/)
+
 ### Linux amd64 Q4 projections
 
 Linux amd64 accepts three values for `MONOLITH_Q4_FFN_AVX2` at CLI or server startup.
