@@ -1,0 +1,14 @@
+{
+  "release": "5df50464ac777a1445782eabfc359590b8d6b29c",
+  "candidate": "42300d9255409fab8b996120c72a4313019f4d8d",
+  "executor_bytes": 120,
+  "parent_protocol": "71e476512a8f97952b33d32dd1242a46b232d4b31878bf91546ee67bfec91092",
+  "parent_builds": "9e2d14f3da8b6df5ba16349ed8f2e3274e3e63868a6d03df98f9bb64e51ac49f",
+  "projection_protocol": "c4893224f4b48695ec28ee1ef19a77af577383c8aff322a69ec15042ddca8de7",
+  "ordinary_protocol": "83409452039f97353d478be7c4fdad913bd869a11001d16342cda9d86bc5d21c",
+  "scope": "Apple M4, Go 1.27.1 darwin/arm64, four workers and the Llama 3.2 3B Q4-mixed decoder. Compare native Q8 head tiles on two post-normalization input rows and 128256 consecutive output channels of width 3072, with one scale per 64 weights. Use seven real pairs from a 128-token prefix with FP16 KV.",
+  "witness": "Pin the release executable, seven one-session and two-session head inputs and full outputs, and reference decode signatures. Check the candidate's inputs, every FP32 logit, final live KV and generated IDs. Count 64128 released two-output calls or 32064 candidate four-output calls per two-row head projection. The one-session route must retain the release tiling.",
+  "screen": "In two fresh processes run the projection protocol's balanced crossover exactly once: 24 mixed-tile pairs and 8 same-tile controls. Candidate/release median time <=0.995, at least 18/24 wins, medians below 1 in both processes and in both orders, and improvement larger than the same-tile median absolute variation. Over mixed-tile sweeps allow no increase in median allocations or allocated bytes. Require at least 30% sampled free memory and zero new swapouts.",
+  "ordinary": "A passing screen opens four ordinary decoder blocks in order: Llama, Qwen, Llama, GPT-2. Compare the adopted #100 baseline and candidate with automatic runtime routing in fresh uninstrumented binaries. Preserve all observations. Two-session Llama requires a median paired time ratio <=0.995, >=13/16 wins, >=8 fully separated rounds and each wave ratio <1. Every control requires median ratio <=1.03 and wave ratios <=1.05. All cases require exact output signatures, equal median allocations and bytes, at least 30% sampled free memory and zero new swapouts.",
+  "decision": "Only a valid passing screen followed by all ordinary criteria permits adopting the candidate. A failed screen closes the ordinary comparison. A failed ordinary comparison retains the release runtime."
+}

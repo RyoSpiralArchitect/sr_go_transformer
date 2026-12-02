@@ -1,0 +1,434 @@
+{
+  "build": "b94bdf6c32bd115ce1ce4046ce1101434dbc568c093bb11edde30dbc558c520e",
+  "binary": "c6926a5e4a748d38075d7afd0790f9ecc48fbca93fd00a445cb737524cb7b5e7",
+  "cases": {
+    "1": {
+      "calls": [
+        {
+          "four_calls": 0,
+          "input_sha256": "f1b3c92fb331d1e85b46bedfba698d43e44eb5c6e107ebf82cabc61909bba2f1",
+          "output_sha256": "2a76133a7944f61bbe8b686f0de2dd0231c7d81cc567d373c887ee66c4937f94",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "91ac6492cbbad86aec5ea77673e5c9050bc973ab2ad991d8912cecc8c0e9f134",
+          "output_sha256": "b9e081b4400cef8e94ad3c9010230c2b17b84a82ddbdd999bf45f1ea3c216302",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "16ff0ce6409961e53738666484fc4ffef00b9fc549b741322911774e6c7dff79",
+          "output_sha256": "9e20494cb9e8f9d68185d5a83972a3f4d71ea9e7b55834709862f0746eca1d0c",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "97b5b20d210e9b4f1d06e2e5e5ee0af1d964bbe0780de9eda6c13f8d6ca3edeb",
+          "output_sha256": "c4966e1b579cd5c6c4514ecf79df66c84af8b3dcda557cf4b028c4a4021dbab9",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "b12784dcdb4628fc9783bbdfa3bd991fbee5e6541137e0981b8c2ff5503e80a1",
+          "output_sha256": "3c6c0cdb2cd988851dee8abb6fe77cc8948dce580f5169aaa156a706dc517ca1",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "708beb374ad62846957a634919907c9968c7d6a3691f23be62ba1c15d28a9fb5",
+          "output_sha256": "8431b594d2bf114fda1d203695f8fc7c17451d9fcd7b3c63ccc21cc4728774a1",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "497ea936d7392f325cabc33d375121fc8e22f304df105cb263d18f52c7013562",
+          "output_sha256": "4fd882275471bcc0dd036262bcb1a3c2948616d83cdd749e6e9be1762750e3e1",
+          "pair_calls": 64128
+        }
+      ],
+      "signature": {
+        "Logits": "0e2820ec1426e80a7317651954505e9ac65dbd8ed9231eb0121a369637db3725",
+        "KV": "6f9cc2aa4c026282a6b36f34d9bba49af906e6f6d3799b97b51e48102f063bc5",
+        "IDs": [
+          [
+            11
+          ],
+          [
+            15613
+          ],
+          [
+            1436
+          ],
+          [
+            3350
+          ],
+          [
+            279
+          ],
+          [
+            2316
+          ],
+          [
+            315
+          ],
+          [
+            264
+          ]
+        ],
+        "Positions": [
+          135
+        ],
+        "Workspace": 638464,
+        "KVBytes": 18350080
+      },
+      "warm": {
+        "checkpoint": {
+          "Logits": "5a42f9b8aec70762d4cf3de198ab554fb5a9bf76b4632df05dbfcce6d9ceb927",
+          "KV": "1c559a0f0c055b9377f5f51569760c0dfbbf57d25111557ec11d2e3d8486ab13",
+          "IDs": [
+            [
+              11
+            ]
+          ],
+          "Positions": [
+            128
+          ],
+          "Workspace": 4447232,
+          "KVBytes": 14680064
+        },
+        "decode": {
+          "Logits": "0e2820ec1426e80a7317651954505e9ac65dbd8ed9231eb0121a369637db3725",
+          "KV": "6f9cc2aa4c026282a6b36f34d9bba49af906e6f6d3799b97b51e48102f063bc5",
+          "IDs": [
+            [
+              11
+            ],
+            [
+              15613
+            ],
+            [
+              1436
+            ],
+            [
+              3350
+            ],
+            [
+              279
+            ],
+            [
+              2316
+            ],
+            [
+              315
+            ],
+            [
+              264
+            ]
+          ],
+          "Positions": [
+            135
+          ],
+          "Workspace": 638464,
+          "KVBytes": 18350080
+        },
+        "prefill": null
+      }
+    },
+    "2": {
+      "calls": [
+        {
+          "four_calls": 0,
+          "input_sha256": "37142ead92e259f8aa8562aeb3b535720a53dba89ef61bfad0327b6c77172902",
+          "output_sha256": "eaa8f713b2e626089bf5bb38590281a6d9abc0d61bebe416f2d6caf397687d3a",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "143bbf9978696e017e44aecf37fc24c04392e49083e656b9d7d37f74afe0f1b3",
+          "output_sha256": "be9710b02bbcd0f818cc950cbccba8d0faa731009f0f494a4916ec94f60f023c",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "975ded9e1722e83a13a8ea7c508f6436f3a772f296f8764c91e44840a0f72591",
+          "output_sha256": "edf9b00c01a453f876cdd8afd22e16312d3afcc6010dac40ac5d1b3bec094e38",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "f37bff23e3184284f29540f4260b574b4bbaa9def96befbf436ea8f968d1e3ad",
+          "output_sha256": "98f47a36184623969e68cefe5a1a246ea1b827806b286b52b3caa8d403c7da97",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "12e4ea82f239da7d98879b1a9021f73123a31805476f8875dc6779cb63f83e05",
+          "output_sha256": "4463fc0112f52eb889aa52c78072fe7ce32844a33a5e4a140f18b8e602d269dd",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "e8228edf90f96678c35a49dd2481c86aca44a5ebe2d5b1f6fafb428a348d890e",
+          "output_sha256": "7fdddf51434d7d1055d5818542eba1240a3c4e22b4596eccd786661bddb50219",
+          "pair_calls": 64128
+        },
+        {
+          "four_calls": 0,
+          "input_sha256": "90012d5878d8bcb24c940511d938d8f0a112e7db84d8982ba4b567786bf740f2",
+          "output_sha256": "8490589db53a30832a8c8ae9ece4d5cc51074f688a0f3fcbba746ac367767daf",
+          "pair_calls": 64128
+        }
+      ],
+      "signature": {
+        "Logits": "1efcf379e0e2eb9324e80b5d9f568de6baae41538b61ec95bd188007c82f56f3",
+        "KV": "f640fb342022604ca409596276605e4348bcd5c4ba918f590cb2c4891c3d62fb",
+        "IDs": [
+          [
+            11,
+            24822
+          ],
+          [
+            15613,
+            11
+          ],
+          [
+            1436,
+            1418
+          ],
+          [
+            3350,
+            279
+          ],
+          [
+            279,
+            1023
+          ],
+          [
+            2316,
+            574
+          ],
+          [
+            315,
+            10409
+          ],
+          [
+            264,
+            449
+          ]
+        ],
+        "Positions": [
+          135,
+          135
+        ],
+        "Workspace": 1274368,
+        "KVBytes": 36700160
+      },
+      "warm": {
+        "checkpoint": {
+          "Logits": "203a02840edc7abdcb1a1eb6e02dacb6818b7a82132c4e5437d76bed766b3977",
+          "KV": "916c2eb3cef956b4748783674a44f212fc78401b6315118066c7ada59fd02047",
+          "IDs": [
+            [
+              11,
+              24822
+            ]
+          ],
+          "Positions": [
+            128,
+            128
+          ],
+          "Workspace": 8892416,
+          "KVBytes": 29360128
+        },
+        "decode": {
+          "Logits": "1efcf379e0e2eb9324e80b5d9f568de6baae41538b61ec95bd188007c82f56f3",
+          "KV": "f640fb342022604ca409596276605e4348bcd5c4ba918f590cb2c4891c3d62fb",
+          "IDs": [
+            [
+              11,
+              24822
+            ],
+            [
+              15613,
+              11
+            ],
+            [
+              1436,
+              1418
+            ],
+            [
+              3350,
+              279
+            ],
+            [
+              279,
+              1023
+            ],
+            [
+              2316,
+              574
+            ],
+            [
+              315,
+              10409
+            ],
+            [
+              264,
+              449
+            ]
+          ],
+          "Positions": [
+            135,
+            135
+          ],
+          "Workspace": 1274368,
+          "KVBytes": 36700160
+        },
+        "prefill": null
+      }
+    }
+  },
+  "ready": {
+    "executor_bytes": 120,
+    "head_shape": [
+      128256,
+      3072
+    ],
+    "native_q8": true,
+    "prompts": [
+      [
+        128000,
+        791,
+        95307,
+        9277,
+        264,
+        2678,
+        6307,
+        38266,
+        30488,
+        279,
+        3321,
+        13,
+        28468,
+        433,
+        11,
+        15613,
+        1436,
+        3350,
+        279,
+        2316,
+        315,
+        264,
+        2363,
+        814,
+        4934,
+        311,
+        1373,
+        13,
+        3296,
+        6740,
+        11,
+        1475,
+        2199,
+        13282,
+        264,
+        2204,
+        24710,
+        13
+      ],
+      [
+        128000,
+        32,
+        15376,
+        1853,
+        18255,
+        279,
+        13863,
+        1139,
+        1403,
+        14491,
+        13,
+        3861,
+        3185,
+        5762,
+        24822,
+        11,
+        1418,
+        279,
+        1023,
+        574,
+        10409,
+        449,
+        19837,
+        13,
+        9062,
+        11714,
+        11,
+        264,
+        9760,
+        3090,
+        291,
+        279,
+        11012,
+        323,
+        10273,
+        279,
+        17614,
+        13
+      ]
+    ],
+    "q8_output": true,
+    "ready": {
+      "format": "monolith-hf-plan-v1",
+      "model_type": "llama",
+      "tied_embeddings": true,
+      "rope_scaling": {
+        "rope_type": "llama3",
+        "factor": 32,
+        "low_freq_factor": 1,
+        "high_freq_factor": 4,
+        "original_max_position_embeddings": 8192
+      },
+      "eos_token_ids": [
+        128001
+      ],
+      "config": {
+        "vocab": 128256,
+        "dim": 3072,
+        "hidden": 8192,
+        "layers": 28,
+        "heads": 24,
+        "kv_heads": 8,
+        "context": 2048,
+        "rope_theta": 500000,
+        "norm_eps": 1e-05
+      },
+      "parameters": 3212749824,
+      "weight_bytes": 2004774912,
+      "weight_format": "q4-mixed",
+      "fp32_weight_bytes": 12850999296,
+      "quantized_parameters": 3212574720,
+      "q8_parameters": 394002432,
+      "q4_parameters": 2818572288,
+      "scale_bytes": 200785920,
+      "quantization_block": 64,
+      "quantization_buffer_bytes": 256,
+      "rope_bytes": 1048576,
+      "kv_bytes_per_token": 229376,
+      "full_context_kv_bytes": 469762048,
+      "conversion_buffer_bytes": 65536,
+      "source_bytes": 6425528971,
+      "shards": 2,
+      "tensor_dtypes": {
+        "BF16": 254
+      }
+    },
+    "routing": {
+      "attention": 112,
+      "ffn": 84,
+      "total": 196
+    }
+  },
+  "exit": 0
+}

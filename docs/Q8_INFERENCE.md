@@ -60,13 +60,18 @@ No cgo, assembly, GPU runtime or external inference library is required.
 On Apple Silicon Macs, standard builds use NEON for the final Q8 vocabulary
 projection with one or two output positions, at least 32,768 vocabulary entries,
 and a hidden width of at least 768 divisible by 64. This includes Q8 heads in
-Q4-mixed models, with either tied or separate output weights. Two vocabulary
-entries share an activation load, and two sessions share each weight conversion.
+Q4-mixed models, with either tied or separate output weights. The usual tile shares an
+activation load across two vocabulary entries. With two selected rows, four
+workers, 128,256 vocabulary entries and a hidden width of 3,072, a four-output
+tile shares each activation load across four entries. Both two-row paths
+share each weight conversion between sessions.
 The kernel preserves the four FP32 accumulation lanes and block-scale rounding.
 Large or nonfinite activations use the existing Go path. The kernel adds no
 persistent buffers and requires no environment flag. Build with `-tags=purego`
 to use Go throughout, including when debugging per-site compiler FMA selection
 (`-d=fmahash`). [M4 measurements and reproduction](../validation/performance/m4-q8-head-20261201/)
+
+On Apple M4, the four-output tile changed the paired median time for the Llama 3.2 3B Q8 head by -25.53% across 24 pairs of seven-projection sweeps. The two-session decoder's paired median time changed by -3.28%, with 13/16 faster rounds. [Four-output Q8 head study](../validation/performance/m4-q8-head-four-20261202/)
 
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original

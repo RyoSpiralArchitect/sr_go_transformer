@@ -1,0 +1,52 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"sync/atomic"
+	"testing"
+)
+
+// Only this untimed executable counts native calls. The production dispatch
+// still chooses the kernel and joins its workers before we inspect the result.
+var observedHeadTiles [5]atomic.Uint64
+
+func headBits(v []float32) string {
+	h := sha256.New()
+	perfHashFloats(h, v)
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func observeHead(t *testing.T, ctx context.Context, c *residentCase, rows int) map[string]any {
+	t.Helper()
+	original := q8NativeHead
+	if c == nil || len(c.prefix) != rows || c.e.workers != 4 || original == nil {
+		t.Fatal("wrong head witness configuration")
+	}
+	var calls []map[string]any
+	q8NativeHead = func(e *kernelExecutor, y, x []float32, w *Param, n int) {
+		if e != c.e || w != c.model.Emb || c.model.output != nil || w.Q8 == nil ||
+			w.Rows != 128256 || w.Cols != 3072 || n != rows ||
+			len(y) != rows*w.Rows || len(x) != rows*w.Cols || &x[0] != &c.decodeWork.N[0] {
+			t.Fatal("unexpected head, workspace or batch")
+		}
+		input := headBits(x)
+		observedHeadTiles[2].Store(0)
+		observedHeadTiles[4].Store(0)
+		original(e, y, x, w, n)
+		calls = append(calls, map[string]any{
+			"input_sha256": input, "output_sha256": headBits(y),
+			"pair_calls": observedHeadTiles[2].Load(), "four_calls": observedHeadTiles[4].Load(),
+		})
+	}
+	defer func() { q8NativeHead = original }()
+	s, err := c.decode(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"calls": calls, "signature": s.Signature}
+}

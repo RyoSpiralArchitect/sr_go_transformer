@@ -130,3 +130,73 @@ func TestQ8HeadNEONDispatch(t *testing.T) {
 		}
 	}
 }
+
+func TestQ8HeadFourNEONBits(t *testing.T) {
+	// Vary the scale independently per output and block, including an exact
+	// fused-rounding case and cancellation across blocks.
+	for _, width := range []int{64, 128, 768, 3072} {
+		weights := make([]int8, 4*width)
+		groups := width / q8Block
+		scales := make([]float32, 4*groups)
+		x := make([]float32, 2*width)
+		for i := range x {
+			x[i] = float32((i*71+13*(i/width))%211-105) / 37
+		}
+		for i := range weights {
+			weights[i] = int8(71*i + 19*(i/width) + i/256)
+		}
+		for i := range scales {
+			scales[i] = float32((11*i+23)%47+1) / 53
+		}
+		x[0], x[width+1] = math.Float32frombits(1<<31), math.SmallestNonzeroFloat32
+		check := func() {
+			t.Helper()
+			got := [2][6]float32{{0: 123, 5: -456}, {0: 789, 5: -123}}
+			var want [2][4]float32
+			for o := 0; o < 4; o += 2 {
+				want[0][o], want[0][o+1], want[1][o], want[1][o+1] = dotQ8HeadNEON(
+					x[:width], x[width:],
+					weights[o*width:(o+1)*width], weights[(o+1)*width:(o+2)*width],
+					scales[o*groups:(o+1)*groups], scales[(o+1)*groups:(o+2)*groups])
+			}
+			dotQ8HeadFourNEON(x[:width], x[width:], weights, scales,
+				(*[4]float32)(got[0][1:]), (*[4]float32)(got[1][1:]))
+			for row := range want {
+				exactLinearBits(t, got[row][1:5], want[row][:])
+			}
+			if got[0][0] != 123 || got[0][5] != -456 || got[1][0] != 789 || got[1][5] != -123 {
+				t.Fatal("four-output tile wrote outside a destination")
+			}
+		}
+		check()
+		if width == 128 {
+			clear(weights)
+			clear(x)
+			for o := 0; o < 4; o++ {
+				weights[o*width], weights[o*width+64] = 1, 1
+				scales[2*o], scales[2*o+1] = 1, 1-0x1p-23
+			}
+			x[0], x[64], x[width], x[width+64] = -1, 1+0x1p-23, 1, -1-0x1p-23
+			check()
+		}
+	}
+}
+
+func TestQ8HeadFourNEONSelection(t *testing.T) {
+	for _, tc := range []struct{ rows, in, out, workers, want int }{
+		{2, 3072, 128256, 4, 4}, {1, 3072, 128256, 4, 2}, {3, 3072, 128256, 4, 2},
+		{2, 3072, 128256, 1, 2}, {2, 3072, 128256, 0, 2}, {2, 3072, 128256, 8, 2},
+		{2, 896, 151936, 4, 2}, {2, 768, 50257, 4, 2},
+		{2, 3072, 128255, 4, 2}, {2, 3073, 128256, 4, 2},
+	} {
+		var e *kernelExecutor
+		if tc.workers != 0 {
+			e = &kernelExecutor{workers: tc.workers}
+		}
+		head := &Param{Rows: tc.out, Cols: tc.in}
+		if got := q8HeadOutputsPerDot(e, head, tc.rows); got != tc.want {
+			t.Errorf("%d rows, %d x %d head, %d workers: got %d outputs per dot, want %d",
+				tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
+		}
+	}
+}
