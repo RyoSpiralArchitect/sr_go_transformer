@@ -162,9 +162,7 @@ func TestQ8HeadFourNEONBits(t *testing.T) {
 			dotQ8HeadFourNEON(x[:width], x[width:], weights, scales,
 				(*[4]float32)(got[0][1:]), (*[4]float32)(got[1][1:]))
 			single := [6]float32{0: 42, 5: -17}
-			for o := 0; o < 4; o += 2 {
-				dotQ8HeadSinglePairNEON(x[:width], weights[o*width:(o+2)*width], scales[o*groups:(o+2)*groups], (*[2]float32)(single[1+o:]))
-			}
+			dotQ8HeadSingleFourNEON(x[:width], weights, scales, (*[4]float32)(single[1:]))
 			exactLinearBits(t, single[1:5], want[0][:])
 			if single[0] != 42 || single[5] != -17 {
 				t.Fatal("single-row tile wrote outside its destination")
