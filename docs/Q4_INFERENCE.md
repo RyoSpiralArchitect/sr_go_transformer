@@ -184,7 +184,7 @@ projections. The Q4 benchmark reports 112 B and one callback allocation per
 call; it does not allocate a table per token. Timings do not isolate table
 lookup from weight compression, packing and arithmetic changes.
 
-On Darwin arm64, aligned two-row Q4 projections process two output
+The general Darwin arm64 kernel for aligned two-row Q4 projections processes two output
 channels per activation load. Each output keeps its original
 four accumulators and block order. A pinned Llama 3.2 3B Q4-mixed
 run on Apple M4 recorded 27–28% shorter two-session decode in a
@@ -241,7 +241,15 @@ held all 196 activation pairs and the 28 layers' packed weights and scales fixed
 Sixteen-byte reads shortened the median paired time by 0.22% and won 14 of 24
 pairs. The eight same-width controls had a median absolute time change of 1.45%.
 
-On the same Llama inputs, computing four Down output channels per native call kept eight-byte reads and shortened projection time by 24.06% at the paired median (24/24 faster). Across the ordinary two-session decode blocks, the candidate took 6.19% less time at the paired median. The candidate won 12 of 16 rounds against a minimum of 13. One single-session Llama wave and the GPT-2 two-session control also exceeded their slowdown limits. The released runtime retains its two-output kernel and compact executor. [Four-output study](../validation/performance/m4-down-four-outputs-20261202/)
+On the same Llama inputs, computing four Down output channels per native call kept eight-byte reads and shortened projection time by 24.06% at the paired median (24/24 faster). Across the ordinary two-session decode blocks, the candidate took 6.19% less time at the paired median. The candidate won 12 of 16 rounds against a minimum of 13. One single-session Llama wave and the GPT-2 two-session control also exceeded their slowdown limits. That study retained its two-output kernel and compact executor. [Four-output study](../validation/performance/m4-down-four-outputs-20261202/)
+
+In automatic mode, four workers use a four-output NEON kernel for gated FFN
+projections when two nonempty sessions each contribute one row, model width
+is 3072 and FFN width is 8192. Gate and Up share the same kernel as Down.
+The Go executor occupies 120 bytes. On Apple M4, two-session Llama 3.2 3B
+Q4-mixed throughput rose from 13.17 to 15.28 aggregate tokens/s. The paired
+median decode time fell 13.96%, and all 16 rounds favored the new kernel.
+[Model measurements and selection tests](../validation/performance/m4-compact-down-four-20261202/)
 
 ### Linux amd64 Q4 projections
 

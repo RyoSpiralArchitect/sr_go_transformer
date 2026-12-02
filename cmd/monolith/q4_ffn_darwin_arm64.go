@@ -8,6 +8,7 @@ func init() {
 	mode, explicit := os.LookupEnv("MONOLITH_Q4_FFN_NEON")
 	if !explicit && arm64FusedMulAdd {
 		q4AutoProjections = true
+		q4FFNFourDot = dotQ4FFNFourNEON
 		mode = "all+attention"
 	}
 	switch mode {
@@ -33,3 +34,9 @@ func dotQ4FFNPairNEON(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (a00, a
 //
 //go:noescape
 func dotQ4FFNQuadNEON(x []float32, packed []byte, scales []float32) (a, b, c, d float32)
+
+// Both inputs span complete 64-value groups. Packed bytes and scales contain
+// four consecutive output rows; each destination receives four FP32 results.
+//
+//go:noescape
+func dotQ4FFNFourNEON(x0, x1 []float32, packed []byte, scales []float32, y0, y1 *[4]float32)

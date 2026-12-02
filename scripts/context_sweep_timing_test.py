@@ -19,12 +19,17 @@ class ContextStageTests(unittest.TestCase):
             modified = source.read_text()
             self.assertTrue(modified.startswith(original[:start]))
             self.assertTrue(modified.endswith(original[end:]))
-            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false, linearIntoWithExecutor,'), 7)
+            self.assertEqual(modified.count('contextSweepTimedProjection(timing, false,'), 10)
+            self.assertEqual(modified.count('linearDecodeFFN(e, y, x, w, n, sessions)'), 3)
             self.assertEqual(modified.count('contextSweepTimedProjection(timing, true, linearHeadInto,'), 1)
             self.assertEqual(modified.count('contextSweepTimedAttention(timing,'), 1)
             with self.assertRaises(ValueError):
                 instrument_context_sweep(source)
             legacy = original.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
+            # Simulate the direct-only source of earlier builds.
+            legacy = legacy.replace('compactFFNBatch := ', 'compactFFNBatch := false && ')
+            legacy = '\n'.join(line for line in legacy.split('\n')
+                               if not line.lstrip().startswith('linearDecodeFFN(executor,'))
             source.write_text(legacy)
             instrument_context_sweep(source)
             self.assertEqual(source.read_text().count('contextSweepTimedProjection(timing, true, linearIntoWithExecutor,'), 1)

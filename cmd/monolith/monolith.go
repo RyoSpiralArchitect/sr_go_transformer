@@ -3854,6 +3854,9 @@ type Param struct {
 // Installed at startup by package builds with a native two-row Q4 kernel.
 var q4NativePairDot func(x0, x1 []float32, w0, w1 []byte, s0, s1 []float32) (float32, float32, float32, float32)
 
+// Installed by the automatic Darwin/arm64 path for two-row, four-output FFN projections.
+var q4FFNFourDot func(x0, x1 []float32, packed []byte, scales []float32, y0, y1 *[4]float32)
+
 // Optional companion for one input row and four consecutive Q4 output rows.
 var q4NativeQuadDot func(x []float32, packed []byte, scales []float32) (float32, float32, float32, float32)
 
@@ -4045,8 +4048,20 @@ func linearIntoWithExecutor(e *kernelExecutor, y, x []float32, w *Param, n int) 
 		linearFP32Range(&job, 0, tasks)
 		return
 	}
+	e.parallelDenseOrFourOutput(job, tasks, work)
+}
+
+// Dense projections and four-output Q4 FFN projections share the borrowed
+// descriptor and one lazily bound callback. Ordinary Q4 uses e.q4Fn.
+func (e *kernelExecutor) parallelDenseOrFourOutput(job fp32Kernel, tasks, work int) {
 	if e.linearFn == nil {
-		e.linearFn = func(lo, hi int) { linearFP32Range(&e.linear, lo, hi) }
+		e.linearFn = func(lo, hi int) {
+			if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && e.linear.w.Q4 != nil {
+				q4FFNFourRange(&e.linear, lo, hi)
+				return
+			}
+			linearFP32Range(&e.linear, lo, hi)
+		}
 	}
 	e.linear = job
 	e.parallel(tasks, work, e.linearFn)
@@ -4603,6 +4618,29 @@ func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 	e.linear = job
 	e.parallel(tasks, work, e.q4Fn)
 	e.linear = fp32Kernel{}
+}
+
+// Select four output channels per call for the two-row gated FFN geometry.
+func linearDecodeFFN(e *kernelExecutor, y, x []float32, w *Param, n, sessions int) {
+	gateOrUp := w.Cols == 3072 && w.Rows == 8192
+	down := w.Cols == 8192 && w.Rows == 3072
+	if q4FFNFourDot == nil || n != 2 || sessions != 2 || e == nil || e.workers != 4 ||
+		w.Q4 == nil || !w.q4Native || !(gateOrUp || down) || !quantizedNarrowInputsFit(x[:2*w.Cols]) {
+		linearIntoWithExecutor(e, y, x, w, n)
+		return
+	}
+	e.parallelDenseOrFourOutput(fp32Kernel{x: x, y: y, w: w, n: n}, w.Rows/32, n*w.Rows*w.Cols)
+}
+
+func q4FFNFourRange(job *fp32Kernel, lo, hi int) {
+	w := job.w
+	in, out := w.Cols, w.Rows
+	x0, x1 := job.x[:in], job.x[in:2*in]
+	stride, groups := in/2, in/q8Block
+	for o := lo * 32; o < hi*32; o += 4 {
+		q4FFNFourDot(x0, x1, w.Q4.Values[o*stride:(o+4)*stride], w.Q4.Scales[o*groups:(o+4)*groups],
+			(*[4]float32)(job.y[o:o+4]), (*[4]float32)(job.y[out+o:out+o+4]))
+	}
 }
 
 func linearQ4Range(job *fp32Kernel, lo, hi int) {
@@ -8566,6 +8604,8 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		}
 	}
 	d, kd := c.Dim, c.KVDim()
+	compactFFNBatch := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == 2 && sessions == 2 &&
+		m.Position == nil && c.Hidden == 8192 && d == 3072 && executor != nil && executor.workers == 4
 	upElements := n * c.Hidden
 	if m.Position != nil {
 		upElements = 0
@@ -8647,7 +8687,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if b.QNorm == nil {
 			inferenceNorm(w.N, w.X, b.N2, b.N2B, n, c.NormEps)
 		}
-		linearIntoWithExecutor(executor, w.G, input, b.Gate, n)
+		if compactFFNBatch {
+			linearDecodeFFN(executor, w.G, input, b.Gate, n, sessions)
+		} else {
+			linearIntoWithExecutor(executor, w.G, input, b.Gate, n)
+		}
 		// Gate values are dead after activation. Overwrite them only after
 		// the projections join, preserving each element's arithmetic order.
 		if m.Position != nil {
@@ -8657,12 +8701,20 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 				w.G[i] = float32(0.5 * x * (1 + math.Tanh(math.Sqrt(2/math.Pi)*(x+0.044715*x*x*x))))
 			}
 		} else {
-			linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+			if compactFFNBatch {
+				linearDecodeFFN(executor, w.U, input, b.Up, n, sessions)
+			} else {
+				linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+			}
 			for i, v := range w.G {
 				w.G[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * w.U[i]
 			}
 		}
-		linearIntoWithExecutor(executor, w.Q, w.G, b.Down, n)
+		if compactFFNBatch {
+			linearDecodeFFN(executor, w.Q, w.G, b.Down, n, sessions)
+		} else {
+			linearIntoWithExecutor(executor, w.Q, w.G, b.Down, n)
+		}
 		addBias(w.Q, b.DownB)
 		if b.QNorm != nil {
 			rmsInto(w.Q, w.Q, b.N2, n, c.NormEps)
