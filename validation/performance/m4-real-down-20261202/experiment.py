@@ -105,21 +105,23 @@ def collect(snapshot, builds, out):
         initial = probe.memory()
         emit("start", **info, memory=initial)
 
-        def memory():
-            current = probe.memory()
+        def check_memory(current):
             if (current["free_percent"] < SPEC["limits"]["min_free_percent"] or
                     current["swapouts"] - initial["swapouts"] > SPEC["limits"]["max_new_swapouts"]):
                 emit("memory_stop", memory=current)
                 raise ValueError("host memory outside protocol")
             return current
 
-        memory()
+        def memory():
+            return check_memory(probe.memory())
+
+        check_memory(initial)
         stage(snapshot, Path(stage_dir), info["files"])
         env = dict(probe.isolated_go_environment(), MONOLITH_RESIDENT_MODEL=stage_dir,
                    MONOLITH_RESIDENT_CORPUS=str(probe.CORPUS), MONOLITH_M4_GPT2="0")
         for index, run in enumerate(SPEC["runs"]):
             with (out / f"process-{index}.log").open("xb") as diagnostic:
-                memory()
+                emit("before_load", process=index, memory=memory())
                 child = probe.Worker(binary, env, diagnostic)
                 pid = child.proc.pid
 
@@ -148,11 +150,11 @@ def collect(snapshot, builds, out):
                             raise ValueError("wrong live kernel count or projection bits")
                     prime = "/".join(map(str, reversed(run["warm"])))
                     for step, pair in enumerate([prime, *run["pairs"]]):
-                        memory()
+                        emit("before_pair", process=index, memory=memory())
                         observed = record("prime" if step == 0 else "pair", lambda: child.ask(pair), order=pair)
                         if observed["outputs"] != [expected["outputs"]] * 2:
                             raise ValueError("a replayed projection differs from the model output")
-                        emit("memory", process=index, memory=memory())
+                        emit("after_pair", process=index, memory=memory())
                     record("seal", lambda: child.ask("seal-real"))
                     rss = child.rss_kib()
                     stopped = record("quit", lambda: child.ask("quit"), rss_kib=rss)

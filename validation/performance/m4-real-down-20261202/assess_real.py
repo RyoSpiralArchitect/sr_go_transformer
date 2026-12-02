@@ -53,6 +53,7 @@ def assess(path):
     last_end = 0
     pids = set()
     seen_samples = set()
+    seen_width_pairs = set()
     layer_ids = None
     ratios, by_process = [], []
     by_first = {8: [], 16: []}
@@ -72,6 +73,7 @@ def assess(path):
             last_end = row["end"]
             return row
 
+        memory(take("before_load", process=index)["memory"])
         ready = message("ready")
         pid = ready["pid"]
         require(integer(pid, 1) and pid not in pids, "missing independent native process")
@@ -100,6 +102,7 @@ def assess(path):
         within_process = []
         prime = "/".join(map(str, reversed(run["warm"])))
         for sequence, order in enumerate([prime, *run["pairs"]], 1):
+            memory(take("before_pair", process=index)["memory"])
             row = message("prime" if sequence == 1 else "pair", pid=pid, order=order)
             widths = [int(w) for w in order.split("/")]
             result = row["result"]
@@ -112,7 +115,12 @@ def assess(path):
             require(tuple(ns) not in seen_samples, "reused native timings")
             seen_samples.add(tuple(ns))
             require(all(integer(result[k]) for k in ("gc", "bytes", "allocations")), "invalid counters")
-            memory(take("memory", process=index)["memory"])
+            memory(take("after_pair", process=index)["memory"])
+            if widths[0] != widths[1]:
+                by_width = dict(zip(widths, ns))
+                canonical = (by_width[8], by_width[16])
+                require(canonical not in seen_width_pairs, "reused width-aligned timings")
+                seen_width_pairs.add(canonical)
             if sequence == 1:
                 continue
             gc_events.append(result["gc"])
@@ -121,7 +129,6 @@ def assess(path):
             if widths[0] == widths[1]:
                 controls[widths[0]].append(ns[1] / ns[0])
                 continue
-            by_width = dict(zip(widths, ns))
             ratio = by_width[16] / by_width[8]
             by_first[widths[0]].append(ratio)
             within_process.append(ratio)

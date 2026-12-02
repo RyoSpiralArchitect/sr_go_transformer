@@ -48,3 +48,24 @@ class RealDownReplay(unittest.TestCase):
                 path.write_bytes(altered)
                 with self.assertRaises(ValueError):
                     assess(path)
+
+    def test_detect_duplicate_with_reversed_order(self):
+        rows = list(map(json.loads, (HERE / "events.jsonl").read_bytes().splitlines()))
+        forward = next(r for r in rows if r["event"] == "pair" and r["order"] == "8/16")
+        reverse = next(r for r in rows if r["event"] == "pair" and r["order"] == "16/8" and r["process"] == 1)
+        # Small legal durations isolate the width-aligned duplicate check from the wall-clock check.
+        forward["result"]["ns"] = [101, 103]
+        reverse["result"]["ns"] = [103, 101]
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "events.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            with self.assertRaisesRegex(ValueError, "reused width-aligned timings"):
+                assess(path)
+
+    def test_include_before_pair_memory_in_minimum(self):
+        rows = list(map(json.loads, (HERE / "events.jsonl").read_bytes().splitlines()))
+        next(r for r in rows if r["event"] == "before_pair")["memory"]["free_percent"] = 30
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "events.jsonl"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            self.assertEqual(assess(path)["minimum_free_percent"], 30)
