@@ -37,8 +37,26 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
     head = heads[0]
     replace_once(f'{head}({head_args})', f'contextSweepTimedProjection(timing, true, {head}, {head_args})')
     layer_call = 'linearIntoWithExecutor(executor, '
-    if body.count(layer_call) != 7:
-        raise ValueError('context sweep expected seven layer projection call sites')
+    # The compact FFN has an alternative call for Gate, Up and Down. Count
+    # each role once and instrument both branches. Older builds have one route.
+    ordinary_layers = body.count(layer_call)
+    for args in ('executor, w.G, input, b.Gate, n', 'executor, w.U, input, b.Up, n',
+                 'executor, w.Q, w.G, b.Down, n'):
+        direct = body.count(f'linearIntoWithExecutor({args})')
+        helpers = ['linearDecodeFFN']
+        if 'b.Down' in args:
+            helpers.append('linearDecodeDown')
+        calls = [(fn, f'{fn}({args}, sessions)') for fn in helpers]
+        specialized = sum(body.count(site) for _, site in calls)
+        if direct > 1 or specialized > 1 or direct + specialized == 0:
+            raise ValueError(f'context sweep expected a unique implementation of each FFN route for {args}')
+        ordinary_layers -= direct
+        for fn, site in calls:
+            if site in body:
+                bound = f'func(e *kernelExecutor, y, x []float32, w *Param, n int) {{ {fn}(e, y, x, w, n, sessions) }}'
+                replace_once(site, f'contextSweepTimedProjection(timing, false, {bound}, {args})')
+    if ordinary_layers != 4:
+        raise ValueError('context sweep expected four attention projection call sites')
     body = body.replace(layer_call, 'contextSweepTimedProjection(timing, false, linearIntoWithExecutor, executor, ')
     runtime.write_text(text[:start]+body+text[end:])
 
