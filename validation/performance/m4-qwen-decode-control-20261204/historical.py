@@ -103,6 +103,15 @@ def score(out):
     build_record=json.loads((out/"build.json").read_bytes())
     require(build_record["revisions"]=={a:PLAN[a] for a in "AB"} and
             build_record["inputs"]==source_plan(),"unexpected historical inputs")
+    release = json.loads((HERE.parent/"m4-qwen-prefill-20261204/http-freeze.json").read_bytes())["arms"]
+    require(build_record["body_sha256"]=={"A":"7ff87fb0494911bc3174619f06546fea04858a94d575764ffe42e925fd981323",
+                                         "B":"5a206d923d22f3510e56b0b33cd29c4d8e23d6b0f38c1191a514145200e0955b"},
+            "unexpected historical forward body")
+    compiled=build_record["compiled"]
+    fixture_files={"cmd/monolith/oldb_test.go","cmd/monolith/ablation_test.go"}
+    require(set(compiled)==set(release["A"]["sources"])|fixture_files and
+            all(compiled[n]==h for n,h in release["A"]["sources"].items()) and
+            compiled["cmd/monolith/ablation_test.go"]==old.probe.sha(HERE/"historical_test.go.txt"),"unexpected compiled files")
     require(rows[0]["event"]=="start" and rows[0]["files"]==old.MODEL["files"] and
             rows[0]["model"]==old.MODEL["revision"] and rows[0]["build"]==old.probe.sha(out/"build.json") and
             rows[-1]["event"]=="exit" and rows[-1]["code"]==0 and
