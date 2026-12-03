@@ -1,0 +1,50 @@
+# Qwen2.5-0.5B long-context attention on Apple M4
+
+Qwen2.5-0.5B-Instruct has 14 query heads, two KV heads and a head dimension of 64. In arm A each query head reads FP16 keys and values separately. Arm B partitions the seven query heads sharing each KV head into groups of three and four. Each group shares FP16-to-FP32 conversions and keeps each query's accumulation order. Two KV heads yield four independent tasks per session. The candidate dispatch requires Darwin arm64, four lanes, one or two single-token rows from distinct sessions, a long enough prefix and sufficient score scratch in the existing workspace. [Protocol](protocol.json) · [Arm A](A.json) · [Arm B](B.json)
+
+## Results
+
+<!-- Recorded decision and stage and ordinary duration tables go here. -->
+
+## Measurement
+
+The pinned checkpoint runs with Q4-mixed weights, FP16 KV, four Go workers and a context of 4,103 positions. Each session uses a different evaluation document. The harness tokenizes the prompt once, repeats the encoded document body and advances the prefix in chunks of 32 tokens per session to 128, 1,024 and 4,096 tokens. Each checkpoint records the incremental and cumulative prefill time. Staging verifies the model and tokenizer files against their SHA-256 hashes. [Corpus](../../quality/corpus.json) · [Checkpoint identity and file hashes](../m4-sampling-cutoff-20261203/http-protocol.json)
+
+Each replay forks the same page-aligned prefix. Its seven forward calls each append one token per session. Timers bracket the normal model calls and include worker joins and KV append. The harness computes greedy token IDs, hashes and allocation deltas outside each call's elapsed interval. Model loading and prompt preparation have separate execution intervals. Across arms and replays, the scorer compares all eight full-logit hashes and token-ID vectors, including the prefill output. It also compares the ending positions, allocated KV payload and digest of every live FP16 key and value. [Resident harness](resident_test.go.txt) · [Replay checks](replay.py)
+
+Dedicated instrumented processes collect one attention-stage observation per arm and case. The stage time is the sum of 168 joined attention calls across 24 layers and seven decode steps. A separate replay from the same prefix counts actual calls to the per-head FP16 leaf and the three- and four-head leaves and verifies identical output. Stage duration divided by forward duration from the same instrumented replay gives its attention share. Each arm has one stage observation per case. [Stage instrumentation](instrument.py) · [Stage timing and route witness](stage_test.go.txt)
+
+Two resident ordinary executables supply the release comparison. After one warm replay per arm and case, the six pair orders are `AB BA AA BA AB BB`. Each member's time is the sum of its seven forward calls. For the four mixed pairs the scorer computes B/A, with smaller ratios favoring B. The two same-executable pairs supply the median absolute relative change used to estimate local variation. The release decision covers ordinary decode on this model and hardware. The short prefix serves as a control and the prefill records are diagnostic. [Collection driver](bench.py)
+
+## Decision criteria
+
+For each session count, the paired median B/A must be at most 1.03 at 128 tokens, 1.02 at 1,024 and 0.98 at 4,096. At 4,096, B must also win at least three of four mixed pairs and its median reduction must exceed the same-executable variation. The decision requires exact signatures and the expected leaf counts, a sampled free-memory minimum of 30% and zero new system swapouts across the collection. These thresholds were fixed before timing. [Scored cells](results.json) · [Release decision](decision.json)
+
+## Reproduce
+
+Run the archive checks from the repository root with Python 3.10 or newer. To check a release, set `PUBLICATION_REV` to the PR integration or pushed revision that first introduced this decision on the target branch.
+
+~~~sh
+study=validation/performance/m4-qwen-kv7-20261204
+python3 -B -S "$study/bench.py" score "$study"
+python3 -B -S -m unittest discover -s "$study"
+python3 -B -S "$study/release.py" "$PUBLICATION_REV"
+~~~
+
+For a new collection, use an Apple M4 and Go 1.27.1 for darwin/arm64 with the repository's Go module dependencies already cached. A full Git clone containing both source commits is required to build the two arms. Set `QWEN_SNAPSHOT` to the local snapshot at revision `7ae557604adf67be50417f59c2c2f167def9a775`. Keep that directory available throughout all three phases. Each phase writes its own journal in a new output directory and verifies the model files and executable identities before measuring.
+
+~~~sh
+set -eu
+study=validation/performance/m4-qwen-kv7-20261204
+out=$(mktemp -d)
+export GOMAXPROCS=4 GOENV=off GOTOOLCHAIN=local GOWORK=off
+export GOPROXY=off GOSUMDB=off HF_HUB_OFFLINE=1
+python3 -B -S "$study/bench.py" build b6a8ca38446aa55acb7c9acdb4ee7677c622f669 "$out/builds" --arm A
+python3 -B -S "$study/bench.py" build fc2bab3b4c8128f48b908f87b7bc43464afd6820 "$out/builds" --arm B
+cmp "$study/A.json" "$out/builds/A.json"
+cmp "$study/B.json" "$out/builds/B.json"
+python3 -B -S "$study/bench.py" run "$QWEN_SNAPSHOT" "$out/builds" "$out/live" --phase stage-A
+python3 -B -S "$study/bench.py" run "$QWEN_SNAPSHOT" "$out/builds" "$out/live" --phase stage-B
+python3 -B -S "$study/bench.py" run "$QWEN_SNAPSHOT" "$out/builds" "$out/live" --phase ordinary
+python3 -B -S "$study/bench.py" score "$out/live" --builds "$out/builds"
+~~~
