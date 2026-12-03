@@ -2,7 +2,7 @@
 
 The candidate applies #107’s three- and four-query-head FP16 KV sharing to each eligible row of causal prefill. Qwen2.5-0.5B-Instruct has 14 query heads, two KV heads and a head dimension of 64. Darwin arm64 dispatch requires four lanes, a fixed pool for multi-token calls, one or two sessions, up to 32 tokens per session, a minimum of 1,024 visible positions on every row, and sufficient score space in the existing logits buffer. Each query keeps its own causal boundary. [Previous single-token implementation](https://github.com/RyoSpiralArchitect/sr_go_transformer/pull/107)
 
-Arm A uses the existing prefill dispatch. Arm B enables the multi-row candidate. The release ships **A** and the configurable HTTP deadline. Both 4,096-token TTFT cells passed. The following seven decode calls missed the guard at both session counts, and the 1,024-token single-session HTTP control missed it in both orders. Its last 32-token chunk begins at position 992, below the candidate’s dispatch threshold. The timings alone do not identify the cause of that control difference. [Release decision](decision.json)
+Arm A uses the existing prefill dispatch. Arm B enables the multi-row candidate. The release ships **A** and the configurable HTTP deadline. Both 4,096-token TTFT cells passed. The following seven decode calls missed the guard at both session counts, and the 1,024-token single-session HTTP control was slower in both orders. Its paired median exceeded the 1.05 limit (AB 1.2602, BA 1.0392). Its last 32-token chunk begins at position 992, below the candidate’s dispatch threshold. The timings alone do not identify the cause of that control difference. [Release decision](decision.json)
 
 ## Where the final tile spends its time
 
