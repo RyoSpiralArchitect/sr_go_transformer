@@ -15,6 +15,8 @@ The existing Go benchmark uses seeded synthetic logits and a history of 256 IDs.
 
 At all four sizes the median paired differences in bytes and allocations per sample were zero. [Sampler results](bench-score.json)
 
+The original sampler journal contains the order and measurements. Host attribution comes from the collection environment. The collector checked the executables against the manifest pinned before the run in `e9733b1`. Rebuilding both benchmark binaries reproduced those hashes. The archive verifier pins the original manifest and journal digests. Fresh runs also check the CPU and record the host, executable hashes, revisions and collector digest in the journal header. [Original benchmark manifest](bench-binaries.json)
+
 ## End-to-end generation
 
 Each of two waves started fresh A and B servers with the same Qwen2.5-0.5B-Instruct snapshot, Q4-mixed weights, FP16 KV cache and four kernel workers. One local client sent sequential requests without prefix caching. Both seeds warmed each server before timing. Each request used the same 28-token prompt and generated 16 tokens. Elapsed time covers the full HTTP request, prefill, decode, sampling and receipt of the response. The second wave reversed the server startup order, pair sequence and within-pair order. [Model hashes and protocol](http-protocol.json)

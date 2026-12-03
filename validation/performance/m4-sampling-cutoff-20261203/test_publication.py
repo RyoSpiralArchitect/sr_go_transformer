@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 import hashlib
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import unittest
 
 import sampler_bench
@@ -19,16 +22,38 @@ def sample_rows():
 
 
 def serialize(rows):
+    rows = [sampler_bench.expected_header(), *rows]
     return b"\n".join(json.dumps(r).encode() for r in rows)
 
 
 class PublicationReplay(unittest.TestCase):
     def test_archived_sampler(self):
         raw = (publication.HERE / "bench.jsonl").read_bytes()
-        self.assertEqual(publication.sampler_score(raw), publication.read("bench-score.json"))
+        self.assertEqual(sampler_bench.score(raw), publication.read("bench-score.json"))
+
+    def test_original_manifest_pinned_before_timing(self):
+        manifest = publication.read("bench-binaries.json")
+        manifest["B"]["sha256"] = "0" * 64
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "bench-binaries.json"
+            path.write_text(json.dumps(manifest, indent=2) + "\n")
+            with patch.object(sampler_bench, "MANIFEST", path):
+                with self.assertRaisesRegex(ValueError, "binary manifest"):
+                    publication.verify_publication("HEAD")
+
+    def test_fresh_journal_requires_matching_identity(self):
+        header, *rows = serialize(sample_rows()).splitlines()
+        without_header = b"\n".join(rows)
+        with self.assertRaisesRegex(ValueError, "journal header"):
+            sampler_bench.score(without_header)
+        for field in ("host", "collector_sha256", "binaries"):
+            changed = json.loads(header)
+            changed[field] = None
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "journal header"):
+                sampler_bench.score(json.dumps(changed).encode() + b"\n" + without_header)
 
     def test_sampler_limits(self):
-        self.assertTrue(publication.sampler_score(serialize(sample_rows()))["passed"])
+        self.assertTrue(sampler_bench.score(serialize(sample_rows()))["passed"])
         for shape, index, value, pairs in (
             ("258", 0, "105.001", 8),       # Small-vocabulary regression cap.
             ("32768", 0, "90.001", 8),     # Large-vocabulary improvement floor.
@@ -41,17 +66,17 @@ class PublicationReplay(unittest.TestCase):
                 for row in rows:
                     if row["arm"] == "B" and row["pair"] <= pairs:
                         row["metrics"][shape][index] = value
-                score = publication.sampler_score(serialize(rows))
+                score = sampler_bench.score(serialize(rows))
                 self.assertFalse(score["shapes"][shape]["passed"])
                 self.assertFalse(score["passed"])
 
     def test_reject_incomplete_or_invalid_raw(self):
         rows = list(sample_rows())
         with self.assertRaisesRegex(ValueError, "schedule"):
-            publication.sampler_score(serialize(rows[:-1]))
+            sampler_bench.score(serialize(rows[:-1]))
         rows[-1]["metrics"]["258"][0] = "0"
         with self.assertRaisesRegex(ValueError, "measurement"):
-            publication.sampler_score(serialize(rows))
+            sampler_bench.score(serialize(rows))
 
     def test_selection_requires_both_passes_and_matches_raw(self):
         raw = b"benchmark journal"
