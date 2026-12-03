@@ -1,0 +1,37 @@
+{
+  "A": "4ba41d029be94ff89866d321a87d51d139d466fb",
+  "B": "9498acfc12d16a324aae09cf22f1beaf2fb4bd8f",
+  "previous_study": "validation/performance/m4-qwen-prefill-20261204",
+  "workload": "Reuse #108's ordinary HTTP binary builder, immutable model manifest, two distinct prompts, token/terminal SSE receipts and scheduler accounting. Use the shipped configuration and prefill=32, FP16 KV, four workers, prefix-cache off. The second wave restarts servers and reverses both arm and cell order.",
+  "cells": [
+    [
+      128,
+      1
+    ],
+    [
+      128,
+      2
+    ],
+    [
+      1024,
+      1
+    ],
+    [
+      1024,
+      2
+    ],
+    [
+      1024,
+      1
+    ],
+    [
+      4096,
+      1
+    ],
+    [
+      4096,
+      2
+    ]
+  ],
+  "gate": "Both 4096 cells require both mixed-pair wins and paired median B/A <=0.98 for mean and slowest TTFT. All 128 and 1024 cells must have paired median B/A <=1.05 for both metrics. The primary 1024 single-session control is repeated twice in each wave. All responses must exactly match #108. 30% available memory and unchanged swapout counts at sample boundaries. Evaluate every phase on its prespecified schedule. Ship candidate only when ordinary HTTP, same-KV tile and isolated/post decode guard criteria all pass with exact parity; otherwise retain baseline. Historical diagnosis is explanatory and cannot waive a release gate."
+}
