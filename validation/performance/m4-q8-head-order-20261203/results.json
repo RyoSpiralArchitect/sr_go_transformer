@@ -1,0 +1,966 @@
+{
+  "verdict": "initial_delay_not_reproduced",
+  "source_sha256": "e493a077ba92c2200687750da00bf8b05059713a7120e3e017e44aadacad1247",
+  "blocks": [
+    {
+      "block": 0,
+      "order": "original",
+      "rounds": [
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                511553251,
+                522348373
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                522472041,
+                507434832
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                497068876,
+                663602126
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                658885584,
+                675213251
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2063808497,
+            "C": 2494769837
+          },
+          "c_over_a": 1.2088184735291359
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                719518667,
+                725275041
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                698989581,
+                698435542
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                742106918,
+                707787124
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                683761000,
+                687051624
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2894687750,
+            "C": 2768237747
+          },
+          "c_over_a": 0.9563165308589847
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                726204207,
+                695634458
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                727694457,
+                695029250
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                741859584,
+                743197501
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                742794458,
+                516449208
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2744300751,
+            "C": 2844562372
+          },
+          "c_over_a": 1.036534487323762
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                471977417,
+                471751959
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                519136417,
+                509541084
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                472702000,
+                473391957
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                514849293,
+                513146249
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2056673043,
+            "C": 1889823333
+          },
+          "c_over_a": 0.9188739743694886
+        }
+      ],
+      "pids": {
+        "A": 5672,
+        "C": 5719
+      },
+      "median_c_over_a": 0.9964255090913734,
+      "hotspots": [
+        {
+          "round": 1,
+          "slot": 1,
+          "arm": "C",
+          "other_slot": 3,
+          "repeats_ns": [
+            698989581,
+            698435542
+          ],
+          "other_repeats_ns": [
+            683761000,
+            687051624
+          ],
+          "ratio": 1.019413666415141
+        },
+        {
+          "round": 2,
+          "slot": 0,
+          "arm": "C",
+          "other_slot": 1,
+          "repeats_ns": [
+            726204207,
+            695634458
+          ],
+          "other_repeats_ns": [
+            727694457,
+            695029250
+          ],
+          "ratio": 0.9993779241917138
+        }
+      ],
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "block": 1,
+      "order": "reversed",
+      "rounds": [
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                466240416,
+                466992084
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                468116667,
+                467564335
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                505843791,
+                505379458
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                504767459,
+                508917541
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2024908249,
+            "C": 1868913502
+          },
+          "c_over_a": 0.9229620665148468
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                469676582,
+                471601125
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                505178833,
+                542900335
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                485735625,
+                494811417
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                508254000,
+                510376710
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2066709878,
+            "C": 1921824749
+          },
+          "c_over_a": 0.9298957582085936
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                507530292,
+                508654792
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                508394459,
+                508409500
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                474300541,
+                538987669
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                721262625,
+                698046499
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2032989043,
+            "C": 2432597334
+          },
+          "c_over_a": 1.1965619501865659
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                730276834,
+                735531626
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                698577000,
+                684137374
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                698480708,
+                691256750
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                651480625,
+                650338834
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2855545918,
+            "C": 2684533833
+          },
+          "c_over_a": 0.9401122972941807
+        }
+      ],
+      "pids": {
+        "A": 6085,
+        "C": 6154
+      },
+      "median_c_over_a": 0.9350040277513871,
+      "hotspots": [
+        {
+          "round": 1,
+          "slot": 1,
+          "arm": "A",
+          "other_slot": 3,
+          "repeats_ns": [
+            505178833,
+            542900335
+          ],
+          "other_repeats_ns": [
+            508254000,
+            510376710
+          ],
+          "ratio": 1.0289098470239524
+        },
+        {
+          "round": 2,
+          "slot": 0,
+          "arm": "A",
+          "other_slot": 1,
+          "repeats_ns": [
+            507530292,
+            508654792
+          ],
+          "other_repeats_ns": [
+            508394459,
+            508409500
+          ],
+          "ratio": 0.9993913526845345
+        }
+      ],
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "block": 2,
+      "order": "reversed",
+      "rounds": [
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                466882083,
+                465446334
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                472006331,
+                469468125
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                506005873,
+                505692998
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                507432001,
+                507575626
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2026706498,
+            "C": 1873802873
+          },
+          "c_over_a": 0.9245556151564676
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                486173500,
+                476672458
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                527279959,
+                520501916
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                486198501,
+                478797458
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                536942666,
+                518541707
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2103266248,
+            "C": 1927841917
+          },
+          "c_over_a": 0.9165943298111633
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                517336458,
+                519543750
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                522647416,
+                516170248
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                476469084,
+                487341167
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                481304748,
+                495217207
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2075697872,
+            "C": 1940332206
+          },
+          "c_over_a": 0.9347854676607772
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                527169458,
+                519294625
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                482722500,
+                482812915
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                521750541,
+                528938168
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                479823791,
+                483190417
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2097152792,
+            "C": 1928549623
+          },
+          "c_over_a": 0.9196037743920377
+        }
+      ],
+      "pids": {
+        "A": 6497,
+        "C": 6553
+      },
+      "median_c_over_a": 0.9220796947742527,
+      "hotspots": [
+        {
+          "round": 1,
+          "slot": 1,
+          "arm": "A",
+          "other_slot": 3,
+          "repeats_ns": [
+            527279959,
+            520501916
+          ],
+          "other_repeats_ns": [
+            536942666,
+            518541707
+          ],
+          "ratio": 0.9927024045101613
+        },
+        {
+          "round": 2,
+          "slot": 0,
+          "arm": "A",
+          "other_slot": 1,
+          "repeats_ns": [
+            517336458,
+            519543750
+          ],
+          "other_repeats_ns": [
+            522647416,
+            516170248
+          ],
+          "ratio": 0.9981349412248731
+        }
+      ],
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "block": 3,
+      "order": "original",
+      "rounds": [
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                543287417,
+                527832250
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                528222708,
+                529759415
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                606378917,
+                707030000
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                629015874,
+                491052084
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2129101790,
+            "C": 2433476875
+          },
+          "c_over_a": 1.1429593861738288
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                543555458,
+                548323041
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                503843790,
+                495011792
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                542138166,
+                534647084
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                500394459,
+                522535291
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2168663749,
+            "C": 2021785332
+          },
+          "c_over_a": 0.9322723879772844
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                499795499,
+                501671956
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                524586458,
+                503455627
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                536781832,
+                530234958
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                535749625,
+                544679543
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2147445958,
+            "C": 2029509540
+          },
+          "c_over_a": 0.945080611895892
+        },
+        {
+          "slots": [
+            {
+              "slot": 0,
+              "label": "b",
+              "arm": "C",
+              "repeats_ns": [
+                487872416,
+                490537041
+              ]
+            },
+            {
+              "slot": 1,
+              "label": "A",
+              "arm": "A",
+              "repeats_ns": [
+                530241915,
+                528545458
+              ]
+            },
+            {
+              "slot": 2,
+              "label": "B",
+              "arm": "C",
+              "repeats_ns": [
+                562165416,
+                514796624
+              ]
+            },
+            {
+              "slot": 3,
+              "label": "a",
+              "arm": "A",
+              "repeats_ns": [
+                553701001,
+                554885792
+              ]
+            }
+          ],
+          "total_ns": {
+            "A": 2167374166,
+            "C": 2055371497
+          },
+          "c_over_a": 0.9483233348643688
+        }
+      ],
+      "pids": {
+        "A": 6761,
+        "C": 6801
+      },
+      "median_c_over_a": 0.9467019733801304,
+      "hotspots": [
+        {
+          "round": 1,
+          "slot": 1,
+          "arm": "C",
+          "other_slot": 3,
+          "repeats_ns": [
+            503843790,
+            495011792
+          ],
+          "other_repeats_ns": [
+            500394459,
+            522535291
+          ],
+          "ratio": 0.9764654728245024
+        },
+        {
+          "round": 2,
+          "slot": 0,
+          "arm": "C",
+          "other_slot": 1,
+          "repeats_ns": [
+            499795499,
+            501671956
+          ],
+          "other_repeats_ns": [
+            524586458,
+            503455627
+          ],
+          "ratio": 0.9741502508625413
+        }
+      ],
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "original_block": 0,
+      "reversed_block": 1,
+      "original_c_over_a": 0.9964255090913734,
+      "reversed_c_over_a": 0.9350040277513871,
+      "direction_flip": false,
+      "hotspot_excess_in_both": [
+        false,
+        false
+      ]
+    },
+    {
+      "original_block": 3,
+      "reversed_block": 2,
+      "original_c_over_a": 0.9467019733801304,
+      "reversed_c_over_a": 0.9220796947742527,
+      "direction_flip": false,
+      "hotspot_excess_in_both": [
+        false,
+        false
+      ]
+    }
+  ],
+  "exact_replays": 128,
+  "processes": 8,
+  "min_free_percent": 68,
+  "new_swapouts": 0
+}

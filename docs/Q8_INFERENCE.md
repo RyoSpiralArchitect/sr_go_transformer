@@ -75,6 +75,8 @@ On Apple M4, the four-output tile changed the paired median time for the Llama 3
 
 On M4, a dedicated one-row, four-output kernel reduced median paired Llama 3.2 3B projection time by 36.35% and single-session decoder time by 6.96%. The first decoder wave took 5.52% longer, so the default one-row path still uses the released pair kernel. [Single-row Q8 head study](../validation/performance/m4-q8-head-single-20261202/)
 
+A first-wave follow-up used fresh processes and exchanged the kernels' timed slots. Both original-order waves favored the four-output kernel (0.36% and 5.33% less decode time). Neither previously slow slot showed a 5% delay for the released kernel in the reversed runs. The archived slowdown's cause remains open. [First-wave order experiment](../validation/performance/m4-q8-head-order-20261203/)
+
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.
