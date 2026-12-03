@@ -1,0 +1,51 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"reflect"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// The resident command loop owns these pointers. It changes them only after
+// the previous forward and all its workers have returned.
+var trialTiming *trialAttentionSample
+var trialWitness *[5]atomic.Int64
+
+func trialTimedAttend(w *decodeWorkspace, e *kernelExecutor, c Config, layer, rows int, plan inferenceAttentionPlan) {
+	if trialTiming == nil {
+		w.attend(e, c, layer, rows, plan)
+		return
+	}
+	start := time.Now()
+	w.attend(e, c, layer, rows, plan)
+	trialTiming.AttentionNS += time.Since(start).Nanoseconds()
+	trialTiming.Calls++
+	if plan.sharedKV {
+		trialTiming.Shared++
+	}
+}
+
+func init() {
+	trialAttention = func(t *testing.T, r *trialResident) trialAttentionSample {
+		t.Helper()
+		var result trialAttentionSample
+		trialTiming = &result
+		result.trialSample = r.decode(t)
+		trialTiming = nil
+		// Count actual leaf calls on a duplicate replay outside the timed stages.
+		var counts [5]atomic.Int64
+		trialWitness = &counts
+		actual := r.decode(t)
+		trialWitness = nil
+		if !reflect.DeepEqual(result.Signature, actual.Signature) {
+			t.Fatal("route witness replay changed output")
+		}
+		result.PerHead = counts[1].Load()
+		result.Three = counts[3].Load()
+		result.Four = counts[4].Load()
+		return result
+	}
+}

@@ -8145,6 +8145,10 @@ func (w *decodeWorkspace) attend(e *kernelExecutor, c Config, layer, rows int, p
 
 func attentionRange(job *attentionKernel, lo, hi int) {
 	if job.plan.sharedKV {
+		if job.group == 7 {
+			attentionSevenKVRange(job, lo, hi)
+			return
+		}
 		if job.w.rowCaches[0].format == "f16" {
 			attentionSharedKVRange(job, lo, hi, func(page *kvPage) []uint16 { return page.F16 })
 		} else {
@@ -8242,6 +8246,98 @@ func attentionSharedKVRange[T attentionKVWord](job *attentionKernel, lo, hi int,
 				}
 			}
 			begin = rowEnd
+		}
+	}
+}
+
+// Split each group of seven into consecutive groups of three and four.
+// A single row with two KV heads can thus use all four worker lanes.
+func attentionSevenKVRange(job *attentionKernel, lo, hi int) {
+	w, plan := job.w, job.plan
+	tasks := job.rows * 4
+	for lane := lo; lane < hi; lane++ {
+		for task := tasks * lane / plan.lanes; task < tasks*(lane+1)/plan.lanes; task++ {
+			row, head := task/4, (task%4)/2
+			cache, length := w.rowCaches[row], w.positions[row]+1
+			first := w.Scores[lane*plan.stride : lane*plan.stride+length]
+			offset := 3 * lane * plan.stride
+			second := w.Logits[offset : offset+length]
+			third := w.Logits[offset+plan.stride : offset+plan.stride+length]
+			start := row*job.dim + head*7*64
+			if task%2 == 0 {
+				attendSevenKVBlock(w.Q[start:start+3*64], w.A[start:start+3*64],
+					[3][]float32{first, second, third}, cache, job.layer, head)
+			} else {
+				start += 3 * 64
+				fourth := w.Logits[offset+2*plan.stride : offset+2*plan.stride+length]
+				attendSevenKVBlock(w.Q[start:start+4*64], w.A[start:start+4*64],
+					[4][]float32{first, second, third, fourth}, cache, job.layer, head)
+			}
+		}
+	}
+}
+
+// Widen each FP16 key and value once per subgroup. Queries retain ascending
+// dimension order for scores and ascending position order for output values.
+func attendSevenKVBlock[S attentionScoreGroup](q, out []float32, scores S, cache *KVCache, layer, head int) {
+	const hd = 64
+	q0, q1, q2 := (*[hd]float32)(q), (*[hd]float32)(q[hd:]), (*[hd]float32)(q[2*hd:])
+	o0, o1, o2 := (*[hd]float32)(out), (*[hd]float32)(out[hd:]), (*[hd]float32)(out[2*hd:])
+	var q3, o3 *[hd]float32
+	if len(scores) == 4 {
+		q3, o3 = (*[hd]float32)(q[3*hd:]), (*[hd]float32)(out[3*hd:])
+	}
+	stride := cache.Model.Config.KVDim()
+	base := layer*2*pageTokens*stride + head*hd
+	length := len(scores[0])
+	pages := cache.Pages[:(length+pageTokens-1)/pageTokens]
+	for pageIndex, page := range pages {
+		start := pageIndex * pageTokens
+		rows := min(pageTokens, length-start)
+		keys := page.F16[base:]
+		for row := 0; row < rows; row++ {
+			var d0, d1, d2, d3 float32
+			for j, stored := range (*[hd]uint16)(keys[row*stride:]) {
+				value := fromF16(stored)
+				d0 += q0[j] * value
+				d1 += q1[j] * value
+				d2 += q2[j] * value
+				if len(scores) == 4 {
+					d3 += q3[j] * value
+				}
+			}
+			i := start + row
+			const scale = 1.0 / 8 // 1/sqrt(head dimension)
+			scores[0][i], scores[1][i], scores[2][i] = d0*scale, d1*scale, d2*scale
+			if len(scores) == 4 {
+				scores[len(scores)-1][i] = d3 * scale
+			}
+		}
+	}
+	for i := 0; i < len(scores); i++ {
+		attentionProbabilities(scores[i])
+	}
+	clear(out)
+	for pageIndex, page := range pages {
+		start := pageIndex * pageTokens
+		rows := min(pageTokens, length-start)
+		values := page.F16[base+pageTokens*stride:]
+		for row := 0; row < rows; row++ {
+			i := start + row
+			p0, p1, p2 := scores[0][i], scores[1][i], scores[2][i]
+			var p3 float32
+			if len(scores) == 4 {
+				p3 = scores[len(scores)-1][i]
+			}
+			for j, stored := range (*[hd]uint16)(values[row*stride:]) {
+				value := fromF16(stored)
+				o0[j] += p0 * value
+				o1[j] += p1 * value
+				o2[j] += p2 * value
+				if len(scores) == 4 {
+					o3[j] += p3 * value
+				}
+			}
 		}
 	}
 }
@@ -8624,9 +8720,15 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		return nil, err
 	}
 	attention := planInferenceAttention(executor, c, n, maxPos)
-	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == sessions && minPos >= 1024 &&
-		c.Dim/c.Heads == sharedKVHeadDim {
-		attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == sessions && minPos >= 1024 {
+		switch c.Dim / c.Heads {
+		case sharedKVHeadDim:
+			attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
+		case 64:
+			// Three extra score vectors per lane borrow the as-yet unwritten logits.
+			attention.sharedKV = c.Heads == 14 && c.KVHeads == 2 && caches[0].format == "f16" &&
+				sessions <= 2 && attention.lanes == 4 && 3*attention.lanes*attention.stride <= sessions*c.Vocab
+		}
 	}
 	// Reserve the public result copy in both paths to keep admission limits
 	// unchanged. Metadata is separately bounded by 256 sessions / 1024 rows.

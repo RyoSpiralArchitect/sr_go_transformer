@@ -1,0 +1,436 @@
+{
+  "passed": true,
+  "selected": "B",
+  "exact": true,
+  "routes": true,
+  "memory_passed": true,
+  "min_free_percent": 77,
+  "new_swapouts": 0,
+  "journal_sha256": {
+    "stage-A": "4cb31713cca7a2e6723081f31550533765b916cd49ef57dba63aaa30c77bcdd6",
+    "stage-B": "6ea244aa05e90f08bf32e07d199e8107e87638b308ad21eee803b61a213aa501",
+    "ordinary": "ee8022e6b2b881fe51ef9e41fb3f182d2e55d916f5167dd53d5d16c169702df8"
+  },
+  "cells": {
+    "1/128": {
+      "median_ratio": 0.9985417521251202,
+      "wins": 2,
+      "mixed_ratios": [
+        0.9722257052836949,
+        1.0042241416454885,
+        1.004247969201502,
+        0.992859362604752
+      ],
+      "same_arm_median_absolute_change": 0.06270315955130491,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 394224.0,
+          "allocations": 10.0,
+          "workspace_bytes": 662656.0,
+          "seven_forwards_ns": 124186125.0
+        },
+        "B": {
+          "bytes": 394224.0,
+          "allocations": 10.0,
+          "workspace_bytes": 662656.0,
+          "seven_forwards_ns": 123999374.5
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 29173246,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 2352,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 173988540
+        },
+        "B": {
+          "attention_ns": 25631749,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 2352,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 131819749
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 2289650791,
+            "cumulative_prefill_ns": 2289650791
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 2619842876,
+            "cumulative_prefill_ns": 2619842876
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 2576499459,
+            "cumulative_prefill_ns": 2576499459
+          },
+          "B": {
+            "prefill_ns": 2561305667,
+            "cumulative_prefill_ns": 2561305667
+          }
+        }
+      }
+    },
+    "1/1024": {
+      "median_ratio": 0.7714824734891793,
+      "wins": 4,
+      "mixed_ratios": [
+        0.763883074605402,
+        0.7792228490430246,
+        0.7623585442852074,
+        0.7790818723729567
+      ],
+      "same_arm_median_absolute_change": 0.04234612286295137,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 394672.0,
+          "allocations": 10.0,
+          "workspace_bytes": 678912.0,
+          "seven_forwards_ns": 171669771.0
+        },
+        "B": {
+          "bytes": 394672.0,
+          "allocations": 10.0,
+          "workspace_bytes": 678912.0,
+          "seven_forwards_ns": 132504458.5
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 67405251,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 2352,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 170297917
+        },
+        "B": {
+          "attention_ns": 41903509,
+          "attention_calls": 168,
+          "shared_calls": 168,
+          "per_head_calls": 0,
+          "three_calls": 336,
+          "four_calls": 336,
+          "forward_ns": 175673792
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 21380841333,
+            "cumulative_prefill_ns": 23670492124
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 24964341420,
+            "cumulative_prefill_ns": 27584184296
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 23578631084,
+            "cumulative_prefill_ns": 26155130543
+          },
+          "B": {
+            "prefill_ns": 23116624998,
+            "cumulative_prefill_ns": 25677930665
+          }
+        }
+      }
+    },
+    "1/4096": {
+      "median_ratio": 0.5693117591355038,
+      "wins": 4,
+      "mixed_ratios": [
+        0.5155617413581612,
+        0.5830156330021331,
+        0.6120123544103311,
+        0.5556078852688744
+      ],
+      "same_arm_median_absolute_change": 0.017493908080376968,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 394160.0,
+          "allocations": 9.0,
+          "workspace_bytes": 727664.0,
+          "seven_forwards_ns": 402065959.0
+        },
+        "B": {
+          "bytes": 394160.0,
+          "allocations": 9.0,
+          "workspace_bytes": 727664.0,
+          "seven_forwards_ns": 231410583.5
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 306317218,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 2352,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 427747666
+        },
+        "B": {
+          "attention_ns": 145295209,
+          "attention_calls": 168,
+          "shared_calls": 168,
+          "per_head_calls": 0,
+          "three_calls": 336,
+          "four_calls": 336,
+          "forward_ns": 270420501
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 145100973296,
+            "cumulative_prefill_ns": 168771465420
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 154050750038,
+            "cumulative_prefill_ns": 181634934334
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 149880540127,
+            "cumulative_prefill_ns": 176035670670
+          },
+          "B": {
+            "prefill_ns": 161315849035,
+            "cumulative_prefill_ns": 186993779700
+          }
+        }
+      }
+    },
+    "2/128": {
+      "median_ratio": 0.9748436477924322,
+      "wins": 3,
+      "mixed_ratios": [
+        1.0105004159031838,
+        0.9878986533282224,
+        0.8505159194259749,
+        0.9617886422566421
+      ],
+      "same_arm_median_absolute_change": 0.5037073983096053,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 787552.0,
+          "allocations": 13.0,
+          "workspace_bytes": 1326592.0,
+          "seven_forwards_ns": 180431563.0
+        },
+        "B": {
+          "bytes": 787552.0,
+          "allocations": 13.0,
+          "workspace_bytes": 1326592.0,
+          "seven_forwards_ns": 174714957.0
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 21062454,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 4704,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 204787666
+        },
+        "B": {
+          "attention_ns": 23506081,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 4704,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 211972834
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 5933360206,
+            "cumulative_prefill_ns": 5933360206
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 5990353958,
+            "cumulative_prefill_ns": 5990353958
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 5516636625,
+            "cumulative_prefill_ns": 5516636625
+          },
+          "B": {
+            "prefill_ns": 5737651501,
+            "cumulative_prefill_ns": 5737651501
+          }
+        }
+      }
+    },
+    "2/1024": {
+      "median_ratio": 0.4977166650202604,
+      "wins": 4,
+      "mixed_ratios": [
+        0.7801605852814868,
+        0.4326682370914818,
+        0.5432915387594713,
+        0.4521417912810495
+      ],
+      "same_arm_median_absolute_change": 0.5280889527124535,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 788448.0,
+          "allocations": 13.0,
+          "workspace_bytes": 1340928.0,
+          "seven_forwards_ns": 899561834.5
+        },
+        "B": {
+          "bytes": 788448.0,
+          "allocations": 13.0,
+          "workspace_bytes": 1340928.0,
+          "seven_forwards_ns": 432894042.0
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 133555376,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 4704,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 303563207
+        },
+        "B": {
+          "attention_ns": 65739203,
+          "attention_calls": 168,
+          "shared_calls": 168,
+          "per_head_calls": 0,
+          "three_calls": 672,
+          "four_calls": 672,
+          "forward_ns": 240819540
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 47242674792,
+            "cumulative_prefill_ns": 53176034998
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 54747355042,
+            "cumulative_prefill_ns": 60737709000
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 45416175042,
+            "cumulative_prefill_ns": 50932811667
+          },
+          "B": {
+            "prefill_ns": 51480100042,
+            "cumulative_prefill_ns": 57217751543
+          }
+        }
+      }
+    },
+    "2/4096": {
+      "median_ratio": 0.5984943071319,
+      "wins": 4,
+      "mixed_ratios": [
+        0.6032347618483748,
+        0.5937538524154252,
+        0.6190472181261162,
+        0.569407843568869
+      ],
+      "same_arm_median_absolute_change": 0.0939184411079271,
+      "passed": true,
+      "ordinary_medians": {
+        "A": {
+          "bytes": 787424.0,
+          "allocations": 11.0,
+          "workspace_bytes": 1389680.0,
+          "seven_forwards_ns": 743623770.5
+        },
+        "B": {
+          "bytes": 787424.0,
+          "allocations": 11.0,
+          "workspace_bytes": 1389680.0,
+          "seven_forwards_ns": 451892457.5
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "attention_ns": 592938155,
+          "attention_calls": 168,
+          "shared_calls": 0,
+          "per_head_calls": 4704,
+          "three_calls": 0,
+          "four_calls": 0,
+          "forward_ns": 778760290
+        },
+        "B": {
+          "attention_ns": 241804496,
+          "attention_calls": 168,
+          "shared_calls": 168,
+          "per_head_calls": 0,
+          "three_calls": 672,
+          "four_calls": 672,
+          "forward_ns": 411956915
+        }
+      },
+      "prefill": {
+        "stage-A": {
+          "A": {
+            "prefill_ns": 294595554332,
+            "cumulative_prefill_ns": 347771589330
+          }
+        },
+        "stage-B": {
+          "B": {
+            "prefill_ns": 306641604417,
+            "cumulative_prefill_ns": 367379313417
+          }
+        },
+        "ordinary": {
+          "A": {
+            "prefill_ns": 287115964914,
+            "cumulative_prefill_ns": 338048776581
+          },
+          "B": {
+            "prefill_ns": 285679826873,
+            "cumulative_prefill_ns": 342897578416
+          }
+        }
+      }
+    }
+  }
+}
