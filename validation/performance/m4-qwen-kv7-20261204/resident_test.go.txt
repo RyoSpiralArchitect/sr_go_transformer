@@ -1,0 +1,294 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+	"time"
+)
+
+const trialLongest = 4096
+
+type trialSignature struct {
+	Logits    []string `json:"logits"`
+	IDs       [][]int  `json:"ids"`
+	Positions []int    `json:"positions"`
+	KV        string   `json:"kv_sha256"`
+	KVBytes   int64    `json:"kv_bytes"`
+}
+type trialSample struct {
+	Ns          []int64        `json:"ns"`
+	Allocations uint64         `json:"allocations"`
+	Bytes       uint64         `json:"bytes"`
+	Signature   trialSignature `json:"signature"`
+	Workspace   int64          `json:"workspace_bytes"`
+}
+type trialAttentionSample struct {
+	trialSample
+	AttentionNS int64 `json:"attention_ns"`
+	Calls       int   `json:"attention_calls"`
+	Shared      int   `json:"shared_calls"`
+	PerHead     int64 `json:"per_head_calls"`
+	Three       int64 `json:"three_calls"`
+	Four        int64 `json:"four_calls"`
+}
+type trialRequest struct {
+	Op               string
+	Sessions, Prefix int
+}
+type trialResident struct {
+	m             *Model
+	e             *kernelExecutor
+	prompts       [][]int
+	caches        []*KVCache
+	first         []float32
+	prefill, work decodeWorkspace
+	cumulative    int64
+}
+
+// Installed only in the staged diagnostic executable. Ordinary forwards always
+// use the committed production package without call-site or worker hooks.
+var trialAttention func(*testing.T, *trialResident) trialAttentionSample
+
+func trialLogits(logits []float32, vocab, sessions int) (string, []int) {
+	h := sha256.New()
+	perfHashFloats(h, logits)
+	ids := make([]int, sessions)
+	for session := range ids {
+		row := logits[session*vocab : (session+1)*vocab]
+		for id, v := range row {
+			if !finite(float64(v)) {
+				panic("nonfinite logit")
+			}
+			if v > row[ids[session]] {
+				ids[session] = id
+			}
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil)), ids
+}
+func trialKV(caches []*KVCache) (string, []int, int64) {
+	h := sha256.New()
+	var positions []int
+	var bytes int64
+	buf := make([]byte, 2*caches[0].Model.Config.KVDim())
+	for _, cache := range caches {
+		if cache.format != "f16" {
+			panic("requires f16 KV")
+		}
+		positions = append(positions, cache.Pos)
+		for _, page := range cache.Pages {
+			bytes += 2 * int64(len(page.F16))
+		}
+		for layer := range cache.Model.Blocks {
+			for pos := 0; pos < cache.Pos; pos++ {
+				k, v := cache.rowF16(layer, pos)
+				for _, words := range [2][]uint16{k, v} {
+					for i, x := range words {
+						binary.LittleEndian.PutUint16(buf[2*i:], x)
+					}
+					h.Write(buf)
+				}
+			}
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil)), positions, bytes
+}
+func (r *trialResident) closeCaches() {
+	for _, c := range r.caches {
+		c.Close()
+	}
+	r.caches = nil
+}
+func (r *trialResident) prepare(t *testing.T, req trialRequest) any {
+	t.Helper()
+	if (req.Sessions != 1 && req.Sessions != 2) || (req.Prefix != 128 && req.Prefix != 1024 && req.Prefix != 4096) {
+		t.Fatal("invalid prepare request", req)
+	}
+	if len(r.caches) != req.Sessions {
+		r.closeCaches()
+		r.cumulative = 0
+		r.prefill = decodeWorkspace{}
+		r.work = decodeWorkspace{}
+		for i := 0; i < req.Sessions; i++ {
+			r.caches = append(r.caches, r.m.NewCache())
+		}
+	}
+	start := r.caches[0].Pos
+	if start >= req.Prefix {
+		t.Fatal("prefix must advance", start, req)
+	}
+	chunks, selected := make([][]int, req.Sessions), make([]bool, req.Sessions)
+	var ns int64
+	for pos := start; pos < req.Prefix; pos += contextSweepChunk {
+		end := pos + contextSweepChunk
+		for i := range chunks {
+			chunks[i] = r.prompts[i][pos:end]
+			selected[i] = end == req.Prefix
+		}
+		before := time.Now()
+		logits, err := r.m.prefillSelected(context.Background(), r.caches, chunks, r.e, &r.prefill, selected)
+		ns += time.Since(before).Nanoseconds()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if end == req.Prefix {
+			r.first = logits
+		}
+	}
+	var prefixIDs [][]int
+	for i, c := range r.caches {
+		if c.Pos != req.Prefix {
+			t.Fatal("wrong prefill position", c.Pos, req)
+		}
+		prefixIDs = append(prefixIDs, r.prompts[i][:req.Prefix])
+	}
+	encoded, err := json.Marshal(prefixIDs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.cumulative += ns
+	kv, positions, _ := trialKV(r.caches)
+	first, _ := trialLogits(r.first, r.m.Config.Vocab, len(r.caches))
+	return map[string]any{"prefix": req.Prefix, "sessions": req.Sessions, "prefill_ns": ns, "cumulative_prefill_ns": r.cumulative,
+		"prompt_sha256": fmt.Sprintf("%x", sha256.Sum256(encoded)), "first_logits_sha256": first, "kv_sha256": kv, "positions": positions}
+}
+func (r *trialResident) decode(t *testing.T) trialSample {
+	t.Helper()
+	if len(r.caches) == 0 {
+		t.Fatal("prepare first")
+	}
+	var sample trialSample
+	caches := make([]*KVCache, len(r.caches))
+	chunks := make([][]int, len(caches))
+	for i, prefix := range r.caches {
+		c, err := forkContextSweepCache(prefix)
+		if err != nil {
+			t.Fatal(err)
+		}
+		caches[i] = c
+		defer c.Close()
+	}
+	logits := r.first
+	for step := 0; step <= contextSweepSteps; step++ {
+		hash, ids := trialLogits(logits, r.m.Config.Vocab, len(caches))
+		sample.Signature.Logits = append(sample.Signature.Logits, hash)
+		sample.Signature.IDs = append(sample.Signature.IDs, ids)
+		if step == contextSweepSteps {
+			break
+		}
+		for i := range chunks {
+			chunks[i] = ids[i : i+1]
+		}
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		start := time.Now()
+		var err error
+		logits, err = r.m.prefillBorrowed(context.Background(), caches, chunks, r.e, &r.work)
+		ns := time.Since(start).Nanoseconds()
+		runtime.ReadMemStats(&after)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sample.Ns = append(sample.Ns, ns)
+		sample.Allocations += after.Mallocs - before.Mallocs
+		sample.Bytes += after.TotalAlloc - before.TotalAlloc
+	}
+	sample.Signature.KV, sample.Signature.Positions, sample.Signature.KVBytes = trialKV(caches)
+	for i, c := range caches {
+		if c.Pos != r.caches[i].Pos+contextSweepSteps {
+			t.Fatal("unexpected committed decode position", c.Pos)
+		}
+	}
+	sample.Workspace = r.work.floatBytes()
+	return sample
+}
+func TestHFResidentHeadPerf(t *testing.T) {
+	model := os.Getenv("MONOLITH_RESIDENT_MODEL")
+	if model == "" {
+		t.Skip("manual pinned Qwen2.5 M4 experiment")
+	}
+	if runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("expected GOMAXPROCS=4")
+	}
+	ctx := context.Background()
+	m, _, err := loadHFModelKVFormat(ctx, model, trialLongest+contextSweepSteps, 4096, "q4-mixed", 512<<20, true, "f16")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := m.Config
+	shape := []int{len(m.Blocks), c.Dim, c.Heads, c.KVHeads, c.Dim / c.Heads}
+	if !reflect.DeepEqual(shape, []int{24, 896, 14, 2, 64}) || c.Vocab != 151936 || m.kvFormat != "f16" {
+		t.Fatal("unexpected model", shape, c.Vocab, m.kvFormat)
+	}
+	tok, err := loadHFTokenizer(model, *m.hf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var corpus struct {
+		Documents []struct{ Text string } `json:"evaluation_documents"`
+	}
+	if err := readBoundedJSON(os.Getenv("MONOLITH_RESIDENT_CORPUS"), 64<<10, &corpus); err != nil || len(corpus.Documents) < 2 {
+		t.Fatal("invalid corpus", err)
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	r := trialResident{m: m, e: e}
+	defer r.closeCaches()
+	for _, doc := range corpus.Documents[:2] {
+		line := doc.Text + "\n"
+		ids, err := tok.encodePrompt(ctx, line, trialLongest)
+		if err != nil || len(ids) == 0 {
+			t.Fatal("invalid prompt", err)
+		}
+		body, err := tok.encodeText(ctx, line, trialLongest, false)
+		if err != nil || len(body) == 0 {
+			t.Fatal("invalid repeated body", err)
+		}
+		for len(ids) < trialLongest {
+			ids = append(ids, body[:min(len(body), trialLongest-len(ids))]...)
+		}
+		r.prompts = append(r.prompts, ids[:trialLongest])
+	}
+	out, in := json.NewEncoder(os.Stdout), json.NewDecoder(os.Stdin)
+	reply := func(value any) {
+		if err := out.Encode(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reply(map[string]any{"ready": true, "pid": os.Getpid(), "workers": 4, "shape": shape, "format": m.kvFormat, "instrumented": trialAttention != nil})
+	for {
+		var req trialRequest
+		if err := in.Decode(&req); err != nil {
+			t.Fatal(err)
+		}
+		switch req.Op {
+		case "prepare":
+			reply(r.prepare(t, req))
+		case "decode":
+			if trialAttention != nil {
+				t.Fatal("requires ordinary executable")
+			}
+			reply(r.decode(t))
+		case "attention":
+			if trialAttention == nil {
+				t.Fatal("requires instrumented executable")
+			}
+			reply(trialAttention(t, &r))
+		case "quit":
+			reply(map[string]bool{"stopped": true})
+			return
+		default:
+			t.Fatal("unknown request", req)
+		}
+	}
+}
