@@ -211,7 +211,7 @@ func (s *fixedState) sample(t *testing.T, r *trialResident, mode string) any {
 
 func TestFixedSnapshotInterchange(t *testing.T) {
 	t.Setenv("MONOLITH_FIXED_SNAPSHOTS", t.TempDir())
-	m, err := NewModel(Config{Vocab: 32, Dim: 8, Hidden: 16, Layers: 1, Heads: 2, KVHeads: 1, Context: 1031, NormEps: 1e-5, RopeTheta: 10000}, 13)
+	m, err := NewModel(Config{Vocab: baseVocab, Dim: 8, Hidden: 16, Layers: 1, Heads: 2, KVHeads: 1, Context: 1031, NormEps: 1e-5, RopeTheta: 10000}, 13)
 	if err != nil {
 		t.Fatal(err)
 	}
