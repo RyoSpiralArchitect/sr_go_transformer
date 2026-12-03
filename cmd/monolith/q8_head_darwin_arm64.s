@@ -162,3 +162,79 @@ headFourDone:
 	VST1 [V0.S4], (R11)
 	VST1 [V23.S4], (R12)
 	RET
+
+// Every signed byte is exact in FP16. Convert eight halfwords at a time,
+// then widen their low and high halves to FP32 in the original column order.
+// SCVTF Vd.8H, Vn.8H requires FEAT_FP16; FCVTL/FCVTL2 widen to Vd.4S.
+#define SCVTF8H(d,n) WORD $(0x4e79d800 | ((n)<<5) | (d))
+#define FCVTL4S(d,n) WORD $(0x0e217800 | ((n)<<5) | (d))
+#define FCVTL24S(d,n) WORD $(0x4e217800 | ((n)<<5) | (d))
+
+#define EXPAND16HALF(ptr,a,b,c,d) \
+	VLD1.P 16(ptr), [V5.B16]; \
+	SXTL8(6,5); SXTL28(7,5); \
+	SCVTF8H(6,6); SCVTF8H(7,7); \
+	FCVTL4S(a,6); FCVTL24S(b,6); FCVTL4S(c,7); FCVTL24S(d,7)
+
+TEXT ·dotQ8HeadSingleFourHalfNEON(SB), NOSPLIT, $0-80
+	MOVD x_base+0(FP), R0
+	MOVD x_len+8(FP), R11
+	MOVD weights_base+24(FP), R2
+	ADD R11, R2, R3
+	ADD R11, R3, R4
+	ADD R11, R4, R5
+	LSR $6, R11, R10
+	LSL $2, R10, R11
+	MOVD scales_base+48(FP), R6
+	ADD R11, R6, R7
+	ADD R11, R7, R8
+	ADD R11, R8, R9
+	VEOR V0.B16, V0.B16, V0.B16
+	CBZ R10, singleFourDone
+
+singleFourBlock:
+	VEOR V1.B16, V1.B16, V1.B16
+	VEOR V2.B16, V2.B16, V2.B16
+	VEOR V3.B16, V3.B16, V3.B16
+	VEOR V4.B16, V4.B16, V4.B16
+	MOVD $4, R12
+singleFourLanes:
+	VLD1.P 64(R0), [V24.S4, V25.S4, V26.S4, V27.S4]
+	EXPAND16HALF(R2,8,9,10,11)
+	EXPAND16HALF(R3,12,13,14,15)
+	EXPAND16HALF(R4,16,17,18,19)
+	EXPAND16HALF(R5,20,21,22,23)
+	VFMLA V8.S4,  V24.S4, V1.S4
+	VFMLA V12.S4, V24.S4, V2.S4
+	VFMLA V16.S4, V24.S4, V3.S4
+	VFMLA V20.S4, V24.S4, V4.S4
+	VFMLA V9.S4,  V25.S4, V1.S4
+	VFMLA V13.S4, V25.S4, V2.S4
+	VFMLA V17.S4, V25.S4, V3.S4
+	VFMLA V21.S4, V25.S4, V4.S4
+	VFMLA V10.S4, V26.S4, V1.S4
+	VFMLA V14.S4, V26.S4, V2.S4
+	VFMLA V18.S4, V26.S4, V3.S4
+	VFMLA V22.S4, V26.S4, V4.S4
+	VFMLA V11.S4, V27.S4, V1.S4
+	VFMLA V15.S4, V27.S4, V2.S4
+	VFMLA V19.S4, V27.S4, V3.S4
+	VFMLA V23.S4, V27.S4, V4.S4
+	SUB $1, R12
+	CBNZ R12, singleFourLanes
+
+	FADDP4(1,1,2)
+	FADDP4(3,3,4)
+	FADDP4(1,1,3)
+	VLD1.P 4(R6), V5.S[0]
+	VLD1.P 4(R7), V5.S[1]
+	VLD1.P 4(R8), V5.S[2]
+	VLD1.P 4(R9), V5.S[3]
+	VFMLA V5.S4, V1.S4, V0.S4
+	SUB $1, R10
+	CBNZ R10, singleFourBlock
+
+singleFourDone:
+	MOVD y+72(FP), R11
+	VST1 [V0.S4], (R11)
+	RET
