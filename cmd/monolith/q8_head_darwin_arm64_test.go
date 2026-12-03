@@ -161,14 +161,6 @@ func TestQ8HeadFourNEONBits(t *testing.T) {
 			}
 			dotQ8HeadFourNEON(x[:width], x[width:], weights, scales,
 				(*[4]float32)(got[0][1:]), (*[4]float32)(got[1][1:]))
-			if arm64HeadFP16 {
-				single := [6]float32{0: 42, 5: -17}
-				dotQ8HeadSingleFourHalfNEON(x[:width], weights, scales, (*[4]float32)(single[1:]))
-				exactLinearBits(t, single[1:5], want[0][:])
-				if single[0] != 42 || single[5] != -17 {
-					t.Fatal("single-row tile wrote outside its destination")
-				}
-			}
 			for row := range want {
 				exactLinearBits(t, got[row][1:5], want[row][:])
 			}
@@ -190,62 +182,21 @@ func TestQ8HeadFourNEONBits(t *testing.T) {
 	}
 }
 
-func TestQ8HeadLlamaTileSelection(t *testing.T) {
-	for _, tc := range []struct {
-		rows, in, out, workers int
-		want                   bool
-	}{
-		{2, 3072, 128256, 4, true}, {1, 3072, 128256, 4, arm64HeadFP16}, {3, 3072, 128256, 4, false},
-		{2, 3072, 128256, 1, false}, {2, 3072, 128256, 0, false}, {2, 3072, 128256, 8, false},
-		{1, 3072, 128256, 1, false}, {1, 3072, 128256, 0, false}, {1, 3072, 128256, 8, false},
-		{1, 896, 151936, 4, false}, {2, 768, 50257, 4, false},
-		{1, 3072, 128255, 4, false}, {2, 3073, 128256, 4, false},
+func TestQ8HeadFourNEONSelection(t *testing.T) {
+	for _, tc := range []struct{ rows, in, out, workers, want int }{
+		{2, 3072, 128256, 4, 4}, {1, 3072, 128256, 4, 2}, {3, 3072, 128256, 4, 2},
+		{2, 3072, 128256, 1, 2}, {2, 3072, 128256, 0, 2}, {2, 3072, 128256, 8, 2},
+		{2, 896, 151936, 4, 2}, {2, 768, 50257, 4, 2},
+		{2, 3072, 128255, 4, 2}, {2, 3073, 128256, 4, 2},
 	} {
 		var e *kernelExecutor
 		if tc.workers != 0 {
 			e = &kernelExecutor{workers: tc.workers}
 		}
 		head := &Param{Rows: tc.out, Cols: tc.in}
-		if got := q8HeadLlamaTile(e, head, tc.rows); got != tc.want {
-			t.Errorf("%d rows, %d x %d head, %d workers: specialized = %v, want %v", tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
+		if got := q8HeadOutputsPerDot(e, head, tc.rows); got != tc.want {
+			t.Errorf("%d rows, %d x %d head, %d workers: got %d outputs per dot, want %d",
+				tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
 		}
-	}
-}
-
-func TestQ8HeadSingleFourHalfNEONCodes(t *testing.T) {
-	if !arm64HeadFP16 {
-		t.Skip("half-precision vector conversion unavailable")
-	}
-	const width = 64
-	var weights [4 * width]int8
-	var x [width]float32
-	scales := []float32{1, 0.75, 0.5, 2}
-	for code := 0; code < 256; code++ {
-		for i := range weights {
-			weights[i] = int8(code + i*37)
-		}
-		for lane := range x {
-			x[lane] = 1
-			var got [4]float32
-			dotQ8HeadSingleFourHalfNEON(x[:], weights[:], scales, &got)
-			for o, scale := range scales {
-				want := float32(weights[o*width+lane]) * scale
-				if math.Float32bits(got[o]) != math.Float32bits(want) {
-					t.Fatalf("lane %d, output %d, code %d: got %g, want %g", lane, o, weights[o*width+lane], got[o], want)
-				}
-			}
-			x[lane] = 0
-		}
-	}
-}
-
-func TestQ8HeadLlamaTileWithoutFP16(t *testing.T) {
-	supported := arm64HeadFP16
-	arm64HeadFP16 = false
-	defer func() { arm64HeadFP16 = supported }()
-
-	e, head := &kernelExecutor{workers: 4}, &Param{Rows: 128256, Cols: 3072}
-	if q8HeadLlamaTile(e, head, 1) || !q8HeadLlamaTile(e, head, 2) {
-		t.Fatal("without FP16, one row requires the pair kernel and two rows keep their four-output kernel")
 	}
 }
