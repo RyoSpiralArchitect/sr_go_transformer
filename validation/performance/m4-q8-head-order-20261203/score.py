@@ -6,7 +6,6 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
-from math import sqrt
 from pathlib import Path
 from statistics import median
 
@@ -59,7 +58,6 @@ def verdict(blocks, cutoff):
         hs = [a["ratio"] > cutoff and b["ratio"] > cutoff
               for a, b in zip(original["hotspots"], reversed_block["hotspots"])]
         pairs.append(dict(original_block=oi, reversed_block=ri, original_c_over_a=f, reversed_c_over_a=r,
-                          balanced_arm_factor=sqrt(f*r), orientation_factor=sqrt(f/r),
                           direction_flip=f > 1 and r < 1, hotspot_excess_in_both=hs))
     if all(p["original_c_over_a"] <= 1 for p in pairs):
         outcome = "initial_delay_not_reproduced"
