@@ -1,0 +1,15 @@
+{
+  "A": "f95c899fb4f86187f5e22c8cd325593a7cb15684",
+  "B": "d16be499af698ffd0dc877f16bb20c4d22b85f6f",
+  "orders": [
+    "AB",
+    "AB",
+    "BA",
+    "AA",
+    "BA",
+    "AB",
+    "BB"
+  ],
+  "warm_pairs": 1,
+  "metric": "Sum of the 32 forwards for a fresh 1024-token prompt in the same executable on the same model, reused pool, workspace and four workers. Compare B/A in four mixed pairs. One AA and BB report same-method variation. Snapshot and generated ID must agree, full logits and live FP16 KV must agree in every replay, minimum sampled free memory 30%, zero new swapouts. One full warmup per method. A stable historical-body penalty requires paired median >1.05 and B slower in >=3 of 4, with excess greater than the median absolute AA/BB change. A miss is inconclusive about past process timing. This diagnostic does not select the production runtime."
+}

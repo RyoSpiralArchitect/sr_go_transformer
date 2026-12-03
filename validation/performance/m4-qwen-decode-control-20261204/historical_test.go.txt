@@ -1,0 +1,111 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestHistoricalShortPrefill(t *testing.T) {
+	ctx := context.Background()
+	dir := os.Getenv("QWEN_SNAPSHOT")
+	if dir == "" || runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("requires the pinned snapshot and four workers")
+	}
+	model, _, err := loadHFModelKVFormat(ctx, dir, 4128, 4096, "q4-mixed", 512<<20, true, "f16")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, err := loadHFTokenizer(dir, *model.hf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids, err := tok.encodePrompt(ctx, strings.Repeat(" bread takes time to rise before baking again", 128), 4128)
+	if err != nil || len(ids) != 1024 {
+		t.Fatalf("prompt length %d, error %v", len(ids), err)
+	}
+	expected := []int{16002, 4990, 882, 311, 10000, 1573, 27815, 1549}
+	for i, id := range ids {
+		if id != expected[i%len(expected)] {
+			t.Fatalf("prompt mismatch at %d", i)
+		}
+	}
+	pool := pagePool{Format: "f16", PageElements: 2 * pageTokens * model.Config.KVDim() * model.Config.Layers, Limit: (1024 + 1 + pageTokens - 1) / pageTokens}
+	executor := newKernelExecutor(4)
+	defer executor.close()
+	var w decodeWorkspace
+	out := json.NewEncoder(os.Stdout)
+	// Both method values are bound once, on the same immutable model.
+	a, b := model.prefillSelected, model.historicalShortB
+	for pair, order := range strings.Fields(os.Getenv("QWEN_ABLATION_ORDERS")) {
+		for slot, arm := range order {
+			run := a
+			if arm == 'B' {
+				run = b
+			}
+			c := model.NewCache()
+			c.pool, c.reserved = &pool, pool.Limit
+			pool.Reserved += c.reserved
+			cache := []*KVCache{c}
+			var spans []int64
+			var logits []float32
+			for pos := 0; pos < len(ids); pos += 32 {
+				end := pos + 32
+				chunk := [][]int{ids[pos:end]}
+				want := []bool{end == len(ids)}
+				start := time.Now()
+				logits, err = run(ctx, cache, chunk, executor, &w, want)
+				ns := time.Since(start).Nanoseconds()
+				if err != nil {
+					t.Fatal(err)
+				}
+				spans = append(spans, ns)
+			}
+			if c.Pos != 1024 || len(logits) != model.Config.Vocab {
+				t.Fatal("unexpected endpoint")
+			}
+			h, kv := sha256.New(), sha256.New()
+			var buf [4]byte
+			best := 0
+			for id, x := range logits {
+				if !finite(float64(x)) {
+					t.Fatal("nonfinite output")
+				}
+				if x > logits[best] {
+					best = id
+				}
+				binary.LittleEndian.PutUint32(buf[:], math.Float32bits(x))
+				h.Write(buf[:])
+			}
+			for layer := range model.Blocks {
+				for pos := 0; pos < c.Pos; pos++ {
+					k, v := c.rowF16(layer, pos)
+					for _, words := range [2][]uint16{k, v} {
+						for _, z := range words {
+							binary.LittleEndian.PutUint16(buf[:2], z)
+							kv.Write(buf[:2])
+						}
+					}
+				}
+			}
+			c.Close()
+			if pool.Reserved != 0 {
+				t.Fatal("pooled cache not released")
+			}
+			if err := out.Encode(map[string]any{"pair": pair, "slot": slot, "arm": string(arm), "chunks_ns": spans,
+				"logits_sha256": fmt.Sprintf("%x", h.Sum(nil)), "kv_sha256": fmt.Sprintf("%x", kv.Sum(nil)), "id": best, "pid": os.Getpid()}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
