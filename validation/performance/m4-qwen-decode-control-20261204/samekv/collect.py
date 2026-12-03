@@ -57,12 +57,19 @@ def fixture(package, arm):
         require(src.count(old) == 1, "fixture anchor changed")
         src = src.replace(old, new)
     (package/"fixed_resident_test.go").write_text(src)
-    method = "prefillSelected" if arm == "A" else "prefillPrompt"
+    # Match the scheduler's outer fast-path check as well as the new helper.
+    # The final chunk of a 1,024-token prefill starts at position 992.
+    invoke = "return m.prefillSelected(ctx,caches,chunks,e,w,nil)"
+    if arm == "C":
+        invoke = """if len(chunks[0]) > 1 && caches[0].Pos >= 1024 {
+            return m.prefillPrompt(ctx,caches,chunks,e,w,nil)
+        }
+        """ + invoke
     src = (HERE/"fixture.go.txt").read_text() + """
 func (m *Model) fixedProductionPrompt(ctx context.Context, caches []*KVCache, chunks [][]int, e *kernelExecutor, w *decodeWorkspace) ([]float32, error) {
-    return m.METHOD(ctx,caches,chunks,e,w,nil)
+    INVOKE
 }
-""".replace("METHOD", method)
+""".replace("INVOKE", invoke)
     (package/"fixed_comparison_test.go").write_text(src)
 
 
