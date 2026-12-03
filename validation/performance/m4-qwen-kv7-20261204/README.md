@@ -4,7 +4,31 @@ Qwen2.5-0.5B-Instruct has 14 query heads, two KV heads and a head dimension of 6
 
 ## Results
 
-<!-- Recorded decision and stage and ordinary duration tables go here. -->
+The predeclared comparison selected **B**, the split three- and four-head implementation. The six rows below report uninstrumented forward time for a decode step. Each arm column is its median seven-forward duration divided by seven. The ratio is the median of the four within-pair B/A ratios. Each two-session forward advances both sessions by one token. [Ordinary journal](ordinary.jsonl) · [Full results](results.json)
+
+| Sessions | Prefix | A (ms/forward) | B (ms/forward) | B/A paired median | B wins | Same-arm variation | Timing criteria |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 128 | 17.74 | 17.71 | 0.9985 | 2/4 | 6.27% | Pass |
+| 1 | 1,024 | 24.52 | 18.93 | 0.7715 | 4/4 | 4.23% | Pass |
+| 1 | 4,096 | 57.44 | 33.06 | 0.5693 | 4/4 | 1.75% | Pass |
+| 2 | 128 | 25.78 | 24.96 | 0.9748 | 3/4 | 50.37% | Pass |
+| 2 | 1,024 | 128.51 | 61.84 | 0.4977 | 4/4 | 52.81% | Pass |
+| 2 | 4,096 | 106.23 | 64.56 | 0.5985 | 4/4 | 9.39% | Pass |
+
+The two-session 128- and 1,024-token same-arm controls varied by 50.37% and 52.81%. The paired medians met the regression limits at these two lengths. The 4,096-token result in each session condition also cleared its same-arm noise criterion.
+
+The diagnostic builds measured the full attention interval, including the worker join, in a separate seven-step replay at each checkpoint. A second replay verified actual leaf calls. [Release stage journal](stage-A.jsonl) · [Candidate stage journal](stage-B.jsonl)
+
+| Sessions | Prefix | A attention (ms/forward) | B attention (ms/forward) | A attention / forward | B attention / forward |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 128 | 4.17 | 3.66 | 16.8% | 19.4% |
+| 1 | 1,024 | 9.63 | 5.99 | 39.6% | 23.9% |
+| 1 | 4,096 | 43.76 | 20.76 | 71.6% | 53.7% |
+| 2 | 128 | 3.01 | 3.36 | 10.3% | 11.1% |
+| 2 | 1,024 | 19.08 | 9.39 | 44.0% | 27.3% |
+| 2 | 4,096 | 84.71 | 34.54 | 76.1% | 58.7% |
+
+Across the 84 ordinary and 12 stage-timed replays, all eight logit digests and greedy token vectors, final positions and stored KV signatures matched within each condition. The 128-token control used per-head attention in both builds. At 1,024 and 4,096 tokens the candidate executed both subgroups in every layer. Minimum sampled free memory was 77% and the system swapout counter increased by 0.
 
 ## Measurement
 

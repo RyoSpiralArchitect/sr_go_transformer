@@ -376,3 +376,9 @@ had median ratios of 0.919 to 1.012 across four cases and adjacent
 pair ratios of 0.763 to 1.196. Those paired timings limit conclusions
 about small changes to single-row performance.
 [Protocol, reproduction and raw results](../validation/performance/batched-shared-kv-20261111/).
+
+## Qwen2.5-0.5B with seven query heads per KV head
+
+On Apple M4, splitting the seven queries sharing each FP16 KV head into groups of three and four let one Qwen2.5-0.5B session use four worker lanes. With a 4,096-token prefix, the ordinary seven-forward replay took 43.1% less time by paired median with one session and 40.2% less with two. Both comparisons won all four mixed pairs. Same-executable median absolute timing differences were 1.75% and 9.39% respectively. Two-session durations cover one forward for both sessions. These measurements use four persistent workers, Q4-mixed weights and an FP16 KV cache.
+
+At 128 tokens both executables used per-head attention. They met the short-prompt regression limits. Real-model tokens, full logit digests and committed KV content matched in all six conditions. The uninstrumented timing excludes prefill, sampling, HTTP and model loading. [Complete measurements, route counts, variability and reproduction](../validation/performance/m4-qwen-kv7-20261204/README.md)
