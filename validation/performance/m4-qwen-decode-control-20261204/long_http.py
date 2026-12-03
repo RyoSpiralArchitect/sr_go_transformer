@@ -4,17 +4,18 @@
 """Collect the ordinary release comparison using the frozen #108 streaming client."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
-import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PLAN_PATH = HERE / "http-plan.json"
 PLAN = json.loads(PLAN_PATH.read_bytes())
 OLD = ROOT / PLAN["previous_study"]
-sys.path.insert(0, str(OLD))
-import http_collect as http
+spec = importlib.util.spec_from_file_location("qwen_long_streaming_client", OLD / "http_collect.py")
+http = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(http)
 
 # Configure a private invocation of the historical client. Every change to the
 # input, order, revision or executable is bound by the pre-run freeze.
@@ -23,7 +24,7 @@ original_inputs = http.inputs
 
 
 def inputs():
-    paths = [Path(__file__), PLAN_PATH, HERE / "http-arms.json"]
+    paths = [Path(__file__), PLAN_PATH, HERE / "http-arms.json", OLD / "http.jsonl"]
     return {**original_inputs(), **{str(p.relative_to(ROOT)):http.probe.sha(p) for p in paths}}
 
 
