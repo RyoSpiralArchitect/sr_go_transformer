@@ -1,0 +1,36 @@
+{
+  "A": {
+    "source_revision": "f95c899fb4f86187f5e22c8cd325593a7cb15684",
+    "sha256": "8bb757cca80bbc36fcc26cd2edef06a28bff0fc5e41bf4b29e4596c0b63a26ec",
+    "compiled": {
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+      "cmd/monolith/monolith.go": "53f809c9110122cd0265f9d25fe251e38f224b4c72016d33b124f2bf6e68dcdf",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/short_timing.go": "d74fca7345cd0279f7059c1a5cb9243d70e3d2ac697285b4654b42db2228a3f3",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/short_stats.go": "123de00ecc3bd74e57277eba11ee85b9baf4a88adb832d2da439c094666fdc97",
+      "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07"
+    }
+  },
+  "B": {
+    "source_revision": "d16be499af698ffd0dc877f16bb20c4d22b85f6f",
+    "sha256": "a257cb43be5571d48846d13418dab0cf8fea422c75a6d4cefd93f2e24ad782a0",
+    "compiled": {
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+      "cmd/monolith/monolith.go": "02f2a8c1f3a4ea3e0d0aae2924ba8242d6caa026bd6b6c4049336509ad547bb8",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/short_timing.go": "d74fca7345cd0279f7059c1a5cb9243d70e3d2ac697285b4654b42db2228a3f3",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/short_stats.go": "123de00ecc3bd74e57277eba11ee85b9baf4a88adb832d2da439c094666fdc97",
+      "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07"
+    }
+  }
+}
