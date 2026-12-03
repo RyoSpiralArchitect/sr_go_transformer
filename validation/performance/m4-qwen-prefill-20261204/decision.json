@@ -1,0 +1,6 @@
+{
+  "diagnosis_passed": true,
+  "tile_and_decode_passed": false,
+  "http_passed": false,
+  "shipped_http_arm": "A"
+}

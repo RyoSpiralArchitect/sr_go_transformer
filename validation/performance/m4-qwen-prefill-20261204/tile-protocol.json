@@ -1,0 +1,11 @@
+{
+  "base": "b7a342468cd73e9443ccdebdf539d2708a0d4ecb",
+  "cpu": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "configuration": "4 workers, Q4-mixed, FP16 KV. Use the two corpus-derived #107 prompts, 32-token prefill chunks, 4064-token frozen prefix.",
+  "diagnosis": "One release resident, one session, one unscored warm replay, then four independently forked tiles. Select attention if the median of its per-replay shares is at least 30% and greater than every other stage's median share (including residual). Stage spans include worker joins. Report the median of each stage and wall; their rounded medians need not sum.",
+  "comparison": "Ordinary production code without stage hooks. For each of one and two sessions warm both arms once then execute AB, BA, AA, BA, AB, BB on whole-page forks. Each replay times one real 32-token prefill call at position 4064 and seven single-token decode forwards from position 4096. Exclude cache forking, hashing, and response serialization from timers.",
+  "adoption": "For each session count require median mixed-pair tile B/A <= 0.98 and >=3/4 wins, and median seven-forward decode B/A <= 1.05. Report median same-executable absolute timing change. Require exact prefix and tile endpoint logits, argmax IDs, positions and live stored KV across arms where applicable, and agreement with the archived #107 4096-token outputs and decode signatures. Require no new system swapouts and >=30% sampled free memory. HTTP has its own gates. Retain failures without timing retries."
+}

@@ -1,0 +1,61 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"testing"
+	"time"
+)
+
+const tilePrefix = 4064
+
+var tileStageContext func(context.Context) (context.Context, any)
+
+func runTile(t *testing.T, r *trialResident, diagnostic bool) any {
+	t.Helper()
+	caches := make([]*KVCache, len(r.caches))
+	chunks := make([][]int, len(caches))
+	for i, parent := range r.caches {
+		if parent.Pos != tilePrefix {
+			t.Fatal("prepare 4064 tokens first")
+		}
+		c, err := forkContextSweepCache(parent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		caches[i] = c
+		defer c.Close()
+		chunks[i] = r.prompts[i][tilePrefix:trialLongest]
+	}
+	ctx := context.Background()
+	var stages any
+	if diagnostic {
+		if tileStageContext == nil {
+			t.Fatal("requires stage build")
+		}
+		ctx, stages = tileStageContext(ctx)
+	} else if tileStageContext != nil {
+		t.Fatal("ordinary timing requires pristine runtime sources")
+	}
+	begin := time.Now()
+	logits, err := r.m.prefillSelected(ctx, caches, chunks, r.e, &r.prefill, nil)
+	duration := time.Since(begin).Nanoseconds()
+	if err != nil {
+		t.Fatal(err)
+	}
+	hash, ids := trialLogits(logits, r.m.Config.Vocab, len(caches))
+	kv, positions, bytes := trialKV(caches)
+	reply := map[string]any{"tile_ns": duration, "logits_sha256": hash, "ids": ids,
+		"kv_sha256": kv, "positions": positions, "kv_bytes": bytes}
+	if diagnostic {
+		reply["stages"] = stages
+	} else {
+		// Reuse #107's seven-forward, whole-page-forked decode test, while
+		// retaining the original 4,064-token prefix for the next comparison.
+		branch := trialResident{m: r.m, e: r.e, caches: caches, first: logits, work: r.work}
+		reply["decode"] = branch.decode(t)
+		r.work = branch.work
+	}
+	return reply
+}

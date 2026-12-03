@@ -1,0 +1,36 @@
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x2 addr=0xe8 pc=0x100a9b5f4]
+
+goroutine 20 [running]:
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange(0x259db94412b8, 0x259db916cf70?, 0x4)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8162 +0x114
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*decodeWorkspace).attend.func1(0x0?, 0x0?)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8139 +0x38
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*kernelExecutor).run(0x259da3fd6580)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3809 +0x74
+created by github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.newKernelExecutor in goroutine 35
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3800 +0xd0
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x2 addr=0xe8 pc=0x100a9b5f4]
+
+goroutine 21 [running]:
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange(0x259db94412b8, 0x259db9298f70?, 0x3)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8162 +0x114
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*decodeWorkspace).attend.func1(0x0?, 0x0?)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8139 +0x38
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*kernelExecutor).run(0x259da3fd6580)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3809 +0x74
+created by github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.newKernelExecutor in goroutine 35
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3800 +0xd0
+panic: runtime error: invalid memory address or nil pointer dereference
+[signal SIGSEGV: segmentation violation code=0x2 addr=0xe8 pc=0x100a9b5f4]
+
+goroutine 22 [running]:
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.attentionRange(0x259db94412b8, 0x259db9168f70?, 0x1)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8162 +0x114
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*decodeWorkspace).attend.func1(0x0?, 0x0?)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:8139 +0x38
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.(*kernelExecutor).run(0x259da3fd6580)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3809 +0x74
+created by github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.newKernelExecutor in goroutine 35
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/monolith.go:3800 +0xd0

@@ -1,0 +1,57 @@
+{
+  "arms": {
+    "A": {
+      "revision": "f95c899fb4f86187f5e22c8cd325593a7cb15684",
+      "go": "go version go1.27.1 darwin/arm64",
+      "sources": {
+        "cmd/monolith/monolith.go": "d55f3b3ea5a58d0d14fa3a058f71e148b261ffa888d30ce5ebd178a8dd8bba2b",
+        "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+        "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+        "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+        "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+        "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+        "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+        "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+        "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+      },
+      "sha256": "0a83ac1e55d679200c26b82b21e8c5c32d1ebfbda7605846dfe1860d417a7bc4"
+    },
+    "B": {
+      "revision": "d16be499af698ffd0dc877f16bb20c4d22b85f6f",
+      "go": "go version go1.27.1 darwin/arm64",
+      "sources": {
+        "cmd/monolith/monolith.go": "5d9f954012a7643800180379241ddd9578a12dab2a8e6970dcaf21cbee1b0e16",
+        "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+        "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+        "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+        "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+        "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+        "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+        "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+        "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+      },
+      "sha256": "d6af21cbb4033ee5498da0584fae227aa64e517a41b01e4d6213e75b2f60b7ba"
+    }
+  },
+  "inputs": {
+    "validation/performance/m4-qwen-prefill-20261204/http_collect.py": "d4a5740a5b17c2edcd83c389c5a24f96de8b2d50a28981040c935e152060ce83",
+    "validation/performance/m4-qwen-prefill-20261204/http-protocol.json": "29f1e8f6f3ecc26aa04fe3f9745061e7561d25c32adbf8d311a9f31c924c0456",
+    "validation/performance/m4-sampling-cutoff-20261203/http-protocol.json": "d1bc0620b67ea55fe4612da1e59c97aaa861b9aebb58836c9f873343eca54bd6",
+    "validation/performance/m4-sampling-cutoff-20261203/http_gate.py": "e82174b9510a4d8d604a3991c442d78ac6da120c746c555f221d30fd34e3668a",
+    "validation/performance/m4-q8-head-20261201/measure.py": "86d26b6f35836f979d76ba5ea72f4fac811395bc1b66e2683f0d76974cd2d9a5",
+    "validation/performance/q4-attention-neon-20261124/probe.py": "d52c6d1c5b478c9446074ef9cf24fac98d02b938d5a2a2afffa50cc7b394760b",
+    "validation/performance/q8-compact-head-20261118/run.py": "03d74616434ff8b35958c2edbf3bb1fd9570db6e6dd501105ca2580bb27cfeec",
+    "validation/performance/m4-q8-head-single-20261202/verify_release.py": "b217ac3a52866c8892ff3ca43b1613507768a202d844945dc74789b7746703d9",
+    "scripts/compare_inference.py": "1191d585ccc1dbbd3394ab9d78172a9ea9b802b6d8b5b7b6a933dc08cd7a1a94",
+    "scripts/quant_quality.py": "f8e7d73111d7cc7580e19bcbf9e25a0089ffa432670387673b2443a1745073de"
+  },
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "model_files": {
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  }
+}

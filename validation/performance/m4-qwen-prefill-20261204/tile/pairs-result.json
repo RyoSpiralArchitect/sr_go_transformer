@@ -1,0 +1,145 @@
+{
+  "phase": "pairs",
+  "exact": true,
+  "min_free_percent": 67,
+  "swapouts_delta": 0,
+  "memory_passed": true,
+  "end_ns": 50322773463500,
+  "prefix_signatures": {
+    "1": {
+      "prompt_sha256": "fd218ceda8f6e9b447d5d035e012f2e5d9ae47829237e5da46aa08c73462b0d7",
+      "first_logits_sha256": "be31b22e8384f408710283a6d8228cd4bf041ec03ca3ec1cc466bb8ee8a9f492",
+      "kv_sha256": "7dc866d77e138c92ba8d4d2cf6593b3461edeeccf6e363432346eda77a8256f1",
+      "positions": [
+        4064
+      ]
+    },
+    "2": {
+      "prompt_sha256": "17137c0ecd136154e11970fb458b03cb0dc425884e4edc2e35b75916dcb57643",
+      "first_logits_sha256": "35836ba8d74f45460446943b6d8c35f1dfa1e368de0562036ca1ab026bdb8550",
+      "kv_sha256": "d4028cc2afff078c023c1f2608c3938ff61d7009cc5f22725eca3a4d44dba832",
+      "positions": [
+        4064,
+        4064
+      ]
+    }
+  },
+  "tile_signatures": {
+    "1": {
+      "ids": [
+        13
+      ],
+      "logits_sha256": "956609122fa49b26d9220e59e4c4b39234a9cb7d6285bad12582bc20bf4ea4f8",
+      "kv_sha256": "62e2b5dc79bf304a0722d7d64e3647cca786d2f259eaddf28d5ef88849e26636",
+      "kv_bytes": 50331648,
+      "positions": [
+        4096
+      ]
+    },
+    "2": {
+      "ids": [
+        13,
+        264
+      ],
+      "logits_sha256": "9520803c6aa82746b3313cef0dd0aa11e183b5938ebec888864986f3350aa172",
+      "kv_sha256": "d24c891863383c2497e0e61614312cfbe7b30105950adf3a17b8b34a0fd7ff2f",
+      "kv_bytes": 100663296,
+      "positions": [
+        4096,
+        4096
+      ]
+    }
+  },
+  "manifests": {
+    "A": "2fed1739df19e09555c7881f0135829df6f7152afec9d83dbadbe3058cf51593",
+    "B": "24b290fcfb66fb85497e394501f412c43bb72bad3d45006c9f3466c5bd7e544e"
+  },
+  "journal_sha256": "f5afb3c961d3a997930407789024e29f55be81d5ba3765881c58ea0889d07b2d",
+  "cells": {
+    "1": {
+      "tile": {
+        "passed": true,
+        "mixed_ratios": [
+          0.6295169491892547,
+          0.6901537694302952,
+          0.5651575281891569,
+          0.6775841661502277
+        ],
+        "wins": 4,
+        "median_ratio": 0.6535505576697411,
+        "same_arm_absolute_change": [
+          0.1944154028269451,
+          0.0009529857006145547
+        ],
+        "same_arm_median_absolute_change": 0.09768419426377983,
+        "mixed_median_ms": {
+          "A": 2252.530542,
+          "B": 1471.6159995
+        }
+      },
+      "decode": {
+        "passed": false,
+        "mixed_ratios": [
+          1.0212302013777605,
+          1.1212667401377199,
+          0.6807769250457344,
+          1.1963489752483285
+        ],
+        "wins": 1,
+        "median_ratio": 1.07124847075774,
+        "same_arm_absolute_change": [
+          0.06434619838639492,
+          0.04163365303117533
+        ],
+        "same_arm_median_absolute_change": 0.05298992570878513,
+        "mixed_median_ms": {
+          "A": 310.319415,
+          "B": 290.934978
+        }
+      }
+    },
+    "2": {
+      "tile": {
+        "passed": true,
+        "mixed_ratios": [
+          0.7553746441993968,
+          0.5699316242260657,
+          0.7703046057100902,
+          0.61383644170142
+        ],
+        "wins": 4,
+        "median_ratio": 0.6846055429504084,
+        "same_arm_absolute_change": [
+          0.045944828780628076,
+          0.06914166479412828
+        ],
+        "same_arm_median_absolute_change": 0.05754324678737818,
+        "mixed_median_ms": {
+          "A": 4580.200458,
+          "B": 3102.1850415
+        }
+      },
+      "decode": {
+        "passed": false,
+        "mixed_ratios": [
+          1.1009860046220363,
+          0.9141001297786593,
+          1.2795509068198605,
+          1.0762836724877627
+        ],
+        "wins": 1,
+        "median_ratio": 1.0886348385548996,
+        "same_arm_absolute_change": [
+          0.9527556307220432,
+          0.3704850588620829
+        ],
+        "same_arm_median_absolute_change": 0.661620344792063,
+        "mixed_median_ms": {
+          "A": 483.678979,
+          "B": 526.303876
+        }
+      }
+    }
+  },
+  "passed": false
+}
