@@ -8069,6 +8069,7 @@ type decodeWorkspace struct {
 	seen        map[*KVCache]bool
 	attention   attentionKernel
 	attentionFn func(lo, hi int)
+	promptFn    func(lo, hi int)
 }
 
 type attentionKernel struct {
@@ -8607,6 +8608,44 @@ func (m *Model) prefillBatch(ctx context.Context, caches []*KVCache, chunks [][]
 // No callback, response or request may retain the returned logits.
 func (m *Model) prefillBorrowed(ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace) ([]float32, error) {
 	return m.prefillSelected(ctx, caches, chunks, executor, w, nil)
+}
+
+// A long prompt can share each FP16 KV row across three and four query heads.
+// Use workspace-local workers only for the duration of this multi-token call.
+// The ordinary forward still validates and commits the batch, including its
+// logit selection and cancellation, before the caller reuses the workspace.
+func (m *Model) prefillPrompt(ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace, wantLogits []bool) ([]float32, error) {
+	if m.canSharePromptKV(caches, chunks, executor) {
+		if w.promptFn == nil {
+			w.promptFn = func(lo, hi int) { attentionSevenKVRange(&w.attention, lo, hi) }
+		}
+		previous := w.attentionFn
+		w.attentionFn = w.promptFn
+		defer func() { w.attentionFn = previous }()
+	}
+	return m.prefillSelected(ctx, caches, chunks, executor, w, wantLogits)
+}
+
+func (m *Model) canSharePromptKV(caches []*KVCache, chunks [][]int, executor *kernelExecutor) bool {
+	c := m.Config
+	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || executor == nil || executor.workers != 4 ||
+		c.Heads != 14 || c.KVHeads != 2 || c.Dim != 14*64 || m.kvFormat != "f16" ||
+		len(caches) < 1 || len(caches) > 2 || len(chunks) != len(caches) {
+		return false
+	}
+	rows, maxPos := 0, 0
+	for i, cache := range caches {
+		width := len(chunks[i])
+		if cache == nil || width < 2 || width > 32 || cache.Pos < 1024 || cache.Pos > c.Context-width {
+			return false
+		}
+		rows += width
+		maxPos = max(maxPos, cache.Pos+width)
+	}
+	plan := planInferenceAttention(executor, c, rows, maxPos)
+	// Each of the four lanes borrows three score vectors from the result
+	// buffer. Its length is per session even when a tile contains many rows.
+	return plan.lanes == 4 && 3*plan.lanes*plan.stride <= len(caches)*c.Vocab
 }
 
 // A nil selection preserves the public all-session logits contract. Internal
@@ -10027,7 +10066,11 @@ func generateInput(ctx context.Context, m *Model, tok inferenceTokenizer, prompt
 		}
 		chunks[0] = ids[i:min(i+promptRows, len(ids))]
 		wantLogits[0] = i+promptRows >= len(ids)
-		logits, err = m.prefillSelected(ctx, caches, chunks, executor, &workspace, wantLogits)
+		if i >= 1024 && len(chunks[0]) > 1 {
+			logits, err = m.prefillPrompt(ctx, caches, chunks, executor, &workspace, wantLogits)
+		} else {
+			logits, err = m.prefillSelected(ctx, caches, chunks, executor, &workspace, wantLogits)
+		}
 		if err != nil {
 			return Completion{}, err
 		}
@@ -10828,7 +10871,11 @@ func (e *Engine) run() {
 		var logits []float32
 		var err error
 		trace.WithRegion(e.ctx, "monolith.batch", func() {
-			logits, err = e.Model.prefillSelected(e.ctx, caches[:n], chunks[:n], executor, &workspace, wantLogits[:n])
+			if counts[0] > 1 && sessions[0].Cursor >= 1024 {
+				logits, err = e.Model.prefillPrompt(e.ctx, caches[:n], chunks[:n], executor, &workspace, wantLogits[:n])
+			} else {
+				logits, err = e.Model.prefillSelected(e.ctx, caches[:n], chunks[:n], executor, &workspace, wantLogits[:n])
+			}
 		})
 		e.stats.WorkspaceFloatBytes.Store(workspace.floatBytes())
 		computeDone := time.Now() // PrefillBatch joins all kernels before returning.
