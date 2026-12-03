@@ -5,6 +5,7 @@
   "cpu": "Apple M4", "workers": 4, "weights": "q4-mixed", "kv": "f16",
   "sessions": [1, 2], "prefixes": [128, 1024, 4096], "steps": 7,
   "mixed_pairs": ["AB", "BA", "BA", "AB"], "same_executable_pairs": ["AA", "BB"],
+  "phases": ["stage-A", "stage-B", "ordinary"], "cell_schedule": ["AB", "BA", "AA", "BA", "AB", "BB"], "warm_replays_per_ordinary_arm_and_cell": 1,
   "units": "Sum the seven ordinary forward-call times per replay. Ratios are B/A within paired replays. Staged binaries time attention including worker joins in separate diagnostic replays, excluded from the ordinary timings. Prefill is measured separately. Capture exact tokens, ordered logits, live stored KV, and final positions across arms.",
   "candidate": "Specialize Darwin arm64 long single-row-per-session decode for FP16, 14 query heads, two KV heads and head dimension 64. Each KV head supplies groups of three and four query heads with shared conversions. Four Go workers serve one or two sessions.",
   "adoption": "Require matching exact signatures and observed routing, zero new system swapouts and at least 30 percent free memory in sampled readings. For both session counts require median B/A <= 1.03 at 128, <= 1.02 at 1024, and <= 0.98 at 4096. At 4096 also require >=3/4 faster mixed pairs and a reduction greater than the median absolute change of same-executable pairs in that cell. No outcome-driven timing retries. If any mandatory criterion fails, publish the original baseline for production."
