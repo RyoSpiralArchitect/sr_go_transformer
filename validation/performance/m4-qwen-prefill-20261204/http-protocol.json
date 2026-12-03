@@ -1,0 +1,18 @@
+{
+  "host": "Apple M4",
+  "go": "go version go1.27.1 darwin/arm64",
+  "revisions": {"A":"f95c899fb4f86187f5e22c8cd325593a7cb15684","B":"d16be499af698ffd0dc877f16bb20c4d22b85f6f"},
+  "build_record_sha256": {"A": "2d14fbf6a3577ecc13e92dfd8b224680ccafe91ca6bde05ae72bc43bf10d2e43", "B": "87bd75017c7bd2d7c25c3548a449843a9b4ee9f22095da45214132252bb34f16"},
+  "parameters": 494032768,
+  "model_manifest": "../m4-sampling-cutoff-20261203/http-protocol.json",
+  "serve_args": ["-threads","4","-kernel-workers","4","-max-batch","2","-context","4128","-prefill-chunk","32","-mixed-prefill-chunk","1","-token-budget","64","-prefix-cache-mib","0","-request-timeout","30m","-weight-format","q4-mixed","-kv-format","f16","-weight-mib","2048","-kv-mib","256"],
+  "sampling": {"max_tokens":1,"temperature":0,"top_k":0,"top_p":1,"repeat_penalty":1,"stream":true},
+  "phrases": [" bread takes time to rise before baking again"," stars shine above the quiet night sky tonight"],
+  "phrase_ids": [[16002,4990,882,311,10000,1573,27815,1549],[9759,32405,3403,279,11340,3729,12884,17913]],
+  "seeds": [17,23],
+  "cells": [[128,1],[128,2],[1024,1],[1024,2],[4096,1],[4096,2]],
+  "waves": ["AB","BA"],
+  "warmup": "Each freshly started persistent arm receives one 8-token request before the measured groups. Reverse the cell traversal and arm order together in wave two. Both arms remain loaded within a wave. Only one arm computes at a time.",
+  "measurement": "Synchronize client threads, start monotonic clocks immediately before localhost POSTs, record each TTFT upon receipt of the complete first token SSE event with a token ID and nonempty token text, and drain to EOF after done. Ignore keep-alives and headers. Use one generated token so fewer than twice the single-request tick count proves a shared prefill tick. Match complete streamed token and done responses by prompt, length, and seed between both arms and both waves.",
+  "gate": "For each 4096 cell, both group mean and slowest request TTFT must have median paired B/A <= 0.98 with two strict wins (AB and BA). For each 128 and 1024 cell both metrics require median B/A <= 1.05. Use exact ratios before display rounding. Live guards require at least 30% memory free and no increase in system swapouts at sampled boundaries. The independent tile/decode and output gates also apply."
+}
