@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from bench import HERE, ORDERS, arms_for, schedule
 from replay import Stream, route_matches, score, summarize
+from bench import HERE, ORDERS, arms_for, schedule
 
 
 def paired(reference, candidate, second_noise):
