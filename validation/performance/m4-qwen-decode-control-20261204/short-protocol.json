@@ -1,0 +1,34 @@
+{
+  "phase": "historical 1024-by-one investigation",
+  "old_study": "../m4-qwen-prefill-20261204",
+  "orders": {
+    "ordinary": [
+      [
+        "AB",
+        "BA",
+        "AA"
+      ],
+      [
+        "BA",
+        "AB",
+        "BB"
+      ]
+    ],
+    "diagnostic": [
+      [
+        "AB"
+      ],
+      [
+        "BA"
+      ]
+    ]
+  },
+  "start_orders": [
+    "AB",
+    "BA"
+  ],
+  "warm": "Each arm serves one 8-token warmup per wave from fresh servers. Use historical HTTP settings, first 1024-token prompt, exact old binaries for ordinary timing, no prefix cache, no other simultaneous timing.",
+  "ordinary": "Time receipt of first complete SSE token. Read before/after /metrics histograms to separate server queue wait, summed joined model forward, engine-to-first-token and client TTFT. Separately report TTFT minus server-first-token, and server-first-token minus queue and batch compute. Compute old B/A within each mixed pair. A reproducible excess requires >=3/4 mixed TTFT B/A >1.05, median >1.05, and median-1 exceeding both AA and BB absolute relative changes. Otherwise report no reproducible excess under these conditions. No retries for results.",
+  "diagnostic": "Same archived sources with identical probe overlay. Two balanced mixed pairs time projection, attention and selected output head inside all 32 chunks; count actual seven-group dispatches and ordinary query-head task iterations. Measure tokenizer duration at prepareInput and report diagnostic residuals. Preserve logits identity through generated token. Diagnostic timings describe phases, not ordinary-binary attribution. All seven-group counts must be zero for both arms and ordinary head tasks must equal 24*1024*14.",
+  "validity": "Exact match to historical model files, output and build manifests. Per-request 32 forward ticks, zero prefix hits, unchanged swapouts, >=30% sampled free memory, complete journals and clean process exits required. Keep failed or null results. A 1024-only isolated trial cannot reproduce the historical mix of long/short requests or identify machine-level causes."
+}
