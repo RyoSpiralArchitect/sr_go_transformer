@@ -1,0 +1,74 @@
+{
+  "cpu": "Apple M4",
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "files": {
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  },
+  "weights": "q4-mixed",
+  "kv": "f16",
+  "workers": 4,
+  "context": 256,
+  "prefill_chunk": 32,
+  "max_batch": 1,
+  "prefix_cache_mib": 0,
+  "request": {
+    "prompt": "The following is a detailed guide to baking bread at home. First gather the flour, water, salt and yeast. The next step is to",
+    "max_tokens": 16,
+    "temperature": 0.8,
+    "top_k": 40,
+    "top_p": 0.95,
+    "repeat_penalty": 1.1
+  },
+  "seeds": [
+    1,
+    29
+  ],
+  "load_orders": [
+    "AB",
+    "BA"
+  ],
+  "wave0": [
+    "AB",
+    "BA",
+    "AA",
+    "BA",
+    "AB",
+    "BB",
+    "BA",
+    "AB",
+    "AA",
+    "AB",
+    "BA",
+    "BB"
+  ],
+  "pair_seeds": [
+    1,
+    29,
+    1,
+    1,
+    29,
+    29,
+    1,
+    29,
+    29,
+    1,
+    29,
+    1
+  ],
+  "wave1": "Reverse both the pair sequence and within-pair order. Preserve the seed belonging to each original pair.",
+  "measurement": "Fresh localhost HTTP connection per request. Elapsed monotonic time covers POST through receipt of the complete response, including prefill, decode, stochastic sampling and response serialization. Each binary warms both seeds in each wave. No overlapping requests, retries or prefix-cache reuse.",
+  "gate": {
+    "max_median_ratio": 0.995,
+    "min_mixed_wins": 12,
+    "require_each_wave_and_each_order_below_one": true,
+    "require_improvement_above_same_arm_median_absolute_variation": true,
+    "min_free_percent": 30,
+    "max_new_swapouts": 0,
+    "exact_response": "All requests for each seed reproduce the same response bytes and exactly 16 output tokens."
+  }
+}
