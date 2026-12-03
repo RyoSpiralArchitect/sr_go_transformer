@@ -77,6 +77,8 @@ On M4, a dedicated one-row, four-output kernel reduced median paired Llama 3.2 3
 
 A first-wave follow-up used fresh processes and exchanged the kernels' timed slots. Both original-order waves favored the four-output kernel (0.36% and 5.33% less decode time). Neither previously slow slot showed a 5% delay for the released kernel in the reversed runs. The archived slowdown's cause remains open. [First-wave order experiment](../validation/performance/m4-q8-head-order-20261203/)
 
+Crossing warmup order with measurement order in the first round gave six faster and two slower results for the four-output kernel. Neither factor produced a repeatable 5% relative penalty across the two passes. [First-round warmup and measurement order](../validation/performance/m4-q8-head-first-round-factorial-20261203/)
+
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.
