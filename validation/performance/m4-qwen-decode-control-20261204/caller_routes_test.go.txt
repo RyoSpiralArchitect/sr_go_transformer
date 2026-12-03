@@ -1,0 +1,100 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"testing"
+)
+
+type observedTile struct{ start, width int }
+
+var callerRoutes struct{ forward, prompt []observedTile }
+
+func recordCallerRoute(prompt bool, caches []*KVCache, chunks [][]int) {
+	if len(caches) != 1 || len(chunks) != 1 {
+		panic("expected the single measured session")
+	}
+	tile := observedTile{caches[0].Pos, len(chunks[0])}
+	if prompt {
+		callerRoutes.prompt = append(callerRoutes.prompt, tile)
+	} else {
+		callerRoutes.forward = append(callerRoutes.forward, tile)
+	}
+}
+
+func TestLongPromptCallers(t *testing.T) {
+	m, err := NewModel(Config{Vocab: baseVocab, Dim: 8, Hidden: 12, Layers: 1, Heads: 2,
+		KVHeads: 1, Context: 1088, RopeTheta: 10000, NormEps: 1e-5}, 19)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clear(m.Final.Data) // Greedy sampling selects ID zero through the last decode.
+	for _, caller := range []string{"generate", "http"} {
+		for _, n := range []int{1024, 1056} {
+			t.Run(fmt.Sprintf("%s-%d", caller, n), func(t *testing.T) {
+				callerRoutes.forward, callerRoutes.prompt = nil, nil
+				// The native tokenizer adds BOS before one ID per ASCII byte.
+				prompt := strings.Repeat("a", n-1)
+				s := Sampling{MaxTokens: 8, TopP: 1, RepeatPenalty: 1}
+				width := 16
+				var answer Completion
+				if caller == "generate" {
+					var err error
+					answer, err = Generate(context.Background(), m, Tokenizer{}, prompt, s)
+					if err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					width = 32
+					e, err := NewEngine(m, Tokenizer{}, EngineConfig{MaxBatch: 2, Queue: 2,
+						CacheBytes: 4 << 20, PrefillChunk: width, TokenBudget: 64, KernelWorkers: 4})
+					if err != nil {
+						t.Fatal(err)
+					}
+					body, err := json.Marshal(map[string]any{"prompt": prompt, "max_tokens": 8, "temperature": 0,
+						"top_k": 0, "top_p": 1, "repeat_penalty": 1})
+					if err != nil {
+						e.Close()
+						t.Fatal(err)
+					}
+					rec := httptest.NewRecorder()
+					e.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/completions", bytes.NewReader(body)))
+					e.Close() // Join the scheduler before examining its observations.
+					if rec.Code != http.StatusOK {
+						t.Fatalf("HTTP %d %s", rec.Code, rec.Body.String())
+					}
+					if err := json.Unmarshal(rec.Body.Bytes(), &answer); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if answer.PromptTokens != n || !slices.Equal(answer.TokenIDs, make([]int, 8)) {
+					t.Fatal("unexpected generation", answer)
+				}
+				var expected, grouped []observedTile
+				for start := 0; start < n; start += width {
+					tile := observedTile{start, min(width, n-start)}
+					expected = append(expected, tile)
+					if start >= 1024 {
+						grouped = append(grouped, tile)
+					}
+				}
+				for i := 0; i < 7; i++ {
+					expected = append(expected, observedTile{n + i, 1})
+				}
+				if !slices.Equal(expected, callerRoutes.forward) || !slices.Equal(grouped, callerRoutes.prompt) {
+					t.Fatalf("forward positions and widths %v, prompt entry positions and widths %v; want %v, %v",
+						callerRoutes.forward, callerRoutes.prompt, expected, grouped)
+				}
+				fmt.Printf("ROUTE %s %d %d %d %d %d\n", caller, n, width, len(expected)-7, len(grouped), 7)
+			})
+		}
+	}
+}

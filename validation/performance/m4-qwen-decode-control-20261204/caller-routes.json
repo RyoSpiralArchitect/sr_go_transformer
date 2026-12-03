@@ -1,0 +1,42 @@
+{
+  "revision": "9498acfc12d16a324aae09cf22f1beaf2fb4bd8f",
+  "go": "go version go1.27.1 darwin/arm64",
+  "production_sha256": "57f21a1518a702fdc7818b94d2f3ca6ba623432fd983dc70519588ac187647ce",
+  "instrumented_sha256": "dca7b5c64be9bf5dde531d0efabc16d23d73c7fe9aa6a8713960730c5e80cfa0",
+  "fixture_sha256": "f4f4824b1a6a8eca00c4e128921a84734ba049cd7ecaedbcc73850e197f03a43",
+  "driver_sha256": "6d078b06fb98349edd1891de8392ae18b0f03a84f03f0de498cd0ccf7f759876",
+  "cells": [
+    {
+      "caller": "generate",
+      "prompt_tokens": 1024,
+      "prefill_width": 16,
+      "prefill_forwards": 64,
+      "long_prompt_entries": 0,
+      "one_row_decodes": 7
+    },
+    {
+      "caller": "generate",
+      "prompt_tokens": 1056,
+      "prefill_width": 16,
+      "prefill_forwards": 66,
+      "long_prompt_entries": 2,
+      "one_row_decodes": 7
+    },
+    {
+      "caller": "http",
+      "prompt_tokens": 1024,
+      "prefill_width": 32,
+      "prefill_forwards": 32,
+      "long_prompt_entries": 0,
+      "one_row_decodes": 7
+    },
+    {
+      "caller": "http",
+      "prompt_tokens": 1056,
+      "prefill_width": 32,
+      "prefill_forwards": 33,
+      "long_prompt_entries": 1,
+      "one_row_decodes": 7
+    }
+  ]
+}
