@@ -19,11 +19,12 @@ import (
 )
 
 type fixedState struct {
-	wash      decodeWorkspace
-	steps     [][][]int
-	copies    [][]float32
-	firstHash string
-	firstIDs  []int
+	wash       decodeWorkspace
+	steps      [][][]int
+	copies     [][]float32
+	tileLogits []float32
+	firstHash  string
+	firstIDs   []int
 }
 
 // The full page-aligned parent and first logits are an immutable snapshot.
@@ -104,6 +105,7 @@ func (s *fixedState) load(t *testing.T, r *trialResident, req trialRequest) any 
 	}
 	s.steps = make([][][]int, 7)
 	s.copies = make([][]float32, 7)
+	s.tileLogits = make([]float32, len(r.first))
 	for step := range s.steps {
 		if len(req.IDs[step]) != req.Sessions {
 			t.Fatal("missing greedy input")
@@ -168,9 +170,9 @@ func (s *fixedState) sample(t *testing.T, r *trialResident, mode string) any {
 	if mode != "isolated" {
 		start := time.Now()
 		if mode == "control-tile" {
-			output, err = r.m.prefillSelected(ctx, pre, tokens, r.e, &r.prefill, nil)
+			output, err = r.m.prefillSelected(ctx, pre, tokens, r.e, &r.work, nil)
 		} else if mode == "post" {
-			output, err = r.m.fixedProductionPrompt(ctx, pre, tokens, r.e, &r.prefill)
+			output, err = r.m.fixedProductionPrompt(ctx, pre, tokens, r.e, &r.work)
 		} else {
 			t.Fatal("unknown replay mode")
 		}
@@ -179,6 +181,8 @@ func (s *fixedState) sample(t *testing.T, r *trialResident, mode string) any {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// The next ordinary decode reuses this workspace and its output buffer.
+		copy(s.tileLogits, output)
 	}
 	for i, step := range s.steps {
 		start := time.Now()
@@ -202,7 +206,7 @@ func (s *fixedState) sample(t *testing.T, r *trialResident, mode string) any {
 	reply := map[string]any{"decode_ns": times, "signature": sig}
 	if mode != "isolated" {
 		reply["tile_ns"], reply["gap_ns"] = tileNS, gapNS
-		h, ids := trialLogits(output, r.m.Config.Vocab, sessions)
+		h, ids := trialLogits(s.tileLogits, r.m.Config.Vocab, sessions)
 		kv, pos, count := trialKV(pre)
 		reply["tile_endpoint"] = map[string]any{"first_logits_sha256": h, "ids": ids, "kv_sha256": kv, "positions": pos, "kv_bytes": count}
 	}
