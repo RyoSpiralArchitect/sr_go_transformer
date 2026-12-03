@@ -1,0 +1,623 @@
+{
+  "source_sha256": "26114616c80a23e7e639a8a463f64ab9202fdea9d86a5585c35933873a1e9583",
+  "exact_replays": 64,
+  "processes": 16,
+  "min_free_percent": 74,
+  "new_swapouts": 0,
+  "cells": [
+    {
+      "panel": 0,
+      "cell": 0,
+      "warm": "AC",
+      "timed": "AC",
+      "pids": {
+        "A": 14375,
+        "C": 14470
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            500295708,
+            518879251
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            516668833,
+            498919874
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            463918709,
+            463701708
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            464705416,
+            464009834
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2034763666,
+        "C": 1856335667
+      },
+      "tok_s": {
+        "A": 13.76081186619734,
+        "C": 15.083478972986839
+      },
+      "c_over_a": 0.9123102097892484,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 0,
+      "cell": 1,
+      "warm": "CA",
+      "timed": "CA",
+      "pids": {
+        "A": 14620,
+        "C": 14688
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            500454541,
+            476060291
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            525563000,
+            495739207
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            507907416,
+            508540915
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            532348625,
+            518101458
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2066898414,
+        "C": 1997817039
+      },
+      "tok_s": {
+        "A": 13.546868007805244,
+        "C": 14.015297423839822
+      },
+      "c_over_a": 0.9665772761099036,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 0,
+      "cell": 2,
+      "warm": "AC",
+      "timed": "CA",
+      "pids": {
+        "A": 14954,
+        "C": 15003
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            493413751,
+            508727166
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            512025124,
+            597988251
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            577390666,
+            503971167
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            508006707,
+            579963584
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2169332124,
+        "C": 2112154292
+      },
+      "tok_s": {
+        "A": 12.907198344701229,
+        "C": 13.256607297133954
+      },
+      "c_over_a": 0.9736426564805712,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 0,
+      "cell": 3,
+      "warm": "CA",
+      "timed": "AC",
+      "pids": {
+        "A": 15145,
+        "C": 15193
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            502217500,
+            503854125
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            507420375,
+            504980625
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            472155290,
+            513238917
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            571939043,
+            509404250
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2018472625,
+        "C": 2066737500
+      },
+      "tok_s": {
+        "A": 13.87187502728703,
+        "C": 13.54792275264759
+      },
+      "c_over_a": 1.0239115826502725,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 1,
+      "cell": 0,
+      "warm": "CA",
+      "timed": "AC",
+      "pids": {
+        "A": 15341,
+        "C": 15363
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            504683376,
+            506104708
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            507117835,
+            505993375
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            473282291,
+            473184542
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            474819707,
+            473994126
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2023899294,
+        "C": 1895280666
+      },
+      "tok_s": {
+        "A": 13.834680452237956,
+        "C": 14.773537504128162
+      },
+      "c_over_a": 0.9364500850505262,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 1,
+      "cell": 1,
+      "warm": "AC",
+      "timed": "CA",
+      "pids": {
+        "A": 15517,
+        "C": 15577
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            471398500,
+            473382334
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            473883999,
+            473470084
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            517582416,
+            508928584
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            581492540,
+            576587292
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2184590832,
+        "C": 1892134917
+      },
+      "tok_s": {
+        "A": 12.817045457599907,
+        "C": 14.798099093480236
+      },
+      "c_over_a": 0.8661278301107509,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 1,
+      "cell": 2,
+      "warm": "CA",
+      "timed": "CA",
+      "pids": {
+        "A": 15846,
+        "C": 15881
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            663149832,
+            608471749
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            549695541,
+            508028418
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            514319126,
+            523775584
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            517289331,
+            517422667
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2072806708,
+        "C": 2329345540
+      },
+      "tok_s": {
+        "A": 13.508254239015132,
+        "C": 12.020543761832776
+      },
+      "c_over_a": 1.1237639916012854,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    },
+    {
+      "panel": 1,
+      "cell": 3,
+      "warm": "AC",
+      "timed": "AC",
+      "pids": {
+        "A": 16050,
+        "C": 16089
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "label": "A",
+          "arm": "A",
+          "repeats_ns": [
+            514908083,
+            515083042
+          ]
+        },
+        {
+          "slot": 1,
+          "label": "a",
+          "arm": "A",
+          "repeats_ns": [
+            519258874,
+            518608915
+          ]
+        },
+        {
+          "slot": 2,
+          "label": "b",
+          "arm": "C",
+          "repeats_ns": [
+            487371083,
+            486100251
+          ]
+        },
+        {
+          "slot": 3,
+          "label": "B",
+          "arm": "C",
+          "repeats_ns": [
+            557585333,
+            498765291
+          ]
+        }
+      ],
+      "total_ns": {
+        "A": 2067858914,
+        "C": 2029821958
+      },
+      "tok_s": {
+        "A": 13.540575621688665,
+        "C": 13.794313284298406
+      },
+      "c_over_a": 0.9816056328879699,
+      "allocation_medians": {
+        "A": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        },
+        "C": {
+          "Allocations": 14.0,
+          "Allocated": 29568.0
+        }
+      }
+    }
+  ],
+  "effects": {
+    "warm": {
+      "classification": "unresolved",
+      "contrasts": [
+        {
+          "panel": 0,
+          "fixed_order": "AC",
+          "late_c_over_a": 0.9123102097892484,
+          "early_c_over_a": 1.0239115826502725,
+          "ratio": 0.8910048731237541
+        },
+        {
+          "panel": 0,
+          "fixed_order": "CA",
+          "late_c_over_a": 0.9736426564805712,
+          "early_c_over_a": 0.9665772761099036,
+          "ratio": 1.0073096901254528
+        },
+        {
+          "panel": 1,
+          "fixed_order": "AC",
+          "late_c_over_a": 0.9816056328879699,
+          "early_c_over_a": 0.9364500850505262,
+          "ratio": 1.0482199196287192
+        },
+        {
+          "panel": 1,
+          "fixed_order": "CA",
+          "late_c_over_a": 0.8661278301107509,
+          "early_c_over_a": 1.1237639916012854,
+          "ratio": 0.7707381946600541
+        }
+      ]
+    },
+    "timed": {
+      "classification": "unresolved",
+      "contrasts": [
+        {
+          "panel": 0,
+          "fixed_order": "AC",
+          "late_c_over_a": 0.9123102097892484,
+          "early_c_over_a": 0.9736426564805712,
+          "ratio": 0.9370072312638587
+        },
+        {
+          "panel": 0,
+          "fixed_order": "CA",
+          "late_c_over_a": 1.0239115826502725,
+          "early_c_over_a": 0.9665772761099036,
+          "ratio": 1.0593168367987267
+        },
+        {
+          "panel": 1,
+          "fixed_order": "AC",
+          "late_c_over_a": 0.9816056328879699,
+          "early_c_over_a": 0.8661278301107509,
+          "ratio": 1.133326512279894
+        },
+        {
+          "panel": 1,
+          "fixed_order": "CA",
+          "late_c_over_a": 0.9364500850505262,
+          "early_c_over_a": 1.1237639916012854,
+          "ratio": 0.8333156179138203
+        }
+      ]
+    }
+  },
+  "interaction": [
+    {
+      "panel": 0,
+      "ratio": 0.8845391659170738
+    },
+    {
+      "panel": 1,
+      "ratio": 1.3600207267411375
+    }
+  ]
+}

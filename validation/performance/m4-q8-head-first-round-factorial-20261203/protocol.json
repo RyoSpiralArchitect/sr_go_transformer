@@ -1,0 +1,64 @@
+{
+  "question": "In round 1 of single-session Llama decode on Apple M4, does the four-output kernel slow down relative to the released pair kernel when it warms second, when it is timed second, or with both orders?",
+  "cpu": "Apple M4",
+  "model": "llama32-3b",
+  "workers": 4,
+  "sessions": 1,
+  "prefix": 128,
+  "kv": "f16",
+  "steps": 7,
+  "replays_per_slot": 2,
+  "load_order": "AC",
+  "orders": {
+    "AC": "AabB",
+    "CA": "BbaA"
+  },
+  "panels": [
+    [
+      {
+        "warm": "AC",
+        "timed": "AC"
+      },
+      {
+        "warm": "CA",
+        "timed": "CA"
+      },
+      {
+        "warm": "AC",
+        "timed": "CA"
+      },
+      {
+        "warm": "CA",
+        "timed": "AC"
+      }
+    ],
+    [
+      {
+        "warm": "CA",
+        "timed": "AC"
+      },
+      {
+        "warm": "AC",
+        "timed": "CA"
+      },
+      {
+        "warm": "CA",
+        "timed": "CA"
+      },
+      {
+        "warm": "AC",
+        "timed": "AC"
+      }
+    ]
+  ],
+  "factor_threshold": 1.05,
+  "min_free_percent": 30,
+  "max_new_swapouts": 0,
+  "parent_merge": "0af0dce1703dc8b1ab76fc52bc7516d243889562",
+  "parent_journal_sha256": "e493a077ba92c2200687750da00bf8b05059713a7120e3e017e44aadacad1247",
+  "parent_builds_sha256": "41a1d42ea772ed63ca036e7042ae6125d3f85240e5438a29a32cfdc0a3b00246",
+  "parent_collector_sha256": "275bcf5f14bcd4180c4bd3cff357dedeeb2a86650f0f30bf97f5014699d78dfb",
+  "schedule": "A is the released pair kernel, C is the four-output candidate. Warm and timed strings list arms first to last. Load A then C in every cell. Start a new pair of resident processes for every cell. Warm once each in the assigned order, then immediately measure the assigned order. Each adjacent label uses the same PID as its uppercase variant, with B/b denoting C. Each timed slot runs two replays. Each panel covers all four cells; the second panel reverses their chronology. No cache flush, artificial pause, additional warmup or rerun.",
+  "analysis": "Use the sum of all 28 timed forward durations for each arm per cell. Compute C/A. For each factor, hold the other factor fixed in each panel and divide the C/A ratio with C second by that with C first. Report all four stratified contrasts per factor. Report both panel-specific interaction ratios (timing-order contrast after warming AC divided by that after warming CA) descriptively.",
+  "decision": "An axis consistently penalizes C when second if all four of its contrasts are strictly > 1.05, or when first if all four are strictly < 1/1.05. Otherwise that axis remains unresolved. Both factors may qualify. The threshold is a practical effect size and not a statistical confidence bound. Separately report C/A itself to distinguish a relative penalty from running slower than A. This first-round diagnostic does not promote a kernel."
+}
