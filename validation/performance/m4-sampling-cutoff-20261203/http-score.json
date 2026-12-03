@@ -1,0 +1,82 @@
+{
+  "passed": true,
+  "checks": {
+    "faster": true,
+    "wins": true,
+    "waves": true,
+    "order": true,
+    "exceeds_noise": true,
+    "length": true,
+    "memory": true
+  },
+  "journal_sha256": "f47ef112f93498e98c97d062fa52b5449bb7d3ce6d5188b6bd78dd81f67961cf",
+  "mixed_pairs": 16,
+  "wins": 13,
+  "median_ratio": 0.9722966044787684,
+  "waves": [
+    0.9773732799851312,
+    0.9469038770055614
+  ],
+  "orders": {
+    "AB": 0.9773732799851312,
+    "BA": 0.9469038770055614
+  },
+  "same_arm_pairs": 8,
+  "same_arm_median_absolute_change": 0.014036596949656881,
+  "min_free_percent": 75,
+  "new_swapouts": 0,
+  "median_request_ns": {
+    "A": 1297412791.5,
+    "B": 1243438604.0
+  },
+  "outputs": {
+    "1": {
+      "text": " mix everything thoroughly until it's well blended. Then follow these steps to bake your",
+      "token_ids": [
+        6514,
+        4297,
+        26364,
+        3080,
+        432,
+        594,
+        1632,
+        54545,
+        13,
+        5005,
+        1795,
+        1493,
+        7354,
+        311,
+        22544,
+        697
+      ],
+      "prompt_tokens": 28,
+      "completion_tokens": 16,
+      "finish_reason": "length"
+    },
+    "29": {
+      "text": " knead them together until they form dough that resembles spaghetti shape.\n\nAfterwards,",
+      "token_ids": [
+        13853,
+        329,
+        1105,
+        3786,
+        3080,
+        807,
+        1352,
+        30352,
+        429,
+        52191,
+        86910,
+        6083,
+        382,
+        6025,
+        4014,
+        11
+      ],
+      "prompt_tokens": 28,
+      "completion_tokens": 16,
+      "finish_reason": "length"
+    }
+  }
+}
