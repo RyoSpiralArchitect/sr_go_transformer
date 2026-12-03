@@ -19,8 +19,8 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=tile.ROOT)
 
 
-def verify(builds):
-    replay.identities(builds, "pairs", replay.CANDIDATE)
+def verify(builds, repaired=False):
+    replay.identities(builds, "pairs", replay.CANDIDATE, repaired)
     # These transitive imports are committed at the collector freeze; the
     # original journal header also hashes the model inputs and direct helpers.
     deps = set(tile.inputs()) | {
@@ -32,6 +32,11 @@ def verify(builds):
     for path in sorted(deps):
         tile.require((tile.ROOT / path).read_bytes() == git("show", COLLECTOR_REV + ":" + path),
                      "collector input changed since freeze: " + path)
+    if repaired:
+        overlay = Path(replay.tile_v2.__file__).resolve()
+        frozen = "29781f5a5b739b2cf8cf9c4c2ad7208ce5af42c4"
+        tile.require(overlay.read_bytes() == git("show", frozen + ":" + str(overlay.relative_to(tile.ROOT))),
+                     "ordinary repair changed since freeze")
     result = {}
     for arm in "AB":
         record = json.loads((builds / (arm + ".json")).read_bytes())
@@ -49,7 +54,7 @@ def verify(builds):
                     dest = src / path
                     dest.parent.mkdir(exist_ok=True, parents=True)
                     dest.write_bytes(data)
-                tile.fixture(src / "cmd/monolith", mode)
+                (replay.tile_v2.fixture if repaired else tile.fixture)(src / "cmd/monolith", mode)
                 digests = json.dumps(tile.prior.all_digests(src), sort_keys=True)
                 tile.require(sha256(digests.encode()).hexdigest() == expected, "fixture sources differ: " + arm + "/" + mode)
         result[arm] = record["compiled"]
@@ -59,4 +64,5 @@ def verify(builds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("builds", type=Path)
-    print(json.dumps(verify(parser.parse_args().builds), indent=2))
+    builds = parser.parse_args().builds
+    print(json.dumps({"first": verify(builds), "repaired": verify(builds / "ordinary", True)}, indent=2))

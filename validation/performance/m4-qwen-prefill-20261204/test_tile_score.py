@@ -16,6 +16,10 @@ class TileReplayTest(unittest.TestCase):
         self.assertTrue(actual["passed"])
         self.assertEqual(actual, json.loads((ARCHIVE / "diagnosis-result.json").read_bytes()))
 
+    def test_interrupted_attempt_contains_warmups_only(self):
+        result = t.score("diagnosis", ARCHIVE, ARCHIVE)
+        self.assertGreater(t.interrupted_end(ARCHIVE, ARCHIVE, result["end_ns"]), result["end_ns"])
+
     def test_tile_and_decode_boundaries_use_exact_ratios(self):
         def groups(a, b):
             return [[{"tile_ns": n, "decode": {"ns": [n]}} for n in

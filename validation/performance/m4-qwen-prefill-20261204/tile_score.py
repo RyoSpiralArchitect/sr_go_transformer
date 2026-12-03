@@ -10,6 +10,7 @@ from pathlib import Path
 from statistics import median
 
 import tile
+import tile_v2
 spec = importlib.util.spec_from_file_location("kv7_replay", tile.PRIOR / "replay.py")
 kv7 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kv7)
@@ -25,6 +26,10 @@ CANDIDATE = "f9b66fd66b24084b2c0761c57f20add1bb5107dd"
 BUILD_SHA256 = {
     "A": "7b70559d81579b40133522549ba421da6004e233dac081544ed819429b330bbb",
     "B": "550ec78bb895e52141c3fccb1f32b8e0d7bdc06e0982e5c307936970748c5fde",
+}
+REPAIRED_SHA256 = {
+    "A": "2fed1739df19e09555c7881f0135829df6f7152afec9d83dbadbe3058cf51593",
+    "B": "24b290fcfb66fb85497e394501f412c43bb72bad3d45006c9f3466c5bd7e544e",
 }
 ANCHOR = "ee8022e6b2b881fe51ef9e41fb3f182d2e55d916f5167dd53d5d16c169702df8"
 
@@ -45,13 +50,13 @@ def anchors():
     return prepared, decoded
 
 
-def identities(builds, phase, candidate):
+def identities(builds, phase, candidate, repaired=False):
     arms = "A" if phase == "diagnosis" else "AB"
     require(phase != "pairs" or candidate == CANDIDATE, "unexpected candidate commit")
     identities = {}
     for arm in arms:
         path = builds / (arm + ".json")
-        require(tile.probe.sha(path) == BUILD_SHA256[arm], "archived build manifest changed")
+        require(tile.probe.sha(path) == (REPAIRED_SHA256 if repaired else BUILD_SHA256)[arm], "archived build manifest changed")
         record = json.loads(path.read_bytes())
         modes = {"stage", "ordinary"} if arm == "A" else {"ordinary"}
         require(record["go"] == tile.prior.VERSION and record["revision"] == (tile.BASE if arm == "A" else candidate)
@@ -108,14 +113,35 @@ def comparison(pairs, key):
                 mixed_median_ms={a: median(ts)/1e6 for a, ts in times.items()})
 
 
+def interrupted_end(archive, builds, previous_end):
+    first = archive / "attempt1"
+    journal = first / "pairs.jsonl"
+    require(tile.probe.sha(journal) == "8d26228dad8ced6c34354fd33862311ca757fd9fee7b27d3f1418ea9ec443389" and
+            tile.probe.sha(first / "pairs-A.log") == "6ccf89c91ae436684291eecc3ea21ebc0b9f45fb6f44db27f6baf0b7b01e7732"
+            and (first / "pairs-B.log").read_bytes() == b"", "interrupted attempt artifacts changed")
+    stream = Stream(journal, previous_end)
+    stream.take("start", phase="pairs", cpu="Apple M4", go=tile.prior.VERSION, inputs=tile.inputs(),
+                manifests=identities(builds, "pairs", CANDIDATE), files=tile.prior.MODEL["files"])
+    for arm in "AB":
+        stream.take("ready", arm=arm)
+    for arm in "AB":
+        for event in ("prepare", "warm"):
+            stream.take(event, arm=arm, sessions=1, pair=-1, slot=0)
+    require(stream.i == len(stream.rows), "interrupted attempt contains scored observations")
+    return stream.last
+
+
 def score(phase, archive, builds, candidate=CANDIDATE, previous=None):
     require(phase in ("diagnosis", "pairs"), "unknown phase")
     if phase == "pairs" and previous is None:
         previous = score("diagnosis", archive, builds)
     previous_end = previous["end_ns"] if previous else -1
+    if phase == "pairs":
+        previous_end = interrupted_end(archive, builds, previous_end)
     stream = Stream(archive / (phase + ".jsonl"), previous_end)
-    manifests = identities(builds, phase, candidate)
-    stream.take("start", phase=phase, cpu="Apple M4", go=tile.prior.VERSION, inputs=tile.inputs(),
+    expected_inputs = tile.inputs() if phase == "diagnosis" else tile_v2.inputs()
+    manifests = identities(builds if phase == "diagnosis" else builds / "ordinary", phase, candidate, repaired=phase == "pairs")
+    stream.take("start", phase=phase, cpu="Apple M4", go=tile.prior.VERSION, inputs=expected_inputs,
                 manifests=manifests, files=tile.prior.MODEL["files"])
     pids = set()
     for arm in manifests:

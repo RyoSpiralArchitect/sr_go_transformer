@@ -1,0 +1,40 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"reflect"
+	"testing"
+)
+
+// Exercise two ordinary tile forks in the same resident. One layer suffices;
+// the long zero-valued prefix makes its cached parallel callback reachable.
+func TestResidentTileWorkspaceReuse(t *testing.T) {
+	c := Config{Vocab: baseVocab, Dim: 64, Hidden: 64, Heads: 4, KVHeads: 2, Layers: 1,
+		Context: trialLongest + contextSweepSteps, NormEps: 1e-5, RopeTheta: 10000}
+	m, err := NewModel(c, 17)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.kvFormat = "f16"
+	e := newKernelExecutor(4)
+	defer e.close()
+	prefix := m.NewCache()
+	defer prefix.Close()
+	prefix.ensurePages(tilePrefix)
+	prefix.Pos = tilePrefix
+	r := trialResident{m: m, e: e, prompts: [][]int{make([]int, trialLongest)}, caches: []*KVCache{prefix}}
+	var expected trialSignature
+	for i := 0; i < 2; i++ {
+		out := runTile(t, &r, false).(map[string]any)
+		got := out["decode"].(trialSample).Signature
+		if r.work.attentionFn == nil || r.caches[0] != prefix || prefix.Pos != tilePrefix {
+			t.Fatal("resident kernel callback or frozen prefix was lost")
+		}
+		if i == 0 {
+			expected = got
+		} else if !reflect.DeepEqual(expected, got) {
+			t.Fatal("two runs from the same frozen prefix diverged")
+		}
+	}
+}
