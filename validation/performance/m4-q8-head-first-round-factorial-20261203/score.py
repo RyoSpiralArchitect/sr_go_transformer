@@ -4,6 +4,7 @@
 """Verify and score the first-round M4 warmup and measurement order experiment."""
 import argparse
 from collections import defaultdict
+from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
@@ -32,8 +33,11 @@ def integer(value, minimum=0):
 
 
 def factor_effects(cells, threshold):
-    ratios = {(c["panel"], c["warm"], c["timed"]): c["c_over_a"] for c in cells}
+    cutoff = Fraction(str(threshold))
+    ratios = {(c["panel"], c["warm"], c["timed"]): Fraction(c["total_ns"]["C"], c["total_ns"]["A"])
+              for c in cells}
     effects = {}
+    exact = {}
     for axis in ("warm", "timed"):
         contrasts = []
         for panel in range(2):
@@ -42,16 +46,19 @@ def factor_effects(cells, threshold):
                     late, early = ratios[panel, "AC", fixed], ratios[panel, "CA", fixed]
                 else:
                     late, early = ratios[panel, fixed, "AC"], ratios[panel, fixed, "CA"]
-                contrasts.append(dict(panel=panel, fixed_order=fixed, late_c_over_a=late,
-                                      early_c_over_a=early, ratio=late / early))
+                contrast = late / early
+                exact[axis, panel, fixed] = contrast
+                contrasts.append(dict(panel=panel, fixed_order=fixed, late_c_over_a=float(late),
+                                      early_c_over_a=float(early), ratio=float(contrast)))
+        stratified = [exact[axis, panel, fixed] for panel in range(2) for fixed in ("AC", "CA")]
         classification = "unresolved"
-        if all(c["ratio"] > threshold for c in contrasts):
+        if all(r > cutoff for r in stratified):
             classification = "consistently_late_slower"
-        elif all(c["ratio"] < 1 / threshold for c in contrasts):
+        elif all(r < 1 / cutoff for r in stratified):
             classification = "consistently_early_slower"
         effects[axis] = dict(classification=classification, contrasts=contrasts)
-    timed = {(c["panel"], c["fixed_order"]): c["ratio"] for c in effects["timed"]["contrasts"]}
-    interaction = [dict(panel=p, ratio=timed[p, "AC"] / timed[p, "CA"]) for p in range(2)]
+    interaction = [dict(panel=p, ratio=float(exact["timed", p, "AC"] / exact["timed", p, "CA"]))
+                   for p in range(2)]
     return effects, interaction
 
 

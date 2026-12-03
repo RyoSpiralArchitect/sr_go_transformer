@@ -57,7 +57,7 @@ class FirstRoundFactorial(unittest.TestCase):
 
     def test_factor_classifications(self):
         def cells(values):
-            return [dict(panel=p, warm=w, timed=t, c_over_a=value)
+            return [dict(panel=p, warm=w, timed=t, total_ns={"C": value, "A": 19})
                     for p, table in enumerate(values)
                     for (w, t), value in zip((("AC", "AC"), ("AC", "CA"),
                                               ("CA", "AC"), ("CA", "CA")), table)]
@@ -70,7 +70,9 @@ class FirstRoundFactorial(unittest.TestCase):
             ([[4, 2, 2, 1]] * 2, late, late, [1, 1]),
             ([[2, 1, 1, 2]] * 2, "unresolved", "unresolved", [4, 4]),
             ([[2, 2, 1, 1], [1, 1, 2, 2]], "unresolved", "unresolved", [1, 1]),
-            ([[1.05, 1.05, 1, 1]] * 2, "unresolved", "unresolved", [1, 1]),
+            # (21/19)/(20/19) and its reciprocal land exactly on the strict cutoffs.
+            ([[21, 21, 20, 20]] * 2, "unresolved", "unresolved", [1, 1]),
+            ([[20, 20, 21, 21]] * 2, "unresolved", "unresolved", [1, 1]),
         ]
         for values, warm, timed, interactions in cases:
             with self.subTest(values=values):
