@@ -1,0 +1,17 @@
+{
+  "revisions": {
+    "A": "b22569c1a3f68c9329991c2d83d734e2a96cf22e",
+    "C": "626c43b9471dc3c2e2b57921641c39f0ec9317c3",
+    "D": "f7965a0caea63bde670e71ef8ad237671ca187a8"
+  },
+  "model": "Llama 3.2 3B",
+  "cpu": "Apple M4",
+  "workers": 4,
+  "sessions": 1,
+  "prefix": 128,
+  "kv": "f16",
+  "steps": 7,
+  "screen": "Use the seven saved real single-row activations and pinned Q8 weights from #102, verify every output logit bit and actual kernel routing. Two fresh processes compare A/C, A/D and C/D with 12 balanced pairs per contrast plus pooled same-kernel controls. Advance D only when A/D and C/D each have median relative duration <=0.995, >=9/12 faster pairs, medians <1 in each process and ordering, and an improvement greater than same-mode median absolute variation. D must not increase median allocations or bytes versus A. Require at least 30% sampled free memory and zero new swapouts.",
+  "ordinary": "Compare new D only to shipped A under #102's unmodified ordinary single-session gate. First Llama 3.2 3B, Qwen2.5 0.5B, second Llama 3.2 3B, GPT-2. 16 one-session Llama rounds, median D/A <=0.995, >=13 faster, >=8 fully separated, all four wave medians <1. All other session/model controls overall <=1.03 and each wave <=1.05; all exact output signatures, unchanged median allocation count and bytes, >=30% free memory and no new swapouts. Default adoption requires all gates to pass.",
+  "scope": "The new row=1 kernel requires Darwin arm64 with FP16 vector arithmetic, a 128256 by 3072 Q8 output head and four workers. C is the archived #102 single-row four-output kernel using integer widening to FP32. D preserves each dot product's FP32 operations and changes only Q8 weight expansion to exact integer-to-float16 followed by float32 widening. A failed admission closes ordinary collection; a failed ordinary gate leaves A in production. No reruns selected on timing outcomes."
+}

@@ -87,22 +87,28 @@ jobs:
       - name: Replay the M4 first-round warmup and measurement order experiment
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-q8-head-first-round-factorial-20261203
-      - name: Verify the shipped single-row Q8 sources when publishing the decision
+      - name: Replay the M4 Q8 head widening screen
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-q8-head-half-widen-20261203
+      - name: Verify the shipped Q8 sources when publishing a decision
         if: matrix.go == '1.22.x' && github.event_name != 'workflow_dispatch'
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          study=validation/performance/m4-q8-head-single-20261202
-          previous=
-          if [ "$BASE_REVISION" != "0000000000000000000000000000000000000000" ]; then
-            if ! git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null; then
-              git fetch --no-tags --depth=1 origin "$BASE_REVISION"
+          verify_publication() {
+            study=$1
+            verifier=$2
+            if [ "$BASE_REVISION" != "0000000000000000000000000000000000000000" ]; then
+              if ! git cat-file -e "$BASE_REVISION^{commit}" 2>/dev/null; then
+                git fetch --no-tags --depth=1 origin "$BASE_REVISION"
+              fi
+              previous=$(git ls-tree --name-only "$BASE_REVISION" -- "$study/decision.json")
+              if [ -n "$previous" ]; then return; fi
             fi
-            previous=$(git ls-tree --name-only "$BASE_REVISION" -- "$study/decision.json")
-          fi
-          if [ -z "$previous" ]; then
-            python3 -B -S "$study/verify_release.py" HEAD
-          fi
+            python3 -B -S "$study/$verifier" HEAD
+          }
+          verify_publication validation/performance/m4-q8-head-single-20261202 verify_release.py
+          verify_publication validation/performance/m4-q8-head-half-widen-20261203 release.py
       - name: Compile isolated offline probes without model weights
         run: python3 -S scripts/check_probe_builds.py
       - name: Build without cgo
