@@ -134,6 +134,35 @@ func TestBoundedTopKRejectsDiscardedNonfinite(t *testing.T) {
 	}
 }
 
+func TestBoundedTopKRepeatPenaltyCutoff(t *testing.T) {
+	// With k=1 the winner is deterministic, including ties at the heap root.
+	for _, tc := range []struct {
+		name    string
+		logits  []float32
+		history []int
+		penalty float64
+		want    int
+	}{
+		{"tie with penalized root", []float32{8, 4, 4, 4}, []int{0, 0}, 2, 0},
+		{"raw winner loses after penalty", []float32{-4, -3, -2, -1}, []int{2, 3, 3}, 4, 1},
+		{"signed zero tie", []float32{float32(math.Copysign(0, -1)), 0, -1, -2}, []int{0, 1}, 2, 0},
+		// Private callers can bypass Sampling.Validate and boost repeats.
+		{"boost positive below cutoff", []float32{8, 1, 1, 5}, []int{3, 3}, .5, 3},
+		{"boost negative below cutoff", []float32{-4, -8, -10, -6}, []int{3, 3}, .5, 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := defaultSampling()
+			s.TopK, s.RepeatPenalty = 1, tc.penalty
+			rng := RNG{19}
+			got, err := sampleWithBlocked(tc.logits, tc.history, s, &rng, -1)
+			if err != nil || got != tc.want {
+				t.Fatalf("got (%d, %v), want %d", got, err, tc.want)
+			}
+			compareSampler(t, tc.logits, tc.history, s, -1)
+		})
+	}
+}
+
 func TestBoundedTopKEngineGenerationParity(t *testing.T) {
 	for _, format := range []string{"f32", "q8", "q4"} {
 		m := promptPrefillTestModel(t, format)
