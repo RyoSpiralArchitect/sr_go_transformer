@@ -8,6 +8,8 @@ Qwen2.5-0.5B-Instruct has 14 query heads, two KV heads and a head dimension of 6
 
 ## Measurement
 
+The real-model measurements use a persistent four-worker executor on Apple M4. The same dispatch can select public calls without a persistent executor when Go provides four lanes. These calls create goroutines for each parallel kernel. Their end-to-end speed is outside this measurement.
+
 The pinned checkpoint runs with Q4-mixed weights, FP16 KV, four Go workers and a context of 4,103 positions. Each session uses a different evaluation document. The harness tokenizes the prompt once, repeats the encoded document body and advances the prefix in chunks of 32 tokens per session to 128, 1,024 and 4,096 tokens. Each checkpoint records the incremental and cumulative prefill time. Staging verifies the model and tokenizer files against their SHA-256 hashes. [Corpus](../../quality/corpus.json) · [Checkpoint identity and file hashes](../m4-sampling-cutoff-20261203/http-protocol.json)
 
 Each replay forks the same page-aligned prefix. Its seven forward calls each append one token per session. Timers bracket the normal model calls and include worker joins and KV append. The harness computes greedy token IDs, hashes and allocation deltas outside each call's elapsed interval. Model loading and tokenization finish before the resident process reports ready. Across arms and replays, the scorer compares all eight full-logit hashes and token-ID vectors, including the prefill output. It also compares the ending positions, allocated KV payload and digest of every live FP16 key and value. [Resident harness](resident_test.go.txt) · [Replay checks](replay.py)
