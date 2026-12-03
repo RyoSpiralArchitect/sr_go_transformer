@@ -428,4 +428,4 @@ python scripts/hf_model_reference.py --id gpt2 --model path/to/cached/snapshot \
 
 Model source: [GPT-2, pinned revision](https://huggingface.co/openai-community/gpt2/tree/607a30d783dfa663caf39e06633721c8d4cfcd7e).
 
-For a long prompt, `serve -request-timeout 30m` gives each completion up to 30 minutes for queueing, prompt processing and generation. The default is two minutes. The server's overall write deadline includes five extra seconds to deliver the final response. Streaming retains its per-write deadline and client cancellation behavior.
+For a long prompt, `serve -request-timeout 30m` gives each completion up to 30 minutes for queueing, prompt processing and generation after the server reads and validates the request. The default is two minutes. The server's initial write deadline allows ten seconds to read the request, the full completion timeout, and five seconds to deliver the response. The maximum accepted completion timeout leaves room for both intervals. Streaming retains its per-write deadline and client cancellation behavior.
