@@ -8632,7 +8632,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		w.seen = make(map[*KVCache]bool, sessions)
 	}
 	pools, seen := w.pools, w.seen
-	n, maxPos, maxChunk, minVisible := 0, 0, 0, c.Context
+	n, maxPos, minPos := 0, 0, c.Context
 	pageElements := 2 * pageTokens * c.KVDim() * c.Layers
 	for i, cache := range caches {
 		if cache == nil || cache.Model != m || cache.Revision != m.Revision || cache.released || !validKVFormat(cache.format) || cache.format != m.kvFormat || seen[cache] {
@@ -8694,8 +8694,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		}
 		n += len(chunk)
 		maxPos = max(maxPos, end)
-		maxChunk = max(maxChunk, len(chunk))
-		minVisible = min(minVisible, cache.Pos+1)
+		minPos = min(minPos, end)
 	}
 	for p, use := range pools {
 		if use.reserved > p.Reserved || use.pages > len(p.Free)+p.Limit-p.Allocated {
@@ -8721,18 +8720,13 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		return nil, err
 	}
 	attention := planInferenceAttention(executor, c, n, maxPos)
-	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && minVisible >= 1024 {
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == sessions && minPos >= 1024 {
 		switch c.Dim / c.Heads {
 		case sharedKVHeadDim:
-			if n == sessions {
-				attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
-			}
+			attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
 		case 64:
-			// A fixed pool can share KV across query heads on every row of a
-			// long prefill tile. Each query still attends to its own prefix.
-			tile := n == sessions || (executor != nil && maxChunk <= 32)
 			// Three extra score vectors per lane borrow the as-yet unwritten logits.
-			attention.sharedKV = tile && c.Heads == 14 && c.KVHeads == 2 && caches[0].format == "f16" &&
+			attention.sharedKV = c.Heads == 14 && c.KVHeads == 2 && caches[0].format == "f16" &&
 				sessions <= 2 && attention.lanes == 4 && 3*attention.lanes*attention.stride <= sessions*c.Vocab
 		}
 	}
