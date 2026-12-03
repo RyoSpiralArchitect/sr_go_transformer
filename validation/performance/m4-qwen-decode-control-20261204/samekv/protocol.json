@@ -1,0 +1,13 @@
+{
+  "control_revision": "4ba41d029be94ff89866d321a87d51d139d466fb",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "machine": "Apple M4 Darwin arm64, Go 1.27.1, four fixed workers, Q4-mixed and FP16 KV",
+  "prefixes": [1024,4096],
+  "sessions": [1,2],
+  "orders": ["AC","CA","AA","CA","AC","CC","CA","AC","AC","CA"],
+  "within_orders": ["RC","CR","RR","CR","RC","CC"],
+  "inputs": "Use the first two corpus-derived #107 prompts. Prepare each canonical page-aligned endpoint once with the release model. Serialize its full stored FP16 page words and copied float32 logits. Both residents load the very same artifact and verify its SHA256, full live KV, positions and initial logits. Predict the seven archived #107 greedy tokens using the same inputs each time; compare the eight complete logit vectors, IDs, committed KV and positions with the archive. Only the final private page may be appended by each fork.",
+  "measurement": "Every sample runs one untimed canonical one-token decode as a wash-in. Preallocate seven output copies, prepare all token inputs and fork the canonical decode pages before the optional conditioner. Isolated samples enter seven ordinary single-token forwards directly. Post-prefill samples first prefill a disposable N-32 page fork using the actual final 32 prompt tokens. Then start the same seven decode calls from the canonical N-token snapshot and its copied logits in a separate stable workspace. No hashing, reading the artifact or cache reconstruction in the prefill-to-first-forward interval. Record the gap and each forward separately. Hash all returned logits and both private endpoints after the seventh call. Final-tile time is separately reported. Discard warmups. Alternate order of isolated and post-prefill conditions by pair. Within one candidate resident also alternate the existing R versus new C entry at 4096, using four mixed plus two same-entry pairs. In the within-resident comparison only the method used for the conditioning tile changes.",
+  "gate": "In each prefix/session cell and both conditioning modes require median within-pair C/A seven-forward time <= 1.05 over eight mixed pairs. At 4096 the final-tile C/A must be <=0.98 with >=6/8 strict wins in each session count. At 1024 require final-tile C/A <=1.05. AA/CC and within-C controls are descriptive. Require exact signatures for all arms, sampled memory free >=30% and no increase of system swapouts. Use exact rational arithmetic for pass/fail. Retain failed or noisy comparisons without rerunning for outcome."
+}
