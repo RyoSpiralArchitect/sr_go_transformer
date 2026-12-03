@@ -1,0 +1,47 @@
+{
+  "blocks": [
+    "original",
+    "reversed",
+    "reversed",
+    "original"
+  ],
+  "orders": [
+    "AabB",
+    "aBAb",
+    "BbaA",
+    "bABa"
+  ],
+  "model": "llama32-3b",
+  "cpu": "Apple M4",
+  "workers": 4,
+  "sessions": 1,
+  "prefix": 128,
+  "kv": "f16",
+  "steps": 7,
+  "replays_per_slot": 2,
+  "load_and_prepare_order": [
+    "A",
+    "C"
+  ],
+  "source_study": "m4-q8-head-single-20261202",
+  "parent_merge": "2258c72cd9cea124c4c75565ed6891632efd25f9",
+  "parent_builds_sha256": "41a1d42ea772ed63ca036e7042ae6125d3f85240e5438a29a32cfdc0a3b00246",
+  "parent_journal_sha256": "9d6c6f31e78616fcaf50617a8ef68198b4b3344bca6cd5cb73dc6ee1f1308fd4",
+  "min_free_percent": 30,
+  "max_new_swapouts": 0,
+  "hotspots": [
+    {
+      "round": 1,
+      "slot": 1
+    },
+    {
+      "round": 2,
+      "slot": 0
+    }
+  ],
+  "min_hotspot_ratio_exclusive": 1.05,
+  "question": "Does the first single-session Llama wave delay follow the timed measurement slots when the two ordinary binaries exchange positions?",
+  "schedule": "Each block starts two fresh resident model processes, A then C, and prepares each once in that order. Lowercase shares the uppercase process. Historical B/b denotes C. Keep chronological round order. Reverse each four-label round only in the reversed condition. Every slot contains two complete seven-forward replays. The host file cache is not reset.",
+  "analysis": "Use the sum of all 14 timed forwards in each slot. For each wave take the median of the four round ratios (sum of C duration / sum of A duration). For matched pairs use blocks 0 with 1 and 3 with 2. For each historical hotspot compare the duration at that temporal slot to the other slot occupied by the same arm in that round. Report both repeats, all rounds and blocks. Rates are descriptive.",
+  "decision": "Classify delay_followed_measurement_slots only when both matched pairs show an original wave ratio > 1 and a reversed ratio < 1, and the hotspot-to-other-same-arm-slot ratio exceeds 1.05 in both orientations for both hotspots in each pair. Classify initial_delay_not_reproduced when both original wave medians are <= 1. All other outcomes are inconclusive. The 5% effect size is an operational threshold for this diagnostic; it is not a statistical confidence level. No runtime promotion or reruns selected from the measurements."
+}
