@@ -1,0 +1,29 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"fmt"
+	"io"
+	"sync/atomic"
+)
+
+// Diagnostic-only counters. Each server handles one request at a time in this
+// trial. The harness reads cumulative counters after the request completes.
+var shortTokenize, shortGrouped, shortPlain atomic.Int64
+var shortCounts, shortNanos [3]atomic.Int64
+
+func shortRecord(t *contextSweepTiming) {
+	for i, span := range []contextSweepSpan{t.LayerProjections, t.Attention, t.OutputProjection} {
+		shortCounts[i].Add(int64(span.Calls))
+		shortNanos[i].Add(int64(span.Elapsed))
+	}
+}
+
+func shortWrite(w io.Writer) {
+	fmt.Fprintf(w, "short_probe_prepare_input_ns %d\nshort_probe_seven_calls %d\nshort_probe_plain_tasks %d\n",
+		shortTokenize.Load(), shortGrouped.Load(), shortPlain.Load())
+	for i, k := range []string{"layer_projection", "attention", "output_head"} {
+		fmt.Fprintf(w, "short_probe_%s_ns %d\nshort_probe_%s_calls %d\n", k, shortNanos[i].Load(), k, shortCounts[i].Load())
+	}
+}
