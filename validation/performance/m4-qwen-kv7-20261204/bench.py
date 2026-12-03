@@ -203,5 +203,6 @@ if __name__ == "__main__":
     elif args.cmd == "run":
         collect(args.snapshot.resolve(), args.builds.resolve(), args.out.resolve(), args.phase)
     else:
+        sys.path.insert(0, str(HERE))
         import replay as scoring
         print(json.dumps(scoring.score(args.archive, args.builds or args.archive), indent=2, allow_nan=False))
