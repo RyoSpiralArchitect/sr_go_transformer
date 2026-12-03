@@ -62,10 +62,10 @@ def summarize(samples, prefix):
 
 
 class Stream:
-    def __init__(self, path):
+    def __init__(self, path, previous_end=-1):
         self.rows = [json.loads(line) for line in path.read_bytes().splitlines()]
         self.i = 0
-        self.last = -1
+        self.last = previous_end
         self.free = []
         self.swaps = []
 
@@ -75,6 +75,8 @@ class Stream:
         self.i += 1
         require(row["event"] == event and all(row[k] == v for k, v in fields.items()), "unexpected event or schedule")
         require(whole(row["time_ns"]) and row["time_ns"] >= self.last, "event clock went backwards")
+        if self.i == 1:
+            require(row["time_ns"] > self.last, "phase must start after the previous phase ended")
         self.last = row["time_ns"]
         mem = row["memory"]
         require(whole(mem["swapouts"]) and whole(mem["free_percent"]) and mem["free_percent"] <= 100, "invalid memory counters")
@@ -90,10 +92,11 @@ def score(archive, builds):
     refs, prep_refs, summaries, timings, stages, prefills = {}, {}, {}, {}, {}, {}
     journal_hashes, free, swaps = {}, [], []
     parity, routes = True, True
+    previous_end = -1
     for phase in PHASES:
         arms = arms_for(phase)
         path = archive / (phase + ".jsonl")
-        stream = Stream(path)
+        stream = Stream(path, previous_end)
         journal_hashes[phase] = probe.sha(path)
         stream.take("start", **header(phase, builds))
         pids, accumulated = set(), {}
@@ -135,6 +138,7 @@ def score(archive, builds):
             row = stream.take("exit", arm=arm, code=0)
             require(row["reply"] == {"stopped": True}, "resident did not exit cleanly")
         stream.take("complete")
+        previous_end = stream.last
         require(stream.i == len(stream.rows), "events after completion")
         free.extend(stream.free)
         swaps.extend(stream.swaps)

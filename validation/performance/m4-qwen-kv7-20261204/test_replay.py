@@ -55,6 +55,16 @@ class QwenDecodeReplay(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 reader.take("ready")
 
+    def test_phase_order_uses_previous_completion_time(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.jsonl"
+            memory = {"free_percent": 80, "swapouts": 4}
+            path.write_text(json.dumps(dict(event="start", time_ns=20, memory=memory)) + "\n")
+            for previous_end in (20, 21):
+                with self.subTest(previous_end=previous_end), self.assertRaises(ValueError):
+                    Stream(path, previous_end).take("start")
+            Stream(path, previous_end=19).take("start")
+
     def test_published_archive(self):
         actual = score(HERE, HERE)
         self.assertEqual(actual, json.loads((HERE / "results.json").read_bytes()))
