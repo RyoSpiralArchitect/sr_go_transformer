@@ -9691,6 +9691,7 @@ func sampleWithBlocked(logits []float32, history []int, s Sampling, rng *RNG, bl
 	// Keep the full-sort path when k covers much of the vocabulary: building
 	// a large heap before sorting it would add work with little storage benefit.
 	bounded := s.TopK > 0 && s.TopK <= eligible/4
+	canPrune := bounded && s.RepeatPenalty >= 1 && finite(s.RepeatPenalty)
 	capacity := eligible
 	if bounded {
 		capacity = s.TopK
@@ -9704,6 +9705,11 @@ func sampleWithBlocked(logits []float32, history []int, s Sampling, rng *RNG, bl
 			continue
 		}
 		x := float64(v)
+		// The penalty can only lower this logit. IDs arrive in ascending
+		// order, so a tie with the worst retained ID also loses.
+		if canPrune && len(cs) == s.TopK && x <= cs[0].Logit {
+			continue
+		}
 		if seen[id] {
 			if x > 0 {
 				x /= s.RepeatPenalty

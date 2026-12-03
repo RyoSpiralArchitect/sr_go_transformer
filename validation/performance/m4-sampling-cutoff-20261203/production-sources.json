@@ -1,0 +1,30 @@
+{
+  "A": {
+    "revision": "b22569c1a3f68c9329991c2d83d734e2a96cf22e",
+    "sources": {
+      "cmd/monolith/monolith.go": "72acc792a3adf90f66d24d573cf3d03af4972acbb8d1f4f68477af51718a33f5",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+      "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+    }
+  },
+  "B": {
+    "revision": "a0f7be1b06e252f922289863662356a861d5c2ca",
+    "sources": {
+      "cmd/monolith/monolith.go": "b3db983d3bb3346503b6948ee4eda7fa579a27082c109734d70255adfb37bd4d",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/q8_head_darwin_arm64.go": "72365fe6d4223cf3aaef740551cd1c8c875918bbb4b9815bf55e2f5c8c288a14",
+      "cmd/monolith/q8_head_darwin_arm64.s": "23cf3732a63f0cc08051e241b1ce7049995759e49dc08d806c37c0a388d7d0fe",
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+    }
+  }
+}

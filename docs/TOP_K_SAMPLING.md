@@ -3,9 +3,17 @@
 Non-greedy sampling retains at most k candidates when `0 < top_k <= eligible/4`,
 where eligible excludes the blocked token if it is present. A heap keeps the
 worst retained candidate at its root. Every vocabulary logit is still checked,
-including masked IDs and candidates that cannot enter the heap. Repetition
-penalties are applied before selection. Selected candidates are then sorted by
-descending logit and ascending ID, just as in the full-sort reference.
+including masked IDs and candidates that cannot enter the heap. A finite
+repetition penalty of at least one can only lower a logit. Once the heap is
+full, a raw logit at or below its root skips the history lookup. Ties favor the
+lower ID already retained. Remaining candidates receive the usual repetition
+penalty and the sampler sorts the retained entries by descending logit and
+ascending ID.
+
+On an M4 running Qwen2.5-0.5B-Instruct with four workers, this cutoff reduced
+paired median latency by 2.77% across 16 comparisons of seeded 16-token HTTP
+completions. For each seed the responses matched byte for byte.
+[Measurement and scope](../validation/performance/m4-sampling-cutoff-20261203/README.md)
 
 The remaining temperature, top-p, probability accumulation and RNG operations
 are unchanged. Ties and signed zero keep their original ID order. Invalid

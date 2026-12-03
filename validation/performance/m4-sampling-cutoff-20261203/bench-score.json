@@ -1,0 +1,33 @@
+{
+  "shapes": {
+    "258": {
+      "ns_ratio": 0.8553394589114338,
+      "faster": 7,
+      "median_bytes_delta": 0.0,
+      "median_allocs_delta": 0.0,
+      "passed": true
+    },
+    "32768": {
+      "ns_ratio": 0.16213604414027702,
+      "faster": 8,
+      "median_bytes_delta": 0.0,
+      "median_allocs_delta": 0.0,
+      "passed": true
+    },
+    "50257": {
+      "ns_ratio": 0.149790666394012,
+      "faster": 8,
+      "median_bytes_delta": 0.0,
+      "median_allocs_delta": 0.0,
+      "passed": true
+    },
+    "151936": {
+      "ns_ratio": 0.13799550306023758,
+      "faster": 8,
+      "median_bytes_delta": 0.0,
+      "median_allocs_delta": 0.0,
+      "passed": true
+    }
+  },
+  "passed": true
+}
