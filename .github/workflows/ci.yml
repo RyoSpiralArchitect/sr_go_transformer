@@ -95,6 +95,7 @@ jobs:
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
+          # HEAD is the PR test merge or pushed tip containing the new decision.
           verify_publication() {
             study=$1
             verifier=$2

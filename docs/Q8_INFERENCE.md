@@ -79,7 +79,7 @@ A first-wave follow-up used fresh processes and exchanged the kernels' timed slo
 
 Crossing warmup order with measurement order in the first round gave six faster and two slower results for the four-output kernel. Neither factor produced a repeatable 5% relative penalty across the two passes. [First-round warmup and measurement order](../validation/performance/m4-q8-head-first-round-factorial-20261203/)
 
-On M4, routing the four-output single-row kernel through FP16 to widen Q8 weights reduced its paired median projection time by 2.26%. It won 6/12 pairs, and a repeat of the same kernel varied by 3.46% at the pooled median. The study retained the released pair kernel and stopped before whole-decoder timing. [Q8 widening screen](../validation/performance/m4-q8-head-half-widen-20261203/)
+On M4, routing the four-output single-row kernel through FP16 to widen Q8 weights reduced its paired median projection time by 2.26%. It won 6/12 pairs, and a repeat of the same kernel varied by 3.46% at the pooled median. The advantage reversed between the two measurement orders. Each timing slot had a fixed destination buffer, so the separate contributions of order and buffer remain unknown. The study retained the released pair kernel and stopped before whole-decoder timing. [Q8 widening screen](../validation/performance/m4-q8-head-half-widen-20261203/)
 
 Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original

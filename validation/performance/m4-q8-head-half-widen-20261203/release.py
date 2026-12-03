@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 RyoSpiralArchitect
 # SPDX-License-Identifier: Apache-2.0
-"""Verify production files at the first publication of the Q8 head widening decision."""
+"""Verify the integration tree of the PR or push that introduces the Q8 widening decision."""
 import argparse
 
 from ordinary_gate import HERE, decision, head, require
