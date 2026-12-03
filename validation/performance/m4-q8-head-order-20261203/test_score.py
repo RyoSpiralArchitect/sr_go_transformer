@@ -17,25 +17,26 @@ class FirstWaveOrder(unittest.TestCase):
                          [(0, 1), (3, 2)])
 
     def test_tampered_journal(self):
-        original = (HERE / "events.jsonl").read_bytes().splitlines()
+        original = list(map(json.loads, (HERE / "events.jsonl").read_bytes().splitlines()))
+        processes = {row["arm"]: row["pid"] for row in original
+                     if row["event"] == "ready" and row["block"] == 1}
         with TemporaryDirectory() as tmp:
             journal = Path(tmp) / "events.jsonl"
             for change in ("truncated", "wrong slot", "wrong process"):
                 with self.subTest(change=change):
-                    lines = original.copy()
+                    rows = original.copy()
                     if change == "truncated":
-                        lines.pop()
+                        rows.pop()
                     else:
-                        for i, line in enumerate(lines):
-                            row = json.loads(line)
-                            if row["event"] == "decode" and row["block"] == 1:
-                                if change == "wrong slot":
-                                    row["label"] = row["label"].swapcase()
-                                else:
-                                    row["pid"] = -1
-                                lines[i] = json.dumps(row).encode()
-                                break
-                    journal.write_bytes(b"\n".join(lines))
+                        i = next(i for i, row in enumerate(rows)
+                                 if row["event"] == "decode" and row["block"] == 1)
+                        row = rows[i].copy()
+                        if change == "wrong slot":
+                            row["label"] = row["label"].swapcase()
+                        else:
+                            row["pid"] = next(pid for arm, pid in processes.items() if arm != row["arm"])
+                        rows[i] = row
+                    journal.write_text("\n".join(map(json.dumps, rows)))
                     with self.assertRaises(ValueError):
                         score(journal)
 
