@@ -81,6 +81,9 @@ jobs:
       - name: Replay the M4 single-row Q8 head comparison
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-q8-head-single-20261202
+      - name: Replay the M4 first-wave measurement order comparison
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-q8-head-order-20261203
       - name: Verify the shipped single-row Q8 sources when publishing the decision
         if: matrix.go == '1.22.x' && github.event_name != 'workflow_dispatch'
         env:
