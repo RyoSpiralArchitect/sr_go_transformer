@@ -11014,7 +11014,15 @@ func (e *Engine) serveStream(w http.ResponseWriter, r *http.Request, ctx context
 		}
 	}
 }
+
+const defaultCompletionTimeout = 2 * time.Minute
+const completionWriteGrace = 5 * time.Second
+
 func (e *Engine) Handler() http.Handler {
+	return e.handlerWithCompletionTimeout(defaultCompletionTimeout)
+}
+
+func (e *Engine) handlerWithCompletionTimeout(timeout time.Duration) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -11094,7 +11102,7 @@ func (e *Engine) Handler() http.Handler {
 				return
 			}
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Minute)
+		ctx, cancel := context.WithTimeout(r.Context(), timeout)
 		defer cancel()
 		if req.Stream {
 			e.serveStream(w, r, ctx, prompt, req.Sampling, req.Messages != nil)
@@ -12402,6 +12410,7 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 	model := f.String("model", "runs/model.mglm", "checkpoint")
 	dir, limit, weightBudget, format := hfFlags(f)
 	addr := f.String("addr", "127.0.0.1:8080", "HTTP listen address")
+	requestTimeout := f.Duration("request-timeout", defaultCompletionTimeout, "time allowed for a completion, including queue, prefill and generation")
 	batch := f.Int("max-batch", 8, "maximum simultaneous sessions per scheduling tick")
 	chunk := f.Int("prefill-chunk", 16, "maximum prompt tokens per session per tick; 1 is the sequential baseline")
 	mixedChunk := f.Int("mixed-prefill-chunk", 1, "maximum prompt tokens per session when another session is generating")
@@ -12416,6 +12425,9 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 	threads := threadFlag(f)
 	if err := parseInferenceAction(f, args, validateOnly); err != nil {
 		return err
+	}
+	if *requestTimeout <= 0 || *requestTimeout > time.Duration(math.MaxInt64)-completionWriteGrace {
+		return errors.New("-request-timeout must be positive and leave room for the response write deadline")
 	}
 	engineConfig := EngineConfig{MaxBatch: *batch, Queue: *queue, CacheBytes: *memory << 20, PrefixCacheBytes: *prefixMemory << 20, PrefixCacheTail: *prefixTail, PrefillChunk: *chunk, MixedPrefillChunk: *mixedChunk, TokenBudget: *budget, StreamBuffer: *buffer, KernelWorkers: *workers}
 	if _, err := normalizeEngineConfig(engineConfig); err != nil {
@@ -12445,7 +12457,7 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 		return err
 	}
 	defer func() { err = errors.Join(err, recorder.close()) }()
-	server := &http.Server{Addr: *addr, Handler: e.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 125 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
+	server := &http.Server{Addr: *addr, Handler: e.handlerWithCompletionTimeout(*requestTimeout), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: *requestTimeout + completionWriteGrace, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}
 	defer server.Close()
 	result := make(chan error, 1)
 	go func() { result <- server.ListenAndServe() }()
