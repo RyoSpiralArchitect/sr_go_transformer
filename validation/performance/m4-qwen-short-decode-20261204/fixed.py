@@ -199,6 +199,7 @@ def score(out):
     take("exit",label="builder",reply={"stopped":True},code=0)
     for arm in "AB":
         ready(arm,arm)
+    for arm in "AB":
         take("load",arm=arm,reply=dict(endpoint=endpoint,file_sha256=snapshot_sha()))
         for mode in ("isolated","post"):
             sample("warm",mode,arm=arm)
