@@ -24,6 +24,7 @@ spec.loader.exec_module(original)
 prior, probe, require = original.prior, original.probe, original.require
 ORDERS = ("AB", "BA", "AA", "BA", "AB", "BB", "BA", "AB", "AB", "BA")
 PREFIX = 1024
+CANDIDATE = json.loads((HERE / "candidate.json").read_bytes())["revision"]
 
 
 def check_builds(builds):
@@ -36,7 +37,8 @@ def check_builds(builds):
         builds_record[arm] = record
     require(builds_record["A"] == json.loads((OLD / "A.json").read_bytes()), "not the canonical A build")
     require(builds_record["A"]["binary_sha256"] != builds_record["B"]["binary_sha256"], "identical builds")
-    require(builds_record["B"]["fixture_sha256"] == fixture_sha(), "wrong fixture identity")
+    require(builds_record["B"]["fixture_sha256"] == fixture_sha() and
+            builds_record["B"]["revision"] == CANDIDATE, "wrong fixture or candidate identity")
     return builds_record
 
 
@@ -50,6 +52,7 @@ def snapshot_sha():
 
 
 def build(revision, builds):
+    require(revision == CANDIDATE, "wrong candidate revision")
     env = probe.isolated_go_environment()
     require(probe.command("go", "version", env=env) == prior.VERSION, "use the pinned Go toolchain")
     exe = builds / "B" / "resident"
@@ -173,7 +176,8 @@ def score(out):
                  manifests={arm:probe.sha(out/f"{arm}.json") for arm in "AB"}, model=prior.MODEL["files"])
     require((out/"A.json").read_bytes() == (OLD/"A.json").read_bytes(), "wrong baseline manifest")
     build_record = json.loads((out/"B.json").read_bytes())
-    require(build_record["fixture_sha256"] == fixture_sha() and build_record["go"] == prior.VERSION, "wrong candidate")
+    require(build_record["fixture_sha256"] == fixture_sha() and build_record["go"] == prior.VERSION
+            and build_record["revision"] == CANDIDATE, "wrong candidate")
     pids = set()
 
     def ready(label, arm):

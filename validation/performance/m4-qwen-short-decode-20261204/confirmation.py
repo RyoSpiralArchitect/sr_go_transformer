@@ -21,11 +21,14 @@ ORIGINAL_INPUTS = stream8.inputs
 WAVES = (("AB","AB"),("BA","BA"),("AB","BA"),("BA","AB"))
 CELLS = ((128,1),(1024,1))
 ARM_FILE = HERE/"confirmation-arm.json"
-THRESHOLDS = dict(ttft_max="21/20", short_decode_max="21/20", decode_max="49/50", decode_wins=3)
+CANDIDATE_FILE = HERE/"candidate.json"
+CANDIDATE = json.loads(CANDIDATE_FILE.read_bytes())["revision"]
+DECODE_MAX, DECODE_WINS = Fraction(49,50), 3
 
 
 def configure():
     candidate = json.loads(ARM_FILE.read_bytes())
+    require(candidate["revision"] == CANDIDATE, "wrong candidate revision")
     arms = {"A":BASE["arms"]["A"],"B":candidate}
     http.SPEC["revisions"] = {a:r["revision"] for a,r in arms.items()}
     http.SPEC["build_record_sha256"] = {
@@ -34,7 +37,7 @@ def configure():
     }
 
     def inputs():
-        files = [Path(__file__),ARM_FILE,PREVIOUS/"replay.py",PREVIOUS/"controls/result.json"]
+        files = [Path(__file__),ARM_FILE,CANDIDATE_FILE,PREVIOUS/"replay.py",PREVIOUS/"controls/result.json"]
         return {**ORIGINAL_INPUTS(),**{str(f.relative_to(stream8.previous.ROOT)):probe.sha(f) for f in files}}
 
     stream8.inputs = inputs
@@ -46,6 +49,7 @@ def configure():
 
 
 def build(revision, builds):
+    require(revision == CANDIDATE, "wrong candidate revision")
     http.SPEC["revisions"] = {"A":BASE["arms"]["A"]["revision"],"B":revision}
     http.build("B",revision,builds)
     built = json.loads((builds/"B/http-build.json").read_bytes())
@@ -60,7 +64,7 @@ def score(out):
     require(all(result == old[key] for key,result in summary["outputs"].items()),
             "outputs differ from #111")
     step = summary["cells"]["1024x1"]["first_to_eighth"]["slowest"]
-    screen = Fraction(step["median_ratio"]) <= Fraction(THRESHOLDS["decode_max"]) and step["wins"] >= THRESHOLDS["decode_wins"]
+    screen = Fraction(step["median_ratio"]) <= DECODE_MAX and step["wins"] >= DECODE_WINS
     return {**summary,"passed":summary["passed"] and screen,"ordinary_latency_checks":summary["passed"],
             "short_decode_improvement":screen,"matches_http8_outputs":True}
 
