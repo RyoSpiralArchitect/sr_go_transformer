@@ -31,6 +31,27 @@ The single-session checks reused the same output policy. The full eight-token se
 
 Minimum sampled free memory was 73%. Swapout counts did not increase.
 
+## Tracing the 1,024-token control
+
+Two diagnostic pairs used the same executables with Go's built-in runtime trace enabled. Both run orders used fresh servers and produced the same SSE events and terminal completion as the ordinary control. For each request, the trace identifies the prompt endpoint and the next seven joined model calls. The client window runs between the first and eighth complete SSE events. The arithmetic residual includes scheduling, sampling and delivery outside the joined calls.
+
+| Traced pair | Client window A → B (ms) | Joined compute A → B (ms) | Outside joined compute A → B (ms) |
+| --- | ---: | ---: | ---: |
+| A then B | 140.76 → 143.33 | 136.71 → 139.21 | 4.05 → 4.12 |
+| B then A | 173.41 → 141.98 | 169.19 → 137.81 | 4.21 → 4.18 |
+
+The change outside joined compute is below 0.07 ms in both pairs. The direction of the model-compute difference reverses. The ordinary control misses the release threshold. The traced pairs locate the changes in these reruns and leave the original 10.24% result without an identified cause. [A-first diagnostic](trace/AB/result.json) · [B-first diagnostic](trace/BA/result.json)
+
+The archive includes the client journals, collection manifests, trace digests and extracted span timings. Full Go traces live in the local run directories. For fresh collection, start with the same pinned model and builds as the ordinary run. The raw trace replay uses the pinned Go version.
+
+~~~sh
+D=validation/performance/m4-qwen-http8-20261204
+python3 -B -S "$D/trace_http.py" run "$QWEN_SNAPSHOT" "$BUILDS" "$TRACE_RUN" --length 1024 --sessions 1 --order AB --primary "$D/controls/result.json"
+python3 -B -S "$D/trace_http.py" score "$TRACE_RUN"
+~~~
+
+Use a separate output directory for the BA order. Tracing follows the ordinary measurements and the trace ratios do not select the shipped version.
+
 ## Replay
 
 From the repository root on Python 3.10 or newer, replay the archived measurements and check the production source at the publication revision.
