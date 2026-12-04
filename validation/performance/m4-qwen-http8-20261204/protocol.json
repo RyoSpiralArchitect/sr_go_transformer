@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "host": "Apple M4",
+  "first_study": "m4-qwen-decode-control-20261204",
+  "completion_tokens": 8,
+  "phases": {
+    "long": [
+      ["AB", "AB", [[4096, 2]]],
+      ["BA", "BA", [[4096, 2]]],
+      ["AB", "BA", [[4096, 2]]],
+      ["BA", "AB", [[4096, 2]]]
+    ],
+    "controls": [
+      ["AB", "BA", [[128, 1], [1024, 1], [4096, 1]]],
+      ["BA", "AB", [[4096, 1], [1024, 1], [128, 1]]]
+    ]
+  },
+  "design": "Start two fresh resident servers per wave and warm in fixed A then B order. Only one executable serves timed groups at once. For each two-client group release concurrent localhost streaming requests at a barrier. Measure on unchanged #109 executables and settings except request max_tokens. A full token SSE event defines a timestamp; HTTP headers, keep-alive comments and terminal events do not count as tokens.",
+  "metrics": "Record all eight token arrival timestamps using the same client monotonic clock. TTFT is request start to the first token. The next seven intervals sum to the eighth minus the first token timestamp. Calls 2–4 sum to the fourth minus the first token. Report group mean and slowest client for each metric, plus per-interval data. Both clients and all phases must reproduce complete output for identical inputs. The first token must also reproduce #109.",
+  "decision": "At 4096 tokens require mean and slowest paired TTFT medians <= 0.98, with at least three strict wins out of four at two sessions and both wins at one session. At 128 and 1024 tokens allow paired median TTFT <= 1.05. In every cell require mean and slowest paired medians <= 1.05 for first-to-eighth token. Compare integer timing ratios before display rounding. Run controls only after the long phase passes. Adopt only if both phases pass with exact parity. Preserve a failing result. Require >=30 percent sampled free memory and unchanged system swapouts."
+}
