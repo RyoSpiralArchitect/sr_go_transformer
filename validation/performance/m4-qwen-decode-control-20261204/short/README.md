@@ -31,7 +31,7 @@ Each request traverses 32 chunks. The 5,376 layer projections, 768 attention cal
 
 ## Replay
 
-From the repository root, run the four commands below with Python 3.10 or newer. Source verification uses full Git history. The raw journals include warmups, mixed observations, same-executable controls, and sampled memory.
+From the repository root, run the commands below with Python 3.10 or newer. Source verification uses full Git history. The raw journals include warmups, mixed observations, same-executable controls, and sampled memory.
 
 ~~~sh
 D=validation/performance/m4-qwen-decode-control-20261204
@@ -40,4 +40,11 @@ python3 -B -S "$D/short_verify_sources.py" "$D/short"
 python3 -B -S -m unittest discover -s "$D" -p test_short_control.py
 ~~~
 
-For a new M4 experiment, build the two ordinary servers using #108’s http_collect.py and the full A/B revision IDs in its http-protocol.json. Run short_collect.py ordinary, build the separate diagnostic binaries with short_build.py, then run short_collect.py diagnostic using the same snapshot and a fresh output directory. Preserve the ordinary binary manifests, the diagnostic build record, and both journals.
+For a new M4 experiment, build the two ordinary servers using #108’s http_collect.py and the full A/B revision IDs in its http-protocol.json. Run short_collect.py ordinary, build the separate diagnostic binaries with short_build.py, then run short_collect.py diagnostic using the same snapshot and a fresh output directory. Preserve the ordinary binary manifests. Place both journals and the diagnostic build record together before scoring. Here `$ORDINARY_RUN` and `$DIAGNOSTIC_RUN` hold the new timed outputs, and `$DIAGNOSTIC_BUILDS` is the directory produced by short_build.py.
+
+~~~sh
+mkdir "$SHORT_ARCHIVE"
+cp "$ORDINARY_RUN/ordinary.jsonl" "$DIAGNOSTIC_RUN/diagnostic.jsonl" "$DIAGNOSTIC_BUILDS/diagnostic-builds.json" "$SHORT_ARCHIVE/"
+python3 -B -S "$D/short_score.py" "$SHORT_ARCHIVE"
+python3 -B -S "$D/short_verify_sources.py" "$SHORT_ARCHIVE"
+~~~

@@ -21,7 +21,7 @@ The control wrote the canonical FP16 pages and endpoint logits once per cell. Bo
 | 4096 | 1 | 0.9998 | 1.0063 | 0.6615 | 8/8 | 13.4 | pass |
 | 4096 | 2 | 1.0011 | 1.0587 | 0.6539 | 8/8 | 26.3 | hold |
 
-Within the same candidate executable and resident, switching which prefill entry ran immediately before the identical seven forwards gave post-tile decode ratios of 0.9953 (one session) and 1.0015 (two sessions) at 4,096. These comparisons reuse the same linked decode code and are descriptive. Each ordinary cell uses eight mixed pairs plus same-executable controls. At 4,096 tokens with two sessions, five of the eight post-tile decode ratios exceeded 1.05. The largest step-wise median increases occurred on forwards 2–4. The same-resident comparison did not reproduce this pattern, leaving the source of the between-executable difference unresolved. [All orders, per-step ratios and control variation](samekv/result.json)
+Within the same candidate executable and resident, switching which prefill entry ran immediately before the identical seven forwards gave post-tile decode ratios of 0.9953 (one session) and 1.0015 (two sessions) at 4,096. These comparisons reuse the same linked decode code and are descriptive. The between-executable study kept one process per build. For the two-session post-tile cell, the median decode ratio was 1.0156 with A measured first and 1.0748 with C first. The order of the conditioning modes and the executable order were partially correlated. Each ordinary cell uses eight mixed pairs plus same-executable controls. At 4,096 tokens with two sessions, five of the eight post-tile decode ratios exceeded 1.05. The largest step-wise median increases occurred on forwards 2–4. The same-resident comparison did not reproduce this pattern, leaving the source of the between-executable difference unresolved. [All orders, per-step ratios and control variation](samekv/result.json)
 
 ## Ordinary streaming HTTP
 
@@ -50,3 +50,13 @@ python3 -B -S "$D/study_release.py" "$PUBLICATION_REV"
 ~~~
 
 Fresh timing runs require the pinned M4 toolchain, the specified Qwen snapshot and empty output directories. Build and execute the four stages sequentially to avoid overlap. The recorded small-model probe follows the actual direct-generation and HTTP call sites. [Short HTTP collector](short_collect.py) · [Single-process comparison](historical.py) · [Canonical KV collector](samekv/collect.py) · [Ordinary HTTP collector](long_http.py) · [Caller probe](check_caller_routes.py)
+
+The fixed-KV collector writes the resident manifests to its build directory and the timing journal to its run directory. Use new directories for a live run and assemble the recorded inputs before replay. The commands below assume both residents are built in `$KV_BUILDS` and the model snapshot is in `$QWEN_SNAPSHOT`.
+
+~~~sh
+python3 -B -S "$D/samekv/collect.py" run "$QWEN_SNAPSHOT" "$KV_BUILDS" "$KV_RUN"
+cp "$KV_BUILDS/A.json" "$KV_BUILDS/C.json" "$KV_RUN/"
+python3 -B -S "$D/samekv/replay.py" "$KV_RUN"
+~~~
+
+The short study has separate ordinary and diagnostic collectors. [Short-study assembly instructions](short/README.md)

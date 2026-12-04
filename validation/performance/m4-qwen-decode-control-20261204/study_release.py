@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Replay each measurement independently, then verify the selected production tree."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -15,6 +16,30 @@ from verify_release import verify
 
 def read(p):
     return json.loads(p.read_bytes())
+
+
+def check_caller_routes(study):
+    path = study / "caller-routes.json"
+    receipt = read(path)
+    candidate = read(study / "http/http-freeze.json")["arms"]["B"]
+    expected_cells = [
+        dict(caller=caller, prompt_tokens=length, prefill_width=width,
+             prefill_forwards=length // width, long_prompt_entries=(length - 1024) // width,
+             one_row_decodes=7)
+        for caller, width in (("generate", 16), ("http", 32))
+        for length in (1024, 1056)
+    ]
+    expected = dict(
+        revision=candidate["revision"], go=candidate["go"],
+        production_sha256=candidate["sources"]["cmd/monolith/monolith.go"],
+        fixture_sha256=sha256((study / "caller_routes_test.go.txt").read_bytes()).hexdigest(),
+        driver_sha256=sha256((study / "check_caller_routes.py").read_bytes()).hexdigest(),
+        cells=expected_cells,
+    )
+    if any(receipt.get(key) != value for key, value in expected.items()):
+        raise ValueError("caller route counts or measured inputs differ")
+    # Bind the original instrumented source digest alongside all observed counts.
+    return sha256(path.read_bytes()).hexdigest()
 
 
 def replay(study=HERE):
@@ -51,7 +76,7 @@ def replay(study=HERE):
         raise ValueError("historical warmup outputs differ")
     samekv, http = results["samekv"], results["http"]
     selected = "B" if samekv["exact"] and samekv["passed"] and http["passed"] else "A"
-    return {"same_kv_passed":samekv["passed"], "streaming_passed":http["passed"],
+    return {"caller_routes_sha256":check_caller_routes(study), "same_kv_passed":samekv["passed"], "streaming_passed":http["passed"],
             "historical_body_penalty_reproduced":results["historical"]["stable_body_penalty"],
             "shipped_http_arm":selected}
 
