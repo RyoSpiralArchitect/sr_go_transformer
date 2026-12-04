@@ -108,6 +108,9 @@ jobs:
       - name: Replay the M4 Qwen eight-token HTTP streaming study
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-http8-20261204
+      - name: Replay the M4 Qwen singleton projection and streaming study
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-short-decode-20261204
       - name: Verify shipped sources when publishing a performance decision
         if: matrix.go == '1.22.x' && github.event_name != 'workflow_dispatch'
         env:
@@ -133,6 +136,7 @@ jobs:
           verify_publication validation/performance/m4-qwen-prefill-20261204 release.py
           verify_publication validation/performance/m4-qwen-decode-control-20261204 study_release.py
           verify_publication validation/performance/m4-qwen-http8-20261204 release.py
+          verify_publication validation/performance/m4-qwen-short-decode-20261204 release.py
       - name: Compile isolated offline probes without model weights
         run: python3 -S scripts/check_probe_builds.py
       - name: Build without cgo

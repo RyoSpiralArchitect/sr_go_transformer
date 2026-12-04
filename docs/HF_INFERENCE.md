@@ -323,6 +323,12 @@ KV page pool, cancellation, slow-consumer handling and shutdown lifecycle as
 native models. No Python, cgo, external server or ML runtime participates in
 Go inference.
 
+On Darwin arm64, the default native Q4 path groups Q, K and V, and separately
+groups Gate and Up, for eligible Qwen2.5-0.5B single-row calls. The path uses
+four fixed workers, FP16 KV and an attention span of 1,024–2,047 positions.
+The [M4 streaming study](../validation/performance/m4-qwen-short-decode-20261204/README.md)
+records the timing, output checks and route witness.
+
 The [text-serving receipt](../validation/hf/smollm2-serving.json) records matching
 CLI, HTTP and two concurrent SSE outputs against Transformers for a raw prompt
 and a 37-token chat prompt, with eight generated tokens each. All four HTTP

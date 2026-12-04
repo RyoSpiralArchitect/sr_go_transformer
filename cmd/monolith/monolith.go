@@ -8069,6 +8069,54 @@ type decodeWorkspace struct {
 	seen        map[*KVCache]bool
 	attention   attentionKernel
 	attentionFn func(lo, hi int)
+	qwenBlock   *Block
+	qkvFn       func(lo, hi int)
+	gateUpFn    func(lo, hi int)
+}
+
+func qwenShortQ4Weight(w *Param, rows int) bool {
+	return w.Q4 != nil && w.q4Native && w.Cols == 896 && w.Rows == rows
+}
+
+// Qwen2.5 0.5B has 28 query tiles and four tiles each for keys and values.
+// Each lane runs seven query tiles and one tile from each smaller matrix.
+// The projections share normalized input and join before bias and RoPE.
+func (w *decodeWorkspace) projectQwenQKV(e *kernelExecutor, b *Block) {
+	if w.qkvFn == nil {
+		w.qkvFn = w.projectQwenQKVRange
+	}
+	w.qwenBlock = b
+	e.parallel(4, 896*(896+2*128), w.qkvFn)
+	w.qwenBlock = nil
+}
+
+func (w *decodeWorkspace) projectQwenQKVRange(lo, hi int) {
+	b := w.qwenBlock
+	q := fp32Kernel{x: w.N, y: w.Q, w: b.Q, n: 1}
+	k := fp32Kernel{x: w.N, y: w.K, w: b.K, n: 1}
+	v := fp32Kernel{x: w.N, y: w.V, w: b.V, n: 1}
+	linearQ4Range(&q, 7*lo, 7*hi)
+	linearQ4Range(&k, lo, hi)
+	linearQ4Range(&v, lo, hi)
+}
+
+// Each worker finishes the same number of 32-output tiles from both matrices.
+// The activation may overwrite Gate only after the projections have joined.
+func (w *decodeWorkspace) projectQwenGateUp(e *kernelExecutor, b *Block) {
+	if w.gateUpFn == nil {
+		w.gateUpFn = w.projectQwenGateUpRange
+	}
+	w.qwenBlock = b
+	e.parallel(4, 2*896*4864, w.gateUpFn)
+	w.qwenBlock = nil
+}
+
+func (w *decodeWorkspace) projectQwenGateUpRange(lo, hi int) {
+	b := w.qwenBlock
+	gate := fp32Kernel{x: w.N, y: w.G, w: b.Gate, n: 1}
+	up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 1}
+	linearQ4Range(&gate, 38*lo, 38*hi)
+	linearQ4Range(&up, 38*lo, 38*hi)
 }
 
 type attentionKernel struct {
@@ -8712,6 +8760,9 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 	compactFFNBatch := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == 2 && sessions == 2 &&
 		m.Position == nil && c.Hidden == 8192 && d == 3072 && executor != nil && executor.workers == 4
 	compactAttentionBatch := compactFFNBatch && kd == 1024 && q4FFNFourDot != nil
+	groupQwenProjections := q4AutoProjections && q4NativeQuadDot != nil && n == 1 && m.Position == nil &&
+		executor != nil && executor.workers == 4 && minPos >= 1024 && minPos < 2048 && caches[0].format == "f16" &&
+		d == 896 && c.Heads == 14 && c.KVHeads == 2 && c.Layers == 24 && c.Hidden == 4864 && c.Vocab == 151936
 	upElements := n * c.Hidden
 	if m.Position != nil {
 		upElements = 0
@@ -8766,8 +8817,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 			inferenceNorm(w.N, w.X, b.N1, b.N1B, n, c.NormEps)
 			input = w.N
 		}
-		// Q, K and V share the same two input rows. Check their finite range once.
-		if compactAttentionBatch && fourOutputAttentionWeight(b.Q, d) && fourOutputAttentionWeight(b.K, kd) &&
+		// Q, K and V share one input. Check its finite range once when eligible.
+		if groupQwenProjections && b.QNorm == nil && qwenShortQ4Weight(b.Q, d) && qwenShortQ4Weight(b.K, kd) &&
+			qwenShortQ4Weight(b.V, kd) && quantizedNarrowInputsFit(input) {
+			w.projectQwenQKV(executor, &m.Blocks[l])
+		} else if compactAttentionBatch && fourOutputAttentionWeight(b.Q, d) && fourOutputAttentionWeight(b.K, kd) &&
 			fourOutputAttentionWeight(b.V, kd) && quantizedNarrowInputsFit(input) {
 			linearQ4FourInto(executor, w.Q, input, b.Q, n)
 			linearQ4FourInto(executor, w.K, input, b.K, n)
@@ -8811,7 +8865,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if b.QNorm == nil {
 			inferenceNorm(w.N, w.X, b.N2, b.N2B, n, c.NormEps)
 		}
-		if compactFFNBatch {
+		groupGateUp := groupQwenProjections && b.QNorm == nil &&
+			qwenShortQ4Weight(b.Gate, c.Hidden) && qwenShortQ4Weight(b.Up, c.Hidden) && quantizedNarrowInputsFit(input)
+		if groupGateUp {
+			w.projectQwenGateUp(executor, &m.Blocks[l])
+		} else if compactFFNBatch {
 			linearDecodeFFN(executor, w.G, input, b.Gate, n, sessions)
 		} else {
 			linearIntoWithExecutor(executor, w.G, input, b.Gate, n)
@@ -8825,10 +8883,12 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 				w.G[i] = float32(0.5 * x * (1 + math.Tanh(math.Sqrt(2/math.Pi)*(x+0.044715*x*x*x))))
 			}
 		} else {
-			if compactFFNBatch {
-				linearDecodeFFN(executor, w.U, input, b.Up, n, sessions)
-			} else {
-				linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+			if !groupGateUp {
+				if compactFFNBatch {
+					linearDecodeFFN(executor, w.U, input, b.Up, n, sessions)
+				} else {
+					linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+				}
 			}
 			for i, v := range w.G {
 				w.G[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * w.U[i]

@@ -3,7 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from context_sweep_timing import instrument_context_sweep, summarize_stages
+from context_sweep_current import instrument_context_sweep, split_grouped_qkv
+from context_sweep_timing import summarize_stages
 
 
 class ContextStageTests(unittest.TestCase):
@@ -36,7 +37,13 @@ class ContextStageTests(unittest.TestCase):
             self.assertEqual(modified.count('contextSweepTimedAttention(timing,'), 1)
             with self.assertRaises(ValueError):
                 instrument_context_sweep(source)
-            legacy = original.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
+            self.assertIn('w.projectQwenQKV', modified[
+                modified.index('projectionStartQ = time.Now()'):modified.index('time.Since(projectionStartQ)')])
+            self.assertIn('w.projectQwenGateUp', modified[
+                modified.index('projectionStartGateUp = time.Now()'):modified.index('time.Since(projectionStartGateUp)')])
+            self.assertEqual(modified.count('timing.LayerProjections.Calls += 2'), 1)
+            _, legacy = split_grouped_qkv(original)
+            legacy = legacy.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
             # Simulate the direct-only source of earlier builds.
             legacy = legacy.replace('compactFFNBatch := ', 'compactFFNBatch := false && ')
             for role in ('Q', 'O'):

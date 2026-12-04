@@ -3,7 +3,8 @@ import tempfile
 from pathlib import Path
 
 from compare_inference import isolated_go_environment
-from context_sweep_timing import STAGE_PROBE_FILES, instrument_context_sweep
+from context_sweep_current import instrument_context_sweep
+from context_sweep_timing import STAGE_PROBE_FILES
 from quant_quality import runtime_names, source_path
 
 
