@@ -1,0 +1,7 @@
+{
+  "caller_routes_sha256": "16f4a919199c6943708ba22fd5eb7346141188ecec5138f9ce2ae515ca52b950",
+  "same_kv_passed": false,
+  "streaming_passed": true,
+  "historical_body_penalty_reproduced": false,
+  "shipped_http_arm": "A"
+}

@@ -1,0 +1,249 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"testing"
+	"time"
+)
+
+type fixedState struct {
+	wash       decodeWorkspace
+	steps      [][][]int
+	copies     [][]float32
+	tileLogits []float32
+	firstHash  string
+	firstIDs   []int
+}
+
+// The full page-aligned parent and first logits are an immutable snapshot.
+// Only builder input and output for this exact test model may inhabit it.
+func fixedFile(req trialRequest) string {
+	return filepath.Join(os.Getenv("MONOLITH_FIXED_SNAPSHOTS"), fmt.Sprintf("%d-%d.bin", req.Sessions, req.Prefix))
+}
+
+func fixedEndpoint(r *trialResident) map[string]any {
+	kv, pos, count := trialKV(r.caches)
+	h, ids := trialLogits(r.first, r.m.Config.Vocab, len(r.caches))
+	return map[string]any{"kv_sha256": kv, "positions": pos, "kv_bytes": count, "first_logits_sha256": h, "ids": ids}
+}
+
+func exportFixed(t *testing.T, r *trialResident, req trialRequest) any {
+	prep := r.prepare(t, req)
+	r.first = slices.Clone(r.first)
+	path := fixedFile(req)
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	digest := sha256.New()
+	w := bufio.NewWriterSize(io.MultiWriter(f, digest), 1<<20)
+	for _, c := range r.caches {
+		for _, p := range c.Pages {
+			if err := binary.Write(w, binary.LittleEndian, p.F16); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := binary.Write(w, binary.LittleEndian, r.first); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"prepare": prep, "endpoint": fixedEndpoint(r), "file_sha256": hex.EncodeToString(digest.Sum(nil))}
+}
+
+func (s *fixedState) load(t *testing.T, r *trialResident, req trialRequest) any {
+	if (req.Sessions != 1 && req.Sessions != 2) || (req.Prefix != 1024 && req.Prefix != 4096) || len(req.IDs) != 8 {
+		t.Fatal("invalid fixture dimensions")
+	}
+	r.closeCaches()
+	r.prefill = decodeWorkspace{}
+	r.work = decodeWorkspace{}
+	s.wash = decodeWorkspace{}
+	f, err := os.Open(fixedFile(req))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	digest := sha256.New()
+	reader := bufio.NewReaderSize(io.TeeReader(f, digest), 1<<20)
+	for i := 0; i < req.Sessions; i++ {
+		c := r.m.NewCache()
+		c.ensurePages(req.Prefix)
+		c.Pos = req.Prefix
+		r.caches = append(r.caches, c)
+		for _, p := range c.Pages {
+			if err := binary.Read(reader, binary.LittleEndian, p.F16); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	r.first = make([]float32, req.Sessions*r.m.Config.Vocab)
+	if err := binary.Read(reader, binary.LittleEndian, r.first); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reader.ReadByte(); err != io.EOF {
+		t.Fatal("snapshot length mismatch", err)
+	}
+	s.firstHash, s.firstIDs = trialLogits(r.first, r.m.Config.Vocab, req.Sessions)
+	if !slices.Equal(s.firstIDs, req.IDs[0]) {
+		t.Fatal("wrong first greedy IDs")
+	}
+	s.steps = make([][][]int, 7)
+	s.copies = make([][]float32, 7)
+	s.tileLogits = make([]float32, len(r.first))
+	for step := range s.steps {
+		if len(req.IDs[step]) != req.Sessions {
+			t.Fatal("missing greedy input")
+		}
+		s.steps[step] = make([][]int, req.Sessions)
+		for i, id := range req.IDs[step] {
+			if id < 0 || id >= r.m.Config.Vocab {
+				t.Fatal("greedy token out of range")
+			}
+			s.steps[step][i] = []int{id}
+		}
+		s.copies[step] = make([]float32, len(r.first))
+	}
+	return map[string]any{"endpoint": fixedEndpoint(r), "file_sha256": hex.EncodeToString(digest.Sum(nil))}
+}
+
+func fixedFork(t *testing.T, caches []*KVCache, dropTile bool) []*KVCache {
+	out := make([]*KVCache, len(caches))
+	for i, c := range caches {
+		f, err := forkContextSweepCache(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dropTile {
+			f.Pos -= pageTokens
+			f.Pages = f.Pages[: len(f.Pages)-1 : len(f.Pages)-1]
+		}
+		out[i] = f
+	}
+	return out
+}
+func closeFixed(caches []*KVCache) {
+	for _, c := range caches {
+		c.Close()
+	}
+}
+
+func (s *fixedState) sample(t *testing.T, r *trialResident, mode string) any {
+	if len(r.caches) == 0 || len(s.steps) != 7 {
+		t.Fatal("load canonical endpoint first")
+	}
+	ctx := context.Background()
+	prefix, sessions := r.caches[0].Pos, len(r.caches)
+	decode := fixedFork(t, r.caches, false)
+	defer closeFixed(decode)
+	pre := fixedFork(t, r.caches, true)
+	defer closeFixed(pre)
+	tokens := make([][]int, sessions)
+	for i := range tokens {
+		tokens[i] = r.prompts[i][prefix-pageTokens : prefix]
+	}
+	wash := fixedFork(t, r.caches, false)
+	_, err := r.m.prefillBorrowed(ctx, wash, s.steps[0], r.e, &s.wash)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closeFixed(wash)
+	var output []float32
+	var tileNS, gapNS int64
+	var after time.Time
+	var times [7]int64
+	if mode != "isolated" {
+		start := time.Now()
+		if mode == "control-tile" {
+			output, err = r.m.prefillSelected(ctx, pre, tokens, r.e, &r.work, nil)
+		} else if mode == "post" {
+			output, err = r.m.fixedProductionPrompt(ctx, pre, tokens, r.e, &r.work)
+		} else {
+			t.Fatal("unknown replay mode")
+		}
+		after = time.Now()
+		tileNS = after.Sub(start).Nanoseconds()
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The next ordinary decode reuses this workspace and its output buffer.
+		copy(s.tileLogits, output)
+	}
+	for i, step := range s.steps {
+		start := time.Now()
+		logits, err := r.m.prefillBorrowed(ctx, decode, step, r.e, &r.work)
+		times[i] = time.Since(start).Nanoseconds()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 && !after.IsZero() {
+			gapNS = start.Sub(after).Nanoseconds()
+		}
+		copy(s.copies[i], logits)
+	}
+	sig := trialSignature{Logits: []string{s.firstHash}, IDs: [][]int{s.firstIDs}}
+	for _, saved := range s.copies {
+		h, ids := trialLogits(saved, r.m.Config.Vocab, sessions)
+		sig.Logits = append(sig.Logits, h)
+		sig.IDs = append(sig.IDs, ids)
+	}
+	sig.KV, sig.Positions, sig.KVBytes = trialKV(decode)
+	reply := map[string]any{"decode_ns": times, "signature": sig}
+	if mode != "isolated" {
+		reply["tile_ns"], reply["gap_ns"] = tileNS, gapNS
+		h, ids := trialLogits(s.tileLogits, r.m.Config.Vocab, sessions)
+		kv, pos, count := trialKV(pre)
+		reply["tile_endpoint"] = map[string]any{"first_logits_sha256": h, "ids": ids, "kv_sha256": kv, "positions": pos, "kv_bytes": count}
+	}
+	return reply
+}
+
+func TestFixedSnapshotInterchange(t *testing.T) {
+	t.Setenv("MONOLITH_FIXED_SNAPSHOTS", t.TempDir())
+	m, err := NewModel(Config{Vocab: baseVocab, Dim: 8, Hidden: 16, Layers: 1, Heads: 2, KVHeads: 1, Context: 1031, NormEps: 1e-5, RopeTheta: 10000}, 13)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.kvFormat = "f16"
+	e := newKernelExecutor(4)
+	defer e.close()
+	tokens := make([]int, 1024)
+	for i := range tokens {
+		tokens[i] = i % 32
+	}
+	source := trialResident{m: m, e: e, prompts: [][]int{tokens}}
+	defer source.closeCaches()
+	req := trialRequest{Sessions: 1, Prefix: 1024}
+	exportFixed(t, &source, req)
+	expected := source.decode(t).Signature
+	req.IDs = expected.IDs
+	subject := trialResident{m: m, e: e, prompts: [][]int{tokens}}
+	defer subject.closeCaches()
+	var state fixedState
+	state.load(t, &subject, req)
+	for _, mode := range []string{"isolated", "post", "control-tile", "post"} {
+		result := state.sample(t, &subject, mode).(map[string]any)
+		got := result["signature"].(trialSignature)
+		if !reflect.DeepEqual(expected, got) || !reflect.DeepEqual(fixedEndpoint(&subject), fixedEndpoint(&source)) {
+			t.Fatalf("snapshot changed or continuation differs after %s", mode)
+		}
+		if mode != "isolated" && !reflect.DeepEqual(result["tile_endpoint"], fixedEndpoint(&source)) {
+			t.Fatal("disposable sibling tile did not reconstruct canonical endpoint", mode)
+		}
+	}
+}
