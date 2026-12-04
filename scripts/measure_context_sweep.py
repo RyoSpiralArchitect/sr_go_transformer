@@ -12,7 +12,8 @@ import statistics
 import subprocess
 
 from compare_inference import isolated_go_environment
-from context_sweep_timing import STAGE_PROBE_FILES, instrument_context_sweep, summarize_stages
+from context_sweep_current import instrument_context_sweep
+from context_sweep_timing import STAGE_PROBE_FILES, summarize_stages
 from quant_quality import runtime_names, run_measured, sha, source_path
 
 
@@ -111,7 +112,8 @@ def main():
         names += STAGE_PROBE_FILES
     corpus = root/'validation/quality/corpus.json'
     paths = [source_path(root, n) for n in names] + [Path(__file__), corpus, catalog,
-             root/'scripts/context_sweep_timing.py', root/'scripts/compare_inference.py', root/'scripts/quant_quality.py', root/'scripts/go.sh']
+             root/'scripts/context_sweep_current.py', root/'scripts/context_sweep_timing.py',
+             root/'scripts/compare_inference.py', root/'scripts/quant_quality.py', root/'scripts/go.sh']
     def hashes():
         return {str(p.relative_to(root)): sha(p) for p in paths}
     inputs = hashes()
