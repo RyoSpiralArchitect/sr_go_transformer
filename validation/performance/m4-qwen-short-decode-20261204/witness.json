@@ -1,0 +1,109 @@
+{
+  "revision": "356f11bcce1e550337e6ef89a7a67b5cac1f4a74",
+  "build": "27abbe9454c20e4739ea49686bd5bb221a569dcb64a25537a595933bf1872489",
+  "measured_build": "b144d696f7bf7a30a4a2e18d661ef52c2e2732a353512ef9c5a0ddbfc2b73ae6",
+  "sources": {
+    "cmd/monolith/monolith.go": "09c5476451d8b38eecc958d7f567efba31e3652d1ddd536f4def84940605047d",
+    "cmd/monolith/fixed_comparison_test.go": "83385c002cd7061ec81076fd2baea563092cf96528739d00a81bea47a45d1d5e"
+  },
+  "canonical": {
+    "endpoint": {
+      "first_logits_sha256": "898825794b9bd66e0ed39ec2312b7b7ba9cb640e7e0e7c0c26032fc371e4e0e6",
+      "ids": [
+        1349
+      ],
+      "kv_bytes": 12582912,
+      "kv_sha256": "2a0cac37ef44ba1f050f411e4f323397ecaf2a7f0a7e6d652de0bff760d6d82d",
+      "positions": [
+        1024
+      ]
+    },
+    "file_sha256": "10951da16c5b902d134e9ab91770f2c743f9e31c5b428ba4553f214f810cec9a"
+  },
+  "workers": 4,
+  "grouped_calls": {
+    "isolated": {
+      "grouped_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "gate_up_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "post": {
+      "grouped_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "gate_up_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ]
+    }
+  },
+  "signature": {
+    "logits": [
+      "898825794b9bd66e0ed39ec2312b7b7ba9cb640e7e0e7c0c26032fc371e4e0e6",
+      "8341503f13415c57c4cb2798e568e17a334360a0e7dafd5e90ca66c44341cdf8",
+      "b219ceab4f768d627238962af59974f640530e08a750bef6b37571b29940e0de",
+      "0d8ef31f904a908aef0dfa371ae79b71b9172c8ee321a759c1385b2fba9f34d7",
+      "fc430121bc6cf1098c24ff9904680d6d3da98eec5d0c83f3675d8031d7233300",
+      "d237dfe6f2c03165f5d2455a92621d67bde6efaf0cdad931a7571493ae03aedc",
+      "80d10eda70dd69dc67b94555827d0f5dd6362d12f2ca47548b4a6238f763044c",
+      "db7ab9819687f2887695bae63de56bd3955df83bbccc0b3c7719b6126f8479d3"
+    ],
+    "ids": [
+      [
+        1349
+      ],
+      [
+        13
+      ],
+      [
+        3216
+      ],
+      [
+        6602
+      ],
+      [
+        11
+      ],
+      [
+        1449
+      ],
+      [
+        2150
+      ],
+      [
+        12985
+      ]
+    ],
+    "positions": [
+      1031
+    ],
+    "kv_sha256": "ebfc7251adf8b1c8224a8bc2422f21bca02bb5cf471461e63388686e7fee6539",
+    "kv_bytes": 12976128
+  }
+}
