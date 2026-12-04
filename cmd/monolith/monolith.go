@@ -8069,6 +8069,34 @@ type decodeWorkspace struct {
 	seen        map[*KVCache]bool
 	attention   attentionKernel
 	attentionFn func(lo, hi int)
+	qkvBlock    *Block
+	qkvFn       func(lo, hi int)
+}
+
+func qwenQKVWeight(w *Param, rows int) bool {
+	return w.Q4 != nil && w.q4Native && w.Cols == 896 && w.Rows == rows
+}
+
+// Qwen2.5 0.5B has 28 query tiles and four tiles each for keys and values.
+// Each lane runs seven query tiles and one tile from each smaller matrix.
+// The projections share normalized input and join before bias and RoPE.
+func (w *decodeWorkspace) projectQwenQKV(e *kernelExecutor, b *Block) {
+	if w.qkvFn == nil {
+		w.qkvFn = w.projectQwenQKVRange
+	}
+	w.qkvBlock = b
+	e.parallel(4, 896*(896+2*128), w.qkvFn)
+	w.qkvBlock = nil
+}
+
+func (w *decodeWorkspace) projectQwenQKVRange(lo, hi int) {
+	b := w.qkvBlock
+	q := fp32Kernel{x: w.N, y: w.Q, w: b.Q, n: 1}
+	k := fp32Kernel{x: w.N, y: w.K, w: b.K, n: 1}
+	v := fp32Kernel{x: w.N, y: w.V, w: b.V, n: 1}
+	linearQ4Range(&q, 7*lo, 7*hi)
+	linearQ4Range(&k, lo, hi)
+	linearQ4Range(&v, lo, hi)
 }
 
 type attentionKernel struct {
@@ -8712,6 +8740,9 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 	compactFFNBatch := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == 2 && sessions == 2 &&
 		m.Position == nil && c.Hidden == 8192 && d == 3072 && executor != nil && executor.workers == 4
 	compactAttentionBatch := compactFFNBatch && kd == 1024 && q4FFNFourDot != nil
+	groupQwenQKV := q4AutoProjections && q4NativeQuadDot != nil && n == 1 && m.Position == nil &&
+		executor != nil && executor.workers == 4 && minPos >= 1024 && minPos < 2048 && caches[0].format == "f16" &&
+		d == 896 && c.Heads == 14 && c.KVHeads == 2 && c.Layers == 24 && c.Hidden == 4864 && c.Vocab == 151936
 	upElements := n * c.Hidden
 	if m.Position != nil {
 		upElements = 0
@@ -8766,8 +8797,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 			inferenceNorm(w.N, w.X, b.N1, b.N1B, n, c.NormEps)
 			input = w.N
 		}
-		// Q, K and V share the same two input rows. Check their finite range once.
-		if compactAttentionBatch && fourOutputAttentionWeight(b.Q, d) && fourOutputAttentionWeight(b.K, kd) &&
+		// Q, K and V share one input. Check its finite range once when eligible.
+		if groupQwenQKV && b.QNorm == nil && qwenQKVWeight(b.Q, d) && qwenQKVWeight(b.K, kd) &&
+			qwenQKVWeight(b.V, kd) && quantizedNarrowInputsFit(input) {
+			w.projectQwenQKV(executor, &m.Blocks[l])
+		} else if compactAttentionBatch && fourOutputAttentionWeight(b.Q, d) && fourOutputAttentionWeight(b.K, kd) &&
 			fourOutputAttentionWeight(b.V, kd) && quantizedNarrowInputsFit(input) {
 			linearQ4FourInto(executor, w.Q, input, b.Q, n)
 			linearQ4FourInto(executor, w.K, input, b.K, n)
