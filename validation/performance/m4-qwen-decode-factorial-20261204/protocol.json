@@ -1,0 +1,19 @@
+{
+  "host": "Apple M4 arm64",
+  "workers": 4,
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "weights": "Q4-mixed",
+  "kv": "f16",
+  "prefix": 4096,
+  "sessions": 2,
+  "tile_tokens": 32,
+  "design": "Eight fresh blocks cover every combination of physical launch order, between-process measurement order and within-C tile order. A1 always launches between A0 and C. A0 and A1 execute the identical A bytes. Load, warm, and verify in a fixed label order. Warm C's grouped tile once before warming all three legacy tiles. Alternate the two between-process contrasts by the parity of the three factors, then run the within-resident tile contrast.",
+  "order_bits": [[0,0,0],[1,1,1],[0,1,1],[1,0,0],[1,0,1],[0,1,0],[1,1,0],[0,0,1]],
+  "comparisons": {
+    "common": "C vs A0, both using the legacy tile",
+    "placebo": "A1 vs A0, both using the legacy tile",
+    "tile": "Grouped vs legacy tile using only C in both samples"
+  },
+  "inputs": "Regenerate the archived #109 snapshot using A, check its full-file digest before any timed block, and check all sampled fixed endpoints and decode trajectories against #107. Both measured executable hashes and build manifests must exactly match #109.",
+  "summary": "Per contrast report the eight paired ratios and their median for the sum of seven forwards, the sum of forwards 2–4, each forward, and the tile. Report median ratios by both launch and timing order, and by grouped-tile order for the within-C comparison. Count strict ratios above 1.05 with exact integer arithmetic. These diagnostics characterize elapsed differences under this schedule and do not authorize a default change. Preserve every attempted block in its original order. Require at least 30 percent free memory and unchanged system swapouts at collected samples."
+}
