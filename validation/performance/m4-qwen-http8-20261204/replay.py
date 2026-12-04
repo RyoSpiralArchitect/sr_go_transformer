@@ -14,6 +14,7 @@ from statistics import median
 import stream8
 
 require = stream8.http.require
+REFERENCE_JOURNAL_SHA256 = "748284fb1a6645b24a533119c5c691e0d879fd7e323fda843d298b700d843d40"
 MAX_REGRESSION = Fraction(105, 100)
 LONG_TTFT_LIMIT = Fraction(98, 100)
 PHASE_CELLS = {"long": {(4096, 2)}, "controls": {(128, 1), (1024, 1), (4096, 1)}}
@@ -69,6 +70,9 @@ def summarize_cell(length, sessions, pairs):
 
 def score_phase(folder, phase):
     require(phase in PHASE_CELLS, "unknown phase")
+    historical = stream8.PREVIOUS / "http/http.jsonl"
+    require(sha256(historical.read_bytes()).hexdigest() == REFERENCE_JOURNAL_SHA256,
+            "historical first-token reference differs from #109")
     freeze_bytes = (folder / "freeze.json").read_bytes()
     require(json.loads(freeze_bytes) == stream8.freeze_expected(), "frozen model, builds, protocol or collector mismatch")
     freeze_hash = sha256(freeze_bytes).hexdigest()
@@ -111,6 +115,16 @@ def score_phase(folder, phase):
                 row = take(event, wave=wave, arm=arm, length=n, sessions=k, pid=live[arm])
                 require(row["before"] == latest[arm], "server counters changed outside request group")
                 stream8.check_group(row)
+                require(all(
+                    type(response[field]) is int
+                    for response in row["responses"] for field in ("session", "first")
+                ) and all(
+                    type(response["done"][field]) is int
+                    for response in row["responses"] for field in ("prompt_tokens", "completion_tokens")
+                ) and all(
+                    type(token) is int
+                    for response in row["responses"] for token in response["done"]["token_ids"]
+                ), "response identifiers and counts must be integers")
                 require(all(earliest < response["begin"] < response["end"] <= row["time_ns"]
                             for response in row["responses"]), "request group overlaps earlier events")
                 latest[arm] = row["after"]
