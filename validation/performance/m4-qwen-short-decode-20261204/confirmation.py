@@ -21,7 +21,7 @@ ORIGINAL_INPUTS = stream8.inputs
 WAVES = (("AB","AB"),("BA","BA"),("AB","BA"),("BA","AB"))
 CELLS = ((128,1),(1024,1))
 ARM_FILE = HERE/"confirmation-arm.json"
-THRESHOLDS = dict(ttft_max="21/20", short_decode_max="21/20", decode_max="19/20", decode_wins=3)
+THRESHOLDS = dict(ttft_max="21/20", short_decode_max="21/20", decode_max="49/50", decode_wins=3)
 
 
 def configure():

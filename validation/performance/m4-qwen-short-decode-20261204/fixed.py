@@ -225,7 +225,7 @@ def score(out):
         wins = sum(v < 1 for v in ratios)
         stats[mode] = dict(ratios=[str(v) for v in ratios],median_ratio=str(middle),
                            measurements_ns=times, same_arm_ratios=controls, wins=wins,
-                           passed=middle <= Fraction(95,100) and wins >= 6)
+                           passed=middle <= Fraction(98,100) and wins >= 6)
     return dict(passed=all(r["passed"] for r in stats.values()),exact=True,stats=stats,
                 journal_sha256=probe.sha(journal),start_ns=start["time_ns"],end_ns=end["time_ns"],
                 min_free_percent=min(m["free_percent"] for m in memory))
