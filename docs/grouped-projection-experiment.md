@@ -1,4 +1,4 @@
-# Grouped projection dispatch: not adopted
+# Archived Mistral grouped projection experiment
 
 The candidate batches Q/K/V and Gate/Up into one fixed-worker invocation per
 group. It keeps the existing per-matrix arithmetic, falls back for Q8, small
@@ -25,9 +25,11 @@ these observations do not establish a universal slowdown, a stable speedup,
 or its cause. The candidate fails the predeclared requirement that **both**
 repetitions pass every gate and is therefore not enabled in production.
 
-Production keeps separate projection dispatch. The final PR contains the
-protocol, both full receipts, the decision and an exact reconstruction patch.
-There is no hidden runtime switch or dormant production fast path.
+The final PR for this Mistral experiment contains the protocol, both full
+receipts, the decision and an exact reconstruction patch. The later
+[Qwen singleton study](../validation/performance/m4-qwen-short-decode-20261204/README.md)
+records a separate production path with Qwen2.5-0.5B geometry and its own
+fixed-KV and HTTP confirmation.
 
 The archived candidate passed full local race, vet, Python driver tests,
 isolated probe builds, cgo-free build and CLI smoke checks, plus Linux Go
