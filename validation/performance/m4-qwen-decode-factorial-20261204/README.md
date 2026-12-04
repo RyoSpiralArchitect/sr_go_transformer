@@ -24,15 +24,15 @@ All 48 timed and 32 warmup samples reproduced the earlier complete logit signatu
 | Separate processes, same binary | 1.0237 | 1.0086 | 1.0272 | 2/8 |
 | Tile switch in one process | 0.9896 | 0.9953 | 0.6625 | 2/8 |
 
-Entries are medians of paired duration ratios. Lower ratios are faster. The within-process grouped tile reduced duration in all eight pairs. With both executables using the legacy tile, the median ratios for calls 2, 3 and 4 individually were 1.0013, 1.0145 and 1.0156. The corresponding within-process ratios were 0.9846, 1.0168 and 1.0100. The concentrated increase reported in the earlier study did not recur in those comparisons.
+Entries are medians of paired duration ratios. Lower ratios are faster. The within-process grouped tile reduced duration in all eight pairs. With both executables using the legacy tile, the median ratios for calls 2, 3 and 4 individually were 1.0013, 1.0145 and 1.0156. The corresponding within-process ratios were 0.9846, 1.0168 and 1.0100. The earlier concentration in calls 2–4 did not recur in the medians. The sum of calls 2–4 still exceeded 1.05 in three common-prefill pairs and two within-process pairs.
 
-| Comparison | Numerator launched first | Numerator launched second | Numerator measured first | Numerator measured second |
+| Comparison | Numerator launched earlier | Numerator launched later | Numerator measured first | Numerator measured second |
 | --- | ---: | ---: | ---: | ---: |
 | Common prefill | 1.0290 | 1.0085 | 1.0304 | 1.0071 |
 | Separate processes, same binary | 1.0286 | 1.0071 | 1.0390 | 1.0043 |
 | Tile switch in one process | | | 0.9843 | 1.0455 |
 
-This table shows seven-call medians for four pairs per column. The common-prefill and same-binary comparisons show similar marginal ordering differences. The joint order cells have two pairs each and show considerable variation. The same-binary comparison also gives a first-forward ratio of 1.0502, alongside 1.0746 in the common-prefill comparison. These observations leave both the earlier decode increase and the mechanism of the order differences unresolved.
+This table shows seven-call medians for four pairs per column. Order is relative to the other resident or tile in the pair. The common-prefill and same-binary comparisons show similar marginal ordering differences. The joint order cells have two pairs each and show considerable variation. Seven-call ratios ranged from 0.7369 to 1.1270 with common prefill, 0.8270 to 1.1228 across identical binaries, and 0.7513 to 1.0910 within C. A0 participates in both between-process contrasts and the within-C switch always runs last. Recent work by each resident can contribute to the observed differences. The same-binary comparison also gives a first-forward ratio of 1.0502, alongside 1.0746 in the common-prefill comparison. These observations leave both the earlier decode increase and the mechanism of the order differences unresolved.
 
 The new tests cover the common-prefill contrast and the within-process tile contrast under the frozen schedule. The earlier between-executable comparison of A's legacy tile and C's grouped tile remains the release evidence for that condition. The grouped tile remains a candidate.
 
