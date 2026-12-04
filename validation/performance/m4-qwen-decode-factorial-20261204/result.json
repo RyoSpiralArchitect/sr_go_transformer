@@ -1,0 +1,1961 @@
+{
+  "exact_replays": 80,
+  "exact_timed_replays": 48,
+  "exact_warm_replays": 32,
+  "resident_processes": 25,
+  "measured_resident_processes": 24,
+  "builder_pid": 35386,
+  "min_free_percent": 78,
+  "swapouts_delta": 0,
+  "snapshot_sha256": "d33fbe4ba99f5a8c7f50236e77db9d6fe2a5f91918d7d986277ecf59c929ec9a",
+  "journal_sha256": "0340f30f5af7c0cb9c5728634154b049aa3df3a724ff0092401d51c80ee16693",
+  "slowdown_threshold": "21/20",
+  "blocks": [
+    {
+      "block": 0,
+      "pids": {
+        "A0": 36368,
+        "A1": 36380,
+        "C": 36392
+      },
+      "launch": [
+        "A0",
+        "A1",
+        "C"
+      ],
+      "measure": [
+        "A0",
+        "C"
+      ],
+      "tile": [
+        "control-tile",
+        "post"
+      ],
+      "contrasts": [
+        "common",
+        "placebo",
+        "tile"
+      ]
+    },
+    {
+      "block": 1,
+      "pids": {
+        "C": 36751,
+        "A1": 36761,
+        "A0": 36771
+      },
+      "launch": [
+        "C",
+        "A1",
+        "A0"
+      ],
+      "measure": [
+        "C",
+        "A0"
+      ],
+      "tile": [
+        "post",
+        "control-tile"
+      ],
+      "contrasts": [
+        "placebo",
+        "common",
+        "tile"
+      ]
+    },
+    {
+      "block": 2,
+      "pids": {
+        "A0": 36893,
+        "A1": 36906,
+        "C": 36918
+      },
+      "launch": [
+        "A0",
+        "A1",
+        "C"
+      ],
+      "measure": [
+        "C",
+        "A0"
+      ],
+      "tile": [
+        "post",
+        "control-tile"
+      ],
+      "contrasts": [
+        "common",
+        "placebo",
+        "tile"
+      ]
+    },
+    {
+      "block": 3,
+      "pids": {
+        "C": 37050,
+        "A1": 37057,
+        "A0": 37063
+      },
+      "launch": [
+        "C",
+        "A1",
+        "A0"
+      ],
+      "measure": [
+        "A0",
+        "C"
+      ],
+      "tile": [
+        "control-tile",
+        "post"
+      ],
+      "contrasts": [
+        "placebo",
+        "common",
+        "tile"
+      ]
+    },
+    {
+      "block": 4,
+      "pids": {
+        "C": 37221,
+        "A1": 37229,
+        "A0": 37239
+      },
+      "launch": [
+        "C",
+        "A1",
+        "A0"
+      ],
+      "measure": [
+        "A0",
+        "C"
+      ],
+      "tile": [
+        "post",
+        "control-tile"
+      ],
+      "contrasts": [
+        "common",
+        "placebo",
+        "tile"
+      ]
+    },
+    {
+      "block": 5,
+      "pids": {
+        "A0": 37386,
+        "A1": 37396,
+        "C": 37399
+      },
+      "launch": [
+        "A0",
+        "A1",
+        "C"
+      ],
+      "measure": [
+        "C",
+        "A0"
+      ],
+      "tile": [
+        "control-tile",
+        "post"
+      ],
+      "contrasts": [
+        "placebo",
+        "common",
+        "tile"
+      ]
+    },
+    {
+      "block": 6,
+      "pids": {
+        "C": 37489,
+        "A1": 37496,
+        "A0": 37539
+      },
+      "launch": [
+        "C",
+        "A1",
+        "A0"
+      ],
+      "measure": [
+        "C",
+        "A0"
+      ],
+      "tile": [
+        "control-tile",
+        "post"
+      ],
+      "contrasts": [
+        "common",
+        "placebo",
+        "tile"
+      ]
+    },
+    {
+      "block": 7,
+      "pids": {
+        "A0": 37669,
+        "A1": 37676,
+        "C": 37714
+      },
+      "launch": [
+        "A0",
+        "A1",
+        "C"
+      ],
+      "measure": [
+        "A0",
+        "C"
+      ],
+      "tile": [
+        "post",
+        "control-tile"
+      ],
+      "contrasts": [
+        "placebo",
+        "common",
+        "tile"
+      ]
+    }
+  ],
+  "contrasts": {
+    "common": {
+      "numerator": [
+        "C",
+        "control-tile"
+      ],
+      "denominator": [
+        "A0",
+        "control-tile"
+      ],
+      "metrics": {
+        "decode_7": {
+          "count": 8,
+          "median_ratio": "47838779366296375/47080233140662064",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "209404688/284184583",
+            "415610000/418384791",
+            "403691166/396752293",
+            "71695354/68687479",
+            "421443709/415324168",
+            "456238123/404837209",
+            "439914002/421645417",
+            "418386708/418572041"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "172375709521796404/167288786027691181",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "350170664845099013/347686169352773776",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "360406725295531989/350239064013076112",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "167484860523005625/166069417052440013",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "179646689772056791/176410029667652847",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "8389245594447869/8150734305054992",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "49206103770808819/45891454560705782",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "103274999898425486/118951720927043903",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_2_4": {
+          "count": 8,
+          "median_ratio": "10887046598564567/10785898392622824",
+          "median_over_105": false,
+          "count_over_105": 3,
+          "ratios": [
+            "175209709/288540916",
+            "1231706/1281243",
+            "171885542/171654459",
+            "195909499/176556875",
+            "30236632/30007389",
+            "14578994/12358125",
+            "193275917/183804750",
+            "181718499/179720708"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "21590017348762801/21033936615253500",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "10887046598564567/10785898392622824",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3785780737117571/3677000422198500",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "62084181939340777/61699721805673944",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "158008943042777/156999032869500",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "11217217801733111/10596021657498750",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "771122056927166/707109087043125",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "5245127194097441/6482097213811066",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_1": {
+          "count": 8,
+          "median_ratio": "12745991811917/11860773731600",
+          "median_over_105": true,
+          "count_over_105": 5,
+          "ratios": [
+            "67497833/62906125",
+            "61157375/59883833",
+            "60026291/53850334",
+            "19706861/19860722",
+            "63415209/58921000",
+            "68784083/57986542",
+            "32837021/29767271",
+            "58120291/60914125"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3555103419736875/3205954971237028",
+              "median_over_105": true,
+              "count_over_105": 3
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "2580237958239051/2498722121444500",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7400999477791097/7056830648386000",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "7410802216258597/6775031683791500",
+              "median_over_105": true,
+              "count_over_105": 3
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "1893447418527559/1782578285429743",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "1210309896750949/1170213600962000",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "1796190721902361/1561297327102514",
+              "median_over_105": true,
+              "count_over_105": 2
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "31070774909094/30654972492125",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_2": {
+          "count": 8,
+          "median_ratio": "1675531407704743/1673330656216368",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "59879917/98398958",
+            "19565097/20408972",
+            "14118073/14057448",
+            "61255041/58539125",
+            "61013583/61139833",
+            "3370871/2753504",
+            "22681764/21166625",
+            "59417458/59517583"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "617679674891897/595097460546000",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "7264154449734403/7277790170367278",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3658402369541514/3579072326466125",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1675531407704743/1673330656216368",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "877038557674233/863978113919000",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "3658402369541514/3579072326466125",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "10782501784375/9676809824448",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "9410523884289375/11712936299757028",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_3": {
+          "count": 8,
+          "median_ratio": "308165003793239/303759803726294",
+          "median_over_105": false,
+          "count_over_105": 3,
+          "ratios": [
+            "58033083/104662292",
+            "467713/505011",
+            "464041/462258",
+            "73640083/59306125",
+            "20168639/20074403",
+            "65254/52065",
+            "63429125/60099708",
+            "7749776/7565849"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "9534891510713/9260523606888",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "308165003793239/303759803726294",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "2485431131844787/2412931517148648",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "7093260090017/6994748454084",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "6682424508131/6744669697064",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "1337202264354662/1190535053618375",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "2012017711/1782775020",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "1250178861629059/1583718194531816",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_4": {
+          "count": 8,
+          "median_ratio": "889159740486184/875471080565559",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "19098903/28493222",
+            "29487271/29432229",
+            "57408125/57642417",
+            "488115/469693",
+            "14975073/14670323",
+            "59906875/56617041",
+            "20600500/20068389",
+            "60302833/59676333"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "399360219496973/393771613806054",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "889159740486184/875471080565559",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "602741579228897/588819497439294",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1150317905078831/1146629357272287",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "399360219496973/393771613806054",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "7097245836867/6890548020839",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "1117242539462500/1087847695542699",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "2857974503260625/3400742008629852",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_5": {
+          "count": 8,
+          "median_ratio": "893025178857592/892807474990875",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "60136417/84162250",
+            "7422974/7202849",
+            "56998541/56931416",
+            "14505750/14502427",
+            "58231334/58604709",
+            "30170479/28307000",
+            "59080334/60852583",
+            "61578542/61562625"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "833152304794493/820136785608368",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "847300464012184/849910514128743",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "847300464012184/849910514128743",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "7014733396405597/7009694827854000",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "438626933056704/438311966608967",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "847300464012184/849910514128743",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "26024263991838/25180587386125",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "71077954680433/82899984574500",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_6": {
+          "count": 8,
+          "median_ratio": "436604133572513/428329011309691",
+          "median_over_105": false,
+          "count_over_105": 0,
+          "ratios": [
+            "58012959/68722375",
+            "29537479/28934042",
+            "14610823/14265448",
+            "58571375/59261917",
+            "60267583/59214542",
+            "60373208/57864875",
+            "4709125/4595484",
+            "57570917/58392500"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "33580395284083/32778319018416",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "6831891919555389/6920902976845000",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "436604133572513/428329011309691",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "418609351200829/416497586170000",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "135996516339043/132965927066328",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "7039849646471861/7018334546394028",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "1706704305859309/1650936730678000",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "58751454844603/64205940515000",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_7": {
+          "count": 8,
+          "median_ratio": "7015329219237847/7021318953134528",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "28976229/32018750",
+            "59859917/59792333",
+            "14084375/14313573",
+            "58547667/58714208",
+            "58109791/58539583",
+            "10438993/9893007",
+            "30332542/28856125",
+            "59398459/57982083"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3540978699442111/3450750070179250",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "6839226367413389/6874210504990528",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7015329219237847/7021318953134528",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "277807596539522/276643592570853",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "3540978699442111/3450750070179250",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "6839226367413389/6874210504990528",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "16042006045423/15733808653779",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "3581966524011257/3713027640112500",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "tile": {
+          "count": 8,
+          "median_ratio": "6455270599949985552/6347125774693610639",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "3867122625/3727759541",
+            "1809628646/1784012479",
+            "3524072000/3599828333",
+            "3627933542/3557781041",
+            "3568216541/3643046500",
+            "15580615/14010466",
+            "3887220792/3529305083",
+            "1830193125/1815961333"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "6660790990113235493/6296324310270130757",
+              "median_over_105": true,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "13099613432459274611/12921585603472975306",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "6455270599949985552/6347125774693610639",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "6922532520280407375/6769467185177828153",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "6660790990113235493/6296324310270130757",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "25911663752168102181/25922323538362813000",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "105461430260116795/100870544930666356",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "6922532520280407375/6769467185177828153",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        }
+      }
+    },
+    "placebo": {
+      "numerator": [
+        "A1",
+        "control-tile"
+      ],
+      "denominator": [
+        "A0",
+        "control-tile"
+      ],
+      "metrics": {
+        "decode_7": {
+          "count": 8,
+          "median_ratio": "173575500458111383/169563747215419830",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "478718833/426366334",
+            "432322457/414109877",
+            "82261975/99469242",
+            "208001645/208987833",
+            "417095417/411649749",
+            "212977312/205956335",
+            "232948979/217265562",
+            "421190916/429701875"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "177235557258025719/170577105108441590",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "28798615384816411/28676596332834639",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "175344381371123501/170468226925470873",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "17826368769351286/17699964663525625",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "190395254626291417/179943630312311748",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "28798615384816411/28676596332834639",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "38127066668699129/40972641055096140",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "385288006906933819/366420826313352500",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_2_4": {
+          "count": 8,
+          "median_ratio": "64601155854901139/64048594695042416",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "797285/722591",
+            "94643729/91089938",
+            "87656500/107242209",
+            "178901916/179599543",
+            "177397167/178161124",
+            "180228708/177686501",
+            "202756917/194445208",
+            "180760375/180229208"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "33233934885142333/32370904719053876",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "64707831372871153/64738166784103888",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "33294134912737055/32719422473396668",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "64601155854901139/64048594695042416",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "18436067284950889/17712001941117104",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "63733816563008265/63995312901532664",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "17451750773021236/19055492876720709",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "274309864231905/260464007275856",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_1": {
+          "count": 8,
+          "median_ratio": "14788393561715/14081354805448",
+          "median_over_105": true,
+          "count_over_105": 4,
+          "ratios": [
+            "16324677/15368948",
+            "15616927/14892250",
+            "8836619/10732488",
+            "59509666/60903041",
+            "247231/235172",
+            "31409729/29938417",
+            "9964/8845",
+            "60463500/57266167"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "935307609484809/891700781136500",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "579128448073/549689756152",
+              "median_over_105": true,
+              "count_over_105": 3
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3677244908097/3502240217000",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3608896262618243/3428916775275278",
+              "median_over_105": true,
+              "count_over_105": 2
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "57303619663/52688780500",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "29052126902023/28645379916104",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "601658924067875/642627402382992",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "266301723814437/251463069366376",
+              "median_over_105": true,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_2": {
+          "count": 8,
+          "median_ratio": "831440877219287/815958311917392",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "21307861/20942264",
+            "63251583/60227084",
+            "58347000/76904917",
+            "19880347/19481139",
+            "20222014/19803125",
+            "58988125/59435958",
+            "34103/28246",
+            "59496167/59045208"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3656050594999507/3579654435086472",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "831440877219287/815958311917392",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "2470491940424051/2385368945675000",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1169862965521331/1169802834263088",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "66216007915/58661179816",
+              "median_over_105": true,
+              "count_over_105": 2
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "787640862278321/771574861518750",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "8004386698536625/9141834833610972",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "39126742516909/38641885433466",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "decode_step_3": {
+          "count": 8,
+          "median_ratio": "7790345500204681/7709571972797750",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "21962500/19438847",
+            "168491/159307",
+            "28908083/33151167",
+            "10012243/10228889",
+            "58325792/58685041",
+            "60027208/59435959",
+            "65569959/64856125",
+            "5228750/4981757"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7790345500204681/7709571972797750",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "298707165352647/292354613797037",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7630760588959319/7612168709452250",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "27718942466623/26917773163633",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "10686713407894/10332034705375",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "1184176943162051/1200565540698898",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "3708151632908333/3940742805228306",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "105526354681875/96839612114179",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_4": {
+          "count": 8,
+          "median_ratio": "1761706792160743/1795477755244368",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "69510167/59504417",
+            "62851750/62212667",
+            "59149834/71277167",
+            "59187417/59782792",
+            "58405333/60066708",
+            "61213375/58814584",
+            "64718083/69566333",
+            "14629802/15350729"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "8398650316690111/8655814218680222",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1761706792160743/1795477755244368",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "1761706792160743/1795477755244368",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1800115649432743/1805693480463472",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "8398650316690111/8655814218680222",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "1761706792160743/1795477755244368",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "7841988832887681/8384273851607056",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "1937569575197177/1826872359339986",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_5": {
+          "count": 8,
+          "median_ratio": "1711013966138861/1679611623194778",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "22718403/21231625",
+            "59610583/57902334",
+            "14883625/17696448",
+            "60408583/58644708",
+            "58473083/58015334",
+            "60820958/60578459",
+            "513546/471061",
+            "494905/504616"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7132792682547569/7015268332446612",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3466880498803243/3402292321952472",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "1165607197179581/1131888489982824",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "60671810793523/61137719333488",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "57815732854927/54551062712748",
+              "median_over_105": true,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "3466880498803243/3402292321952472",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "1977941987391059/2144047099227264",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "21971707018873/21427635362000",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_6": {
+          "count": 8,
+          "median_ratio": "431065731013579/417149397087125",
+          "median_over_105": false,
+          "count_over_105": 3,
+          "ratios": [
+            "76275833/61107333",
+            "14774052/14367875",
+            "14446552/17854021",
+            "58756875/59860291",
+            "30149854/29033479",
+            "30879000/28401667",
+            "63282833/59622750",
+            "57737833/64772625"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "14320875544583/13706435506500",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3510695530465639/3475905003364778",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "431065731013579/417149397087125",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3639964593542611/3679301051931750",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "14320875544583/13706435506500",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "3510695530465639/3475905003364778",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "480810236830592/507083959053007",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "1411465152550169/1319360788386375",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_7": {
+          "count": 8,
+          "median_ratio": "31668745031921/30633555132454",
+          "median_over_105": false,
+          "count_over_105": 4,
+          "ratios": [
+            "23222611/19813528",
+            "61860500/56987167",
+            "28409917/32766250",
+            "58426250/58968083",
+            "59117709/58613333",
+            "30163750/28483771",
+            "33581229/30385583",
+            "60366083/64356875"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "1740483487270875/1623209414766757",
+              "median_over_105": true,
+              "count_over_105": 3
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "6910615218273097/6912631770501278",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "6994800841486903/6680415592195222",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3660698372620243/3666252979551250",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "3793366462259743/3463176585626722",
+              "median_over_105": true,
+              "count_over_105": 2
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "6910615218273097/6912631770501278",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "1797574543394507/1866612723057500",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "2690599749071449/2550273489610000",
+              "median_over_105": true,
+              "count_over_105": 1
+            }
+          }
+        },
+        "tile": {
+          "count": 8,
+          "median_ratio": "25915489546442255111/25230062680265180500",
+          "median_over_105": false,
+          "count_over_105": 3,
+          "ratios": [
+            "349443197/327097750",
+            "3590635292/3525932375",
+            "32016267/30248401",
+            "3706527417/3577785958",
+            "1181347347/1168992472",
+            "1828563229/1828533396",
+            "231861831/217200581",
+            "3694804417/3659904750"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "221498168499112217/213307632755764750",
+              "median_over_105": false,
+              "count_over_105": 2
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "4279755298675879125/4182404851329308176",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          },
+          "by_launch_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "25915489546442255111/25230062680265180500",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "228938413292555467/221412532999609500",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          },
+          "by_launch_and_measurement_order": {
+            "numerator_first/numerator_first": {
+              "count": 2,
+              "median_ratio": "1597417208031183277/1531669120833419750",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_first/numerator_second": {
+              "count": 2,
+              "median_ratio": "4279755298675879125/4182404851329308176",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second/numerator_first": {
+              "count": 2,
+              "median_ratio": "113853927229399561/110620422808199592",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second/numerator_second": {
+              "count": 2,
+              "median_ratio": "994996411218499/957717287151450",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          }
+        }
+      }
+    },
+    "tile": {
+      "numerator": [
+        "C",
+        "post"
+      ],
+      "denominator": [
+        "C",
+        "control-tile"
+      ],
+      "metrics": {
+        "decode_7": {
+          "count": 8,
+          "median_ratio": "59084837125479919/59705045458909676",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "476511126/436764583",
+            "414277749/420397334",
+            "428514333/570336874",
+            "421792750/419021833",
+            "70568639/71010257",
+            "433750043/399998209",
+            "455582085/500657041",
+            "3317093/3373696"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "1396072119260183/1418292804126464",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "350467082650873569/335215965463794194",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_2_4": {
+          "count": 8,
+          "median_ratio": "32655489030104861/32810398088679000",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "209042584/190217249",
+            "179436707/179654292",
+            "184997959/236254416",
+            "90563708/91315375",
+            "186514207/185790167",
+            "190875043/167169834",
+            "192463250/213724583",
+            "29621007/30294611"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "10757506278598021/10885113781240824",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "18157790671964146/17369759423903375",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_1": {
+          "count": 8,
+          "median_ratio": "403953005865821/407454343988250",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "85572917/70941167",
+            "30292750/29583021",
+            "31298771/64628021",
+            "15341323/14778750",
+            "6603051/6886625",
+            "21413639/18801500",
+            "33763292/40807521",
+            "60258500/63497667"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "834256026144517/874569242007750",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "2419626807023/2222901345000",
+              "median_over_105": true,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_2": {
+          "count": 8,
+          "median_ratio": "7131836809569653/7243603873334972",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "83557167/69153541",
+            "60369583/60892667",
+            "62789917/110065875",
+            "58153917/59478458",
+            "57734708/61676459",
+            "61956667/54663375",
+            "64623000/81275333",
+            "59803208/60233375"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "7239002459332833/7511288159252306",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "40615244903369/38476843243500",
+              "median_over_105": true,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_3": {
+          "count": 8,
+          "median_ratio": "406267672694277/399543851783017",
+          "median_over_105": false,
+          "count_over_105": 3,
+          "ratios": [
+            "32920750/31215979",
+            "59251958/59112541",
+            "6970588/6759037",
+            "60645791/62957542",
+            "67935041/61535000",
+            "63121292/56289209",
+            "64286167/71315708",
+            "58761959/59190208"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "406267672694277/399543851783017",
+              "median_over_105": false,
+              "count_over_105": 1
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3965727239090889/3930562617927236",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_4": {
+          "count": 8,
+          "median_ratio": "441548304646408/437166272602125",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "59643917/58631750",
+            "29907583/29824542",
+            "9912125/10892868",
+            "31163854/30097375",
+            "30422229/31289354",
+            "32898542/28108625",
+            "63554083/61133542",
+            "59160875/62344083"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "3747751530645757/3901412165584764",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3817967846222993/3679918277304500",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_5": {
+          "count": 8,
+          "median_ratio": "132252606624509/130601620390482",
+          "median_over_105": false,
+          "count_over_105": 2,
+          "ratios": [
+            "20022236/19818639",
+            "19277778/21146347",
+            "59542541/61526750",
+            "62643416/58908041",
+            "61584917/60337750",
+            "60730667/56992542",
+            "65232417/70558708",
+            "3344375/3294919"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "401956374180429/405451315166500",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "1210488973315250/1167477198776199",
+              "median_over_105": false,
+              "count_over_105": 2
+            }
+          }
+        },
+        "decode_step_6": {
+          "count": 8,
+          "median_ratio": "2307637125607963/2354904869982000",
+          "median_over_105": false,
+          "count_over_105": 1,
+          "ratios": [
+            "61469083/57765083",
+            "58700750/59487167",
+            "59699375/64561083",
+            "58544167/59949125",
+            "19259764/19707375",
+            "58705333/59746792",
+            "34565271/33767104",
+            "19242361/19930861"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "763080103289179/785569903599750",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "3804016110551/3792248381824",
+              "median_over_105": false,
+              "count_over_105": 1
+            }
+          }
+        },
+        "decode_step_7": {
+          "count": 8,
+          "median_ratio": "55164775488694/55735769135625",
+          "median_over_105": false,
+          "count_over_105": 0,
+          "ratios": [
+            "60359834/58385167",
+            "9620243/9775132",
+            "8810988/11248369",
+            "58112459/58418917",
+            "19368653/19610625",
+            "8456869/8526363",
+            "15307323/16806125",
+            "29363125/28672771"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "377990117619071/383392895955000",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "494764524223745/498100892408871",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        },
+        "tile": {
+          "count": 8,
+          "median_ratio": "356264419381305/537730074256928",
+          "median_over_105": false,
+          "count_over_105": 0,
+          "ratios": [
+            "2908951541/3603390416",
+            "2325470833/3601382542",
+            "284703213/402217801",
+            "2346692083/3580634875",
+            "2355130333/3657422166",
+            "602024573/908991146",
+            "2744507/4140976",
+            "2456561917/3551213042"
+          ],
+          "by_measurement_order": {
+            "numerator_first": {
+              "count": 4,
+              "median_ratio": "2138157694020757125/3197319163095378191",
+              "median_over_105": false,
+              "count_over_105": 0
+            },
+            "numerator_second": {
+              "count": 4,
+              "median_ratio": "356264419381305/537730074256928",
+              "median_over_105": false,
+              "count_over_105": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
