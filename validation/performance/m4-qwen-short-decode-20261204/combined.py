@@ -33,7 +33,14 @@ if __name__ == "__main__":
     a = p.parse_args()
     comparison = driver(a.phase)
     if a.action == "build":
-        comparison.build(REVISION,a.builds.resolve())
+        builds = a.builds.resolve()
+        if a.phase == "http" and comparison.ARM_FILE.exists():
+            expected = comparison.configure()
+            comparison.http.build("B", REVISION, builds)
+            manifest = json.loads((builds / "B/http-build.json").read_bytes())
+            comparison.require(manifest == expected, "rebuilt executable differs from frozen HTTP manifest")
+        else:
+            comparison.build(REVISION, builds)
     elif a.action == "run":
         comparison.run(a.snapshot.resolve(),a.builds.resolve(),a.out.resolve())
     else:

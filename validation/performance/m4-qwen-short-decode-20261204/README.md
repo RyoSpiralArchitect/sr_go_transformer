@@ -53,4 +53,14 @@ python3 -B -S "$D/phase.py" run "$QWEN_SNAPSHOT" "$PHASE_BUILDS" "$TRACE_RUN" --
 python3 -B -S "$D/phase.py" score "$PHASE_BUILDS" "$TRACE_RUN"
 ~~~
 
-Use a separate output directory for the reversed trace. The fixed and ordinary collector help shows the build, run and score entry points for each candidate. The optional route probe takes the study directory, a writable scratch directory, the model snapshot and the combined fixed-KV run directory in that order.
+Use a separate output directory for the reversed trace. For ordinary confirmation, stage the unmodified A server under the new build directory using the historical HTTP builder. The combined builder validates the rebuilt B against the checked-in manifest.
+
+~~~sh
+PREVIOUS=validation/performance/m4-qwen-decode-control-20261204
+python3 -B -S "$PREVIOUS/long_http.py" build A "$HTTP_BUILDS"
+python3 -B -S "$D/combined.py" http build "$HTTP_BUILDS"
+python3 -B -S "$D/combined.py" http run "$QWEN_SNAPSHOT" "$HTTP_BUILDS" "$HTTP_RUN"
+python3 -B -S "$D/combined.py" http score "$HTTP_RUN"
+~~~
+
+The fixed-KV collector help shows the build, run and score entry points for each candidate. The optional route probe takes the study directory, a writable scratch directory, the model snapshot and the combined fixed-KV run directory in that order.
