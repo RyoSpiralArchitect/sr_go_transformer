@@ -1,0 +1,18 @@
+{
+  "endpoint": {
+    "kv_sha256": "2a0cac37ef44ba1f050f411e4f323397ecaf2a7f0a7e6d652de0bff760d6d82d",
+    "positions": [
+      1024
+    ],
+    "kv_bytes": 12582912,
+    "first_logits_sha256": "898825794b9bd66e0ed39ec2312b7b7ba9cb640e7e0e7c0c26032fc371e4e0e6",
+    "ids": [
+      1349
+    ]
+  },
+  "code": 0,
+  "memory": {
+    "free_percent": 59,
+    "swapouts": 0
+  }
+}
