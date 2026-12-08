@@ -329,6 +329,11 @@ four fixed workers, FP16 KV and an attention span of 1,024–2,047 positions.
 The [M4 streaming study](../validation/performance/m4-qwen-short-decode-20261204/README.md)
 records the timing, output checks and route witness.
 
+The Darwin arm64 Q8 head also computes four adjacent vocabulary logits per
+native call for one requested logit row of the Qwen2.5-0.5B head with four
+workers. The [Q8 head study](../validation/performance/m4-qwen-q8-single-20261208/README.md) verifies the output
+and measures seven cached forwards and ordinary HTTP response intervals.
+
 The [text-serving receipt](../validation/hf/smollm2-serving.json) records matching
 CLI, HTTP and two concurrent SSE outputs against Transformers for a raw prompt
 and a 37-token chat prompt, with eight generated tokens each. All four HTTP
