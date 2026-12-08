@@ -1,0 +1,11 @@
+{
+  "median_ns": {
+    "key": 14248734.0,
+    "softmax": 3316166.5,
+    "value": 1414765.0,
+    "joined_attention": 20695877.0,
+    "decode": 100449104.5
+  },
+  "samples": 8,
+  "journal_sha256": "8a4e657363d99e37cd7a13d3d6720ef6b8e7e5cd2cf5d0925ad8dc9972819669"
+}
