@@ -186,6 +186,7 @@ func TestQ8HeadFourNEONSelection(t *testing.T) {
 	for _, tc := range []struct{ rows, in, out, workers, want int }{
 		{2, 3072, 128256, 4, 4}, {1, 3072, 128256, 4, 2}, {3, 3072, 128256, 4, 2},
 		{2, 3072, 128256, 1, 2}, {2, 3072, 128256, 0, 2}, {2, 3072, 128256, 8, 2},
+		{1, 896, 151936, 4, 4}, {1, 896, 151936, 1, 2}, {1, 896, 151936, 0, 2},
 		{2, 896, 151936, 4, 2}, {2, 768, 50257, 4, 2},
 		{2, 3072, 128255, 4, 2}, {2, 3073, 128256, 4, 2},
 	} {
@@ -197,6 +198,51 @@ func TestQ8HeadFourNEONSelection(t *testing.T) {
 		if got := q8HeadOutputsPerDot(e, head, tc.rows); got != tc.want {
 			t.Errorf("%d rows, %d x %d head, %d workers: got %d outputs per dot, want %d",
 				tc.rows, tc.out, tc.in, tc.workers, got, tc.want)
+		}
+	}
+}
+
+func TestQ8HeadSingleFourNEONBits(t *testing.T) {
+	for _, width := range []int{64, 128, 896} {
+		groups := width / q8Block
+		x := make([]float32, width)
+		weights := make([]int8, 4*width)
+		scales := make([]float32, 4*groups)
+		for i := range weights {
+			weights[i] = int8(i*71 + i/width)
+		}
+		for i := range scales {
+			scales[i] = float32(i%13+1) / 53
+		}
+		for i := range x {
+			x[i] = float32(i%113-53) / 61
+		}
+		check := func() {
+			t.Helper()
+			got := [6]float32{0: 123, 5: -456}
+			var want [4]float32
+			for o := 0; o < 4; o += 2 {
+				want[o], want[o+1], _, _ = dotQ8HeadNEON(x, nil,
+					weights[o*width:(o+1)*width], weights[(o+1)*width:(o+2)*width],
+					scales[o*groups:(o+1)*groups], scales[(o+1)*groups:(o+2)*groups])
+			}
+			dotQ8HeadSingleFourNEON(x, weights, scales, (*[4]float32)(got[1:5]))
+			exactLinearBits(t, got[1:5], want[:])
+			if got[0] != 123 || got[5] != -456 {
+				t.Fatal("four-output tile wrote outside its destination")
+			}
+		}
+		x[0], x[1] = math.Float32frombits(1<<31), math.SmallestNonzeroFloat32
+		check()
+		if width == 128 {
+			clear(x)
+			clear(weights)
+			for o := 0; o < 4; o++ {
+				weights[o*width], weights[o*width+64] = 1, 1
+				scales[o*groups], scales[o*groups+1] = 1, 1-0x1p-23
+			}
+			x[0], x[64] = -1, 1+0x1p-23
+			check()
 		}
 	}
 }

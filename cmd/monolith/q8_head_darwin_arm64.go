@@ -17,10 +17,13 @@ func init() {
 //go:noinline
 func arm64MulAdd(a, b, c float32) float32 { return a*b + c }
 
-// Use four outputs only for the two-row Llama 3.2 3B geometry measured on M4.
+// Four-output tiles are selected for the measured Llama and Qwen head shapes.
 func q8HeadOutputsPerDot(e *kernelExecutor, head *Param, rows int) int {
-	if rows == 2 && e != nil && e.workers == 4 && head.Rows == 128256 && head.Cols == 3072 {
-		return 4
+	if e != nil && e.workers == 4 {
+		if rows == 2 && head.Rows == 128256 && head.Cols == 3072 ||
+			rows == 1 && head.Rows == 151936 && head.Cols == 896 {
+			return 4
+		}
 	}
 	return 2
 }
@@ -36,6 +39,13 @@ func linearQ8HeadNEON(e *kernelExecutor, y, x []float32, head *Param, rows int) 
 	}
 	e.parallel((out+31)/32, rows*in*out, func(lo, hi int) {
 		if outputsPerDot == 4 {
+			if x1 == nil {
+				for o, end := lo*32, hi*32; o < end; o += 4 {
+					dotQ8HeadSingleFourNEON(x0, head.Q8.Values[o*in:(o+4)*in],
+						head.Q8.Scales[o*groups:(o+4)*groups], (*[4]float32)(y[o:]))
+				}
+				return
+			}
 			for o, end := lo*32, hi*32; o < end; o += 4 {
 				weights := head.Q8.Values[o*in : (o+4)*in]
 				scales := head.Q8.Scales[o*groups : (o+4)*groups]
@@ -69,3 +79,9 @@ func dotQ8HeadNEON(x0, x1 []float32, w0, w1 []int8, s0, s1 []float32) (a00, a01,
 //
 //go:noescape
 func dotQ8HeadFourNEON(x0, x1 []float32, weights []int8, scales []float32, y0, y1 *[4]float32)
+
+// x covers complete 64-value blocks. Weights and scales contain four
+// consecutive vocabulary rows. The destination receives four logits.
+//
+//go:noescape
+func dotQ8HeadSingleFourNEON(x []float32, weights []int8, scales []float32, y *[4]float32)
