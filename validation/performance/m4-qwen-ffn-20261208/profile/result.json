@@ -1,0 +1,16 @@
+{
+  "exact": true,
+  "revision": "7c79cfb973009cb36fcb1eb5bffb1821fd7b24eb",
+  "sample_count": 8,
+  "median_ns": {
+    "total": 234318896.0,
+    "gate_up": 63515210.5,
+    "swiglu": 7136954.0,
+    "down": 37099166.5,
+    "head": 37239562.5,
+    "attention": 64671020.5,
+    "other": 24919682.5
+  },
+  "serial_swiglu_fraction": 0.03158282112291086,
+  "journal_sha256": "f1c5ff11d6b30dd54ca2e0f11f09791b67e15894caf88e4fcf6d214e79071e83"
+}
