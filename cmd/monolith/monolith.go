@@ -8115,28 +8115,8 @@ func (w *decodeWorkspace) projectQwenGateUpRange(lo, hi int) {
 	b := w.qwenBlock
 	gate := fp32Kernel{x: w.N, y: w.G, w: b.Gate, n: 1}
 	up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 1}
-	if q4QwenGateUpEightDot != nil {
-		linearQ4QwenGateUpEight(&gate, lo, hi)
-		linearQ4QwenGateUpEight(&up, lo, hi)
-		return
-	}
 	linearQ4Range(&gate, 38*lo, 38*hi)
 	linearQ4Range(&up, 38*lo, 38*hi)
-}
-
-var q4QwenGateUpEightDot func(x []float32, packed []byte, scales []float32, y *[8]float32)
-
-// The grouped Qwen route checks the native weights and the exact shape.
-// Each worker owns 38 complete 32-output tiles in both matrices.
-func linearQ4QwenGateUpEight(job *fp32Kernel, lo, hi int) {
-	const channelsPerWorker = 38 * 32
-	const packedPerChannel, blocksPerChannel = 896 / 2, 896 / q8Block
-	for output := lo * channelsPerWorker; output < hi*channelsPerWorker; output += 8 {
-		end := output + 8
-		packed := job.w.Q4.Values[output*packedPerChannel : end*packedPerChannel]
-		scales := job.w.Q4.Scales[output*blocksPerChannel : end*blocksPerChannel]
-		q4QwenGateUpEightDot(job.x, packed, scales, (*[8]float32)(job.y[output:end]))
-	}
 }
 
 type attentionKernel struct {
