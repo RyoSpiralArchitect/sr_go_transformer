@@ -8237,6 +8237,9 @@ type attentionScoreGroup interface{ [3][]float32 | [4][]float32 }
 // The Darwin arm64 kernel adds a value page to three or four 64-wide heads.
 var attentionSevenValuePage func(values *uint16, strideBytes, rows int, out, s0, s1, s2, s3 *float32)
 
+// Darwin arm64 can evaluate independent query heads in the lanes of one vector.
+var attentionSevenKeys func(q []float32, pages []*kvPage, base, stride int, s0, s1, s2, s3 []float32)
+
 // Each instantiation has a fixed storage width. The size comparison lets
 // the compiler select the conversion without a type switch in the dot loop.
 func attentionKVValue[T attentionKVWord](value T) float32 {
@@ -8342,26 +8345,34 @@ func attendSevenKVBlock[S attentionScoreGroup](q, out []float32, scores S, cache
 	base := layer*2*pageTokens*stride + head*hd
 	length := len(scores[0])
 	pages := cache.Pages[:(length+pageTokens-1)/pageTokens]
-	for pageIndex, page := range pages {
-		start := pageIndex * pageTokens
-		rows := min(pageTokens, length-start)
-		keys := page.F16[base:]
-		for row := 0; row < rows; row++ {
-			var d0, d1, d2, d3 float32
-			for j, stored := range (*[hd]uint16)(keys[row*stride:]) {
-				value := fromF16(stored)
-				d0 += q0[j] * value
-				d1 += q1[j] * value
-				d2 += q2[j] * value
-				if len(scores) == 4 {
-					d3 += q3[j] * value
+	if attentionSevenKeys != nil && length >= 1024 && length <= 2048 {
+		var s3 []float32
+		if len(scores) == 4 {
+			s3 = scores[len(scores)-1]
+		}
+		attentionSevenKeys(q, pages, base, stride, scores[0], scores[1], scores[2], s3)
+	} else {
+		for pageIndex, page := range pages {
+			start := pageIndex * pageTokens
+			rows := min(pageTokens, length-start)
+			keys := page.F16[base:]
+			for row := 0; row < rows; row++ {
+				var d0, d1, d2, d3 float32
+				for j, stored := range (*[hd]uint16)(keys[row*stride:]) {
+					value := fromF16(stored)
+					d0 += q0[j] * value
+					d1 += q1[j] * value
+					d2 += q2[j] * value
+					if len(scores) == 4 {
+						d3 += q3[j] * value
+					}
 				}
-			}
-			i := start + row
-			const scale = 1.0 / 8 // 1/sqrt(head dimension)
-			scores[0][i], scores[1][i], scores[2][i] = d0*scale, d1*scale, d2*scale
-			if len(scores) == 4 {
-				scores[len(scores)-1][i] = d3 * scale
+				i := start + row
+				const scale = 1.0 / 8 // 1/sqrt(head dimension)
+				scores[0][i], scores[1][i], scores[2][i] = d0*scale, d1*scale, d2*scale
+				if len(scores) == 4 {
+					scores[len(scores)-1][i] = d3 * scale
+				}
 			}
 		}
 	}
