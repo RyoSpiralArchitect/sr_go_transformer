@@ -8,6 +8,7 @@ func init() {
 	mode, explicit := os.LookupEnv("MONOLITH_Q4_FFN_NEON")
 	if !explicit && arm64FusedMulAdd {
 		q4AutoProjections = true
+		q4QwenGateUpEightDot = dotQ4GateUpEightNEON
 		q4FFNFourDot = dotQ4FFNFourNEON
 		mode = "all+attention"
 	}
@@ -40,3 +41,9 @@ func dotQ4FFNQuadNEON(x []float32, packed []byte, scales []float32) (a, b, c, d 
 //
 //go:noescape
 func dotQ4FFNFourNEON(x0, x1 []float32, packed []byte, scales []float32, y0, y1 *[4]float32)
+
+// The activation contains whole Q4 blocks. Eight weight rows and their
+// scales are contiguous, and the destination receives eight FP32 outputs.
+//
+//go:noescape
+func dotQ4GateUpEightNEON(x []float32, packed []byte, scales []float32, y *[8]float32)
