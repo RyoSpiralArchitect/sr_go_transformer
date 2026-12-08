@@ -8101,7 +8101,7 @@ func (w *decodeWorkspace) projectQwenQKVRange(lo, hi int) {
 }
 
 // Each worker finishes the same number of 32-output tiles from both matrices.
-// Apply the activation to each worker’s outputs before joining for Down.
+// The activation may overwrite Gate only after the projections have joined.
 func (w *decodeWorkspace) projectQwenGateUp(e *kernelExecutor, b *Block) {
 	if w.gateUpFn == nil {
 		w.gateUpFn = w.projectQwenGateUpRange
@@ -8117,14 +8117,6 @@ func (w *decodeWorkspace) projectQwenGateUpRange(lo, hi int) {
 	up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 1}
 	linearQ4Range(&gate, 38*lo, 38*hi)
 	linearQ4Range(&up, 38*lo, 38*hi)
-	start, end := 38*32*lo, 38*32*hi
-	swiGLUInPlace(w.G[start:end], w.U[start:end])
-}
-
-func swiGLUInPlace(gate, up []float32) {
-	for i, v := range gate {
-		gate[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * up[i]
-	}
 }
 
 type attentionKernel struct {
@@ -8882,20 +8874,25 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		} else {
 			linearIntoWithExecutor(executor, w.G, input, b.Gate, n)
 		}
-		// Fallback activations consume the joined projections.
+		// Gate values are dead after activation. Overwrite them only after
+		// the projections join, preserving each element's arithmetic order.
 		if m.Position != nil {
 			addBias(w.G, b.GateB)
 			for i, v := range w.G {
 				x := float64(v)
 				w.G[i] = float32(0.5 * x * (1 + math.Tanh(math.Sqrt(2/math.Pi)*(x+0.044715*x*x*x))))
 			}
-		} else if !groupGateUp {
-			if compactFFNBatch {
-				linearDecodeFFN(executor, w.U, input, b.Up, n, sessions)
-			} else {
-				linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+		} else {
+			if !groupGateUp {
+				if compactFFNBatch {
+					linearDecodeFFN(executor, w.U, input, b.Up, n, sessions)
+				} else {
+					linearIntoWithExecutor(executor, w.U, input, b.Up, n)
+				}
 			}
-			swiGLUInPlace(w.G, w.U)
+			for i, v := range w.G {
+				w.G[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * w.U[i]
+			}
 		}
 		if compactFFNBatch {
 			linearDecodeFFN(executor, w.Q, w.G, b.Down, n, sessions)

@@ -64,14 +64,22 @@ func TestQwenGateUpGroupedProjection(t *testing.T) {
 	executor := newKernelExecutor(4)
 	defer executor.close()
 	work.projectQwenGateUp(executor, &block)
-	wantGate, wantUp := make([]float32, hidden), make([]float32, hidden)
-	linearQ4Into(executor, wantGate, x, block.Gate, 1)
-	linearQ4Into(executor, wantUp, x, block.Up, 1)
-	for i, v := range wantGate {
-		wantGate[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * wantUp[i]
+	for _, projection := range []struct {
+		actual []float32
+		weight *Param
+	}{
+		{work.G, block.Gate},
+		{work.U, block.Up},
+	} {
+		want := make([]float32, hidden)
+		linearQ4Into(executor, want, x, projection.weight, 1)
+		for i, expected := range want {
+			if math.Float32bits(projection.actual[i]) != math.Float32bits(expected) {
+				t.Fatalf("%s row %d got %08x, want %08x", projection.weight.Name, i,
+					math.Float32bits(projection.actual[i]), math.Float32bits(expected))
+			}
+		}
 	}
-	exactLinearBits(t, work.G, wantGate)
-	exactLinearBits(t, work.U, wantUp)
 	if work.qwenBlock != nil {
 		t.Fatal("grouped projection retained a borrowed block")
 	}
