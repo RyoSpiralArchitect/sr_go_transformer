@@ -27,7 +27,9 @@ func TestSevenKVGroupsMatchPerHead(t *testing.T) {
 		convertAttentionFixtureToF16(cache)
 		for _, p := range cache.Pages {
 			// Include signed zero, subnormals and extreme finite FP16 data.
-			copy(p.F16[2*pageTokens*c.KVDim():], []uint16{0x8000, 0x0001, 0x03ff, 0x7bff})
+			edge := []uint16{0x8000, 0x0001, 0x03ff, 0x7bff}
+			copy(p.F16[2*pageTokens*c.KVDim():], edge)
+			copy(p.F16[3*pageTokens*c.KVDim():], edge)
 		}
 		w.rowCaches[row] = cache
 	}
