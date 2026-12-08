@@ -1,0 +1,7 @@
+# Qwen worker-side SwiGLU protocol
+
+Measure the released #113 runtime after loading the same archived FP16 KV at 1,024 prompt tokens. A separate diagnostic build brackets Gate/Up, SwiGLU, Down, attention and the vocabulary head. It replays the same seven exact decode inputs for one warmup and eight timing observations. Diagnostic times include worker joins and instrumentation overhead.
+
+The candidate applies the existing SwiGLU expression in the fixed-worker Gate/Up jobs of the existing Qwen singleton path. Each lane uses its own slice of Gate and stored Up. Down consumes the resulting vector after every worker joins. The model and route eligibility are those used in #112.
+
+Use the same fixed-KV and HTTP orders and exact acceptance conditions as #113. Isolated singleton decode needs a duration median at most 0.98, at least six of eight wins and both order medians at most one. The two-session control allows up to 1.05. Exact full logits, token IDs, final positions and FP16 KV are required. A passing fixed-KV screen triggers the ordinary eight-token SSE run. Check 128 and 1,024 prompt lengths for one session, with the released TTFT and post-first-token criteria. The latter requires a median of at most 0.98 with at least three of four wins and both order medians at most one for 1,024. The #111 responses must match exactly, and both phases require at least 30% free memory with no increase in swapouts. Preserve every attempted round.
