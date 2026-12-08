@@ -1,0 +1,590 @@
+{
+  "driver_sha256": "445985eec07bc802a8942f2846758ccd7208d1a7c25fed0ed5e610423e8ede25",
+  "fixed_journal_sha256": "a7fe1bc188dfcbe80a7f850733230bc168dbf839e533e2649ccf7f07b6a62e5e",
+  "observations": "Projection entry and native call sites observed in separate diagnostic processes",
+  "min_free_percent": 74,
+  "new_swapouts": 0,
+  "diagnostics": {
+    "A": {
+      "revision": "b972c56a130a5f39006709e110c0e331fa54093f",
+      "measured_binary_sha256": "b144d696f7bf7a30a4a2e18d661ef52c2e2732a353512ef9c5a0ddbfc2b73ae6",
+      "diagnostic_binary_sha256": "b1c1477aa0d941f15767a5fae007e1100284fafe8374d2d2c6161b9e3da4672c",
+      "instrumented_sources": {
+        "cmd/monolith/q8_head_darwin_arm64.go": "bbe434a8668506408ddb9000a08e28d4de60d8f6e980eb9ef5ea3e28f1022171",
+        "cmd/monolith/fixed_comparison_test.go": "5946271399471f5295d25ad80abb777fbe47919e549e2a5185ec0b552aa7c08e"
+      },
+      "resident": {
+        "format": "f16",
+        "instrumented": false,
+        "pid": 36701,
+        "ready": true,
+        "shape": [
+          24,
+          896,
+          14,
+          2,
+          64
+        ],
+        "workers": 4
+      }
+    },
+    "B": {
+      "revision": "0bb5bdd96354078f85b87db1d935770c36870e2e",
+      "measured_binary_sha256": "7b89726aebd569b42c930b96c31b8aae848ef7ed9fb49a024f06f085175ba6bb",
+      "diagnostic_binary_sha256": "bf24f85068c544ad51f2b8f2e3ff61b7c35182d88600eefafb25d1d19eca5792",
+      "instrumented_sources": {
+        "cmd/monolith/q8_head_darwin_arm64.go": "d4e0a4ceb92782ed25adf1a3fa541a5a05c533ca8c277ab29db34c84d4e96f1c",
+        "cmd/monolith/fixed_comparison_test.go": "5946271399471f5295d25ad80abb777fbe47919e549e2a5185ec0b552aa7c08e"
+      },
+      "resident": {
+        "format": "f16",
+        "instrumented": false,
+        "pid": 36733,
+        "ready": true,
+        "shape": [
+          24,
+          896,
+          14,
+          2,
+          64
+        ],
+        "workers": 4
+      }
+    }
+  },
+  "cells": {
+    "1024x1": {
+      "snapshot_sha256": "10951da16c5b902d134e9ab91770f2c743f9e31c5b428ba4553f214f810cec9a",
+      "signature": {
+        "logits": [
+          "898825794b9bd66e0ed39ec2312b7b7ba9cb640e7e0e7c0c26032fc371e4e0e6",
+          "8341503f13415c57c4cb2798e568e17a334360a0e7dafd5e90ca66c44341cdf8",
+          "b219ceab4f768d627238962af59974f640530e08a750bef6b37571b29940e0de",
+          "0d8ef31f904a908aef0dfa371ae79b71b9172c8ee321a759c1385b2fba9f34d7",
+          "fc430121bc6cf1098c24ff9904680d6d3da98eec5d0c83f3675d8031d7233300",
+          "d237dfe6f2c03165f5d2455a92621d67bde6efaf0cdad931a7571493ae03aedc",
+          "80d10eda70dd69dc67b94555827d0f5dd6362d12f2ca47548b4a6238f763044c",
+          "db7ab9819687f2887695bae63de56bd3955df83bbccc0b3c7719b6126f8479d3"
+        ],
+        "ids": [
+          [
+            1349
+          ],
+          [
+            13
+          ],
+          [
+            3216
+          ],
+          [
+            6602
+          ],
+          [
+            11
+          ],
+          [
+            1449
+          ],
+          [
+            2150
+          ],
+          [
+            12985
+          ]
+        ],
+        "positions": [
+          1031
+        ],
+        "kv_sha256": "ebfc7251adf8b1c8224a8bc2422f21bca02bb5cf471461e63388686e7fee6539",
+        "kv_bytes": 12976128
+      },
+      "arms": {
+        "A": [
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          }
+        ],
+        "B": [
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 0,
+              "single_row_four": 37984,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 1,
+                "outputs_per_dot": 4,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "1024x2": {
+      "snapshot_sha256": "717f3023adef66efa4e9002b57e99651ad4b734eaf8c2f78c0978b7218acf0da",
+      "signature": {
+        "logits": [
+          "4513fa7f9885583ee9ae56f4816f04c47da92e17d39f99c0cf566b334f14954a",
+          "7f6f1eecd0c785ecdf3d090958b7e7662fba65e60049efd0af6e14999e0d2707",
+          "944dec22dd6e590ea58a3c5d684dcdca95c864989e816fe760a2fa8c2e59f3bc",
+          "43e9d76fceccb0f832d72322d0b0fe55938b95f6276d8308000c9f0eeef4822e",
+          "7074870097bbc9fbaede4d45cdb6205bf1050af1c0e56d55d9fdc561fab2d6ec",
+          "bef80ae77d34c8f59204627b3abec08e8385e24d0b7eda2d240930f156ae0d50",
+          "ad20d2aa9e5878857e53d0c8ae13ebe8f7380242df2880d13495fad1a87f3efb",
+          "ae8d2f857970631ff2876324defb9c13fabb0c6864ac04a63a5b10da159e25c4"
+        ],
+        "ids": [
+          [
+            1349,
+            11
+          ],
+          [
+            13,
+            264
+          ],
+          [
+            3216,
+            9565
+          ],
+          [
+            6602,
+            3015
+          ],
+          [
+            11,
+            291
+          ],
+          [
+            1449,
+            279
+          ],
+          [
+            2150,
+            10779
+          ],
+          [
+            12985,
+            323
+          ]
+        ],
+        "positions": [
+          1031,
+          1031
+        ],
+        "kv_sha256": "6a7d183081380dd550c1abc76a81e043bb4a6f0c3655be50d0c50c35532960d9",
+        "kv_bytes": 25952256
+      },
+      "arms": {
+        "A": [
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          }
+        ],
+        "B": [
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          },
+          {
+            "native_call_site_visits": {
+              "pair": 75968,
+              "single_row_four": 0,
+              "two_row_four": 0
+            },
+            "projections": [
+              {
+                "rows": 2,
+                "outputs_per_dot": 2,
+                "vocab": 151936,
+                "width": 896
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
