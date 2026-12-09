@@ -1,0 +1,36 @@
+{
+  "A": {
+    "revision": "c4d980ca3c61255dc609031e97213f5820dbee51",
+    "go": "go version go1.27.1 darwin/arm64",
+    "sources": {
+      "cmd/monolith/monolith.go": "a273502a57d32a86da59a300e529dd06798beae393ae262d48d5fc970b9023a1",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/q8_head_darwin_arm64.go": "4756078e7489b2736c98e8551db5caf4f81bf88c809f193e61768ea2a166cf58",
+      "cmd/monolith/q8_head_darwin_arm64.s": "447a881d9aa1a490a48dcd8f6984a82bb15a3ea44e2a786e7176febe513a849d",
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+    },
+    "sha256": "3cdf01620bab92229a6a2d40325d779f267d574f759366e32df2b94bd0adaf1c"
+  },
+  "B": {
+    "revision": "f799c5162c37895ec2b1e2424084e28bdf1a25ad",
+    "go": "go version go1.27.1 darwin/arm64",
+    "sources": {
+      "cmd/monolith/attention_values_darwin_arm64.go": "447afadbe745a11a975d84bae521b5f7dc5a5cc0fb4c8a8e4ab33082d24f90f2",
+      "cmd/monolith/attention_values_darwin_arm64.s": "db8621077bf6e2995e13064b820ad5cbdbd6d4a1967ced645e4a9390c0348a2f",
+      "cmd/monolith/monolith.go": "19a00896a5dfde157d5e593415f5ddc79a1df85980fba1dfb4547404ee7f5afd",
+      "cmd/monolith/q4_ffn_darwin_arm64.go": "149023f8989efbdcce424990d9aaa92177146f31e4e3c6f301105dbbfcd166aa",
+      "cmd/monolith/q4_ffn_darwin_arm64.s": "e1ac2fe86eb0d91345282ffcb6c51699052e1c07b3fae9ead1ca35efca18e43e",
+      "cmd/monolith/q4_ffn_linux_amd64.go": "c09a0878886b18779fd74ae05e17b90c4346cedf169b9382e470b09e7f136a07",
+      "cmd/monolith/q4_ffn_linux_amd64.s": "1737ac2dec921d7bf897759eb2091ae3eb1e70e0d0ea97ad82802a4f2fecec2a",
+      "cmd/monolith/q8_head_darwin_arm64.go": "4756078e7489b2736c98e8551db5caf4f81bf88c809f193e61768ea2a166cf58",
+      "cmd/monolith/q8_head_darwin_arm64.s": "447a881d9aa1a490a48dcd8f6984a82bb15a3ea44e2a786e7176febe513a849d",
+      "go.mod": "8fd924c4124c93ce607d506cf677a5462ef233b3a776d0ba26d2a6fb3f498adf",
+      "go.sum": "8a0467c34198969fd6b4a4f0f41acfdaf433dc2a393db612c4d8121a60d1f66f"
+    },
+    "sha256": "3cf7840c38d745ca87761f255ebe6b7dee7e97b1ac33015526db8e38e74e017c"
+  }
+}

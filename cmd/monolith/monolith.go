@@ -8234,6 +8234,9 @@ const sharedKVHeadDim = 128
 type attentionKVWord interface{ float32 | uint16 }
 type attentionScoreGroup interface{ [3][]float32 | [4][]float32 }
 
+// The Darwin arm64 kernel adds a value page to three or four 64-wide heads.
+var attentionSevenValuePage func(values *uint16, strideBytes, rows int, out, s0, s1, s2, s3 *float32)
+
 // Each instantiation has a fixed storage width. The size comparison lets
 // the compiler select the conversion without a type switch in the dot loop.
 func attentionKVValue[T attentionKVWord](value T) float32 {
@@ -8366,6 +8369,19 @@ func attendSevenKVBlock[S attentionScoreGroup](q, out []float32, scores S, cache
 		attentionProbabilities(scores[i])
 	}
 	clear(out)
+	if attentionSevenValuePage != nil && length >= 1024 && length <= 2048 {
+		for pageIndex, page := range pages {
+			start := pageIndex * pageTokens
+			rows := min(pageTokens, length-start)
+			var s3 *float32
+			if len(scores) == 4 {
+				s3 = &scores[len(scores)-1][start]
+			}
+			attentionSevenValuePage(&page.F16[base+pageTokens*stride], 2*stride, rows, &out[0],
+				&scores[0][start], &scores[1][start], &scores[2][start], s3)
+		}
+		return
+	}
 	for pageIndex, page := range pages {
 		start := pageIndex * pageTokens
 		rows := min(pageTokens, length-start)
