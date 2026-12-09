@@ -1,0 +1,62 @@
+{
+  "revision": "7f8c0adaaa4ece48b89fb0291aa6dc6044f06b16",
+  "files": {
+    "config.json": "39fb36dc5416f445ebc4e71cb71fbcf6727e80a35836d8ba1a1474c318467b7a",
+    "tokenizer.json": "79e3e522635f3171300913bb421464a87de6222182a0570b9b2ccba2a964b2b4",
+    "tokenizer_config.json": "9823dcfdc1121869029da45192238e85cf44f0b232a6d9dc20e4fe6f4242a14e",
+    "model.safetensors.index.json": "0a57c30afc07c81610ae7fe013bea3b9d50365f9a8145ae98e8714220f3d7c7c",
+    "model-00001-of-00002.safetensors": "13cbd6d16e927a0c5bad54102514e6e18b4a47b3a6eb911e39d678d328d19f55",
+    "model-00002-of-00002.safetensors": "7b770216613ac5c34d7c54bdff1fa616bc4e338a9d0b20af6303e48c295ee23c"
+  },
+  "cases": {
+    "1": {
+      "128": {
+        "control_ms_per_call": 77.69135714285716,
+        "timed_ms_per_call": 76.0449492857143,
+        "timed_over_control": 0.978808352464284,
+        "stage_ms_per_call": {
+          "layer_projections": 56.99682821428571,
+          "attention": 4.460728857142858,
+          "output_projection": 12.999815357142857,
+          "other": 1.5767448571428582
+        }
+      },
+      "1024": {
+        "control_ms_per_call": 84.86555664285714,
+        "timed_ms_per_call": 83.7942292142857,
+        "timed_over_control": 0.9873761809743387,
+        "stage_ms_per_call": {
+          "layer_projections": 56.74624107142857,
+          "attention": 12.122235571428572,
+          "output_projection": 13.400883785714285,
+          "other": 1.517740142857146
+        }
+      }
+    },
+    "2": {
+      "128": {
+        "control_ms_per_call": 106.2284642857143,
+        "timed_ms_per_call": 106.056241,
+        "timed_over_control": 0.998378746347579,
+        "stage_ms_per_call": {
+          "layer_projections": 83.22691671428572,
+          "attention": 9.932818571428571,
+          "output_projection": 9.872062499999998,
+          "other": 3.011001571428575
+        }
+      },
+      "1024": {
+        "control_ms_per_call": 112.56314885714286,
+        "timed_ms_per_call": 113.90959814285713,
+        "timed_over_control": 1.0119617237025156,
+        "stage_ms_per_call": {
+          "layer_projections": 76.27647707142856,
+          "attention": 25.421833857142857,
+          "output_projection": 9.130080285714286,
+          "other": 3.03708792857142
+        }
+      }
+    }
+  },
+  "probe_sha256": "2834696683e0df014b4b42c0e87809588fb50646c049f58a5ed2046b0c128d93"
+}

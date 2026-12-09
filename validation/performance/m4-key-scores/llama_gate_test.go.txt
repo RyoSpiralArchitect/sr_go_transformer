@@ -1,0 +1,40 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"reflect"
+	"testing"
+)
+
+var trialGate bool
+var trialCalls int
+
+func trialProjectGateUp(e *kernelExecutor, w *decodeWorkspace, b *Block) {
+	trialCalls++
+	e.parallel(4, 2*8192*3072, func(lo, hi int) {
+		gate := fp32Kernel{x: w.N, y: w.G, w: b.Gate, n: 1}
+		up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 1}
+		linearQ4Range(&gate, 64*lo, 64*hi)
+		linearQ4Range(&up, 64*lo, 64*hi)
+	})
+}
+
+func trialGateReplay(t *testing.T, ctx context.Context, m *Model, e *kernelExecutor, w *decodeWorkspace, caches []*KVCache, logits []float32, ref contextSweepDecode) []map[string]any {
+	t.Helper()
+	defer func() { trialGate = false }()
+	var result []map[string]any
+	for _, candidate := range []bool{false, true, true, false, true, false, false, true} {
+		trialGate, trialCalls = candidate, 0
+		got, err := runContextSweepDecode(ctx, m, e, w, caches, logits, "")
+		if err != nil || got.Logits != ref.Logits || got.KV != ref.KV || !reflect.DeepEqual(got.IDs, ref.IDs) {
+			t.Fatalf("grouped Gate/Up replay diverged: %v", err)
+		}
+		if candidate && trialCalls != 7*len(m.Blocks) || !candidate && trialCalls != 0 {
+			t.Fatal("wrong grouped dispatch count")
+		}
+		result = append(result, map[string]any{"candidate": candidate, "calls": trialCalls, "decode": got})
+	}
+	return result
+}
