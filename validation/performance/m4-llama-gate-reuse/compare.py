@@ -43,6 +43,7 @@ def wait_for_memory():
 def collect(folder, model):
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "expected M4")
     require(all(probe.sha(model / name) == digest for name, digest in FILES.items()), "wrong model")
+    wait_for_memory()  # Avoid adding two residents during active swap.
     with ExitStack() as stack:
         residents = {arm: stack.enter_context(worker(folder, model, arm, "measure-" + arm)) for arm in "AB"}
         initial = wait_for_memory()
@@ -129,7 +130,8 @@ def score(folder):
             passed = middle <= Fraction(98, 100) and wins >= 6 and max(by_order.values()) < 1
         results[f"{prefix}x{sessions}"] = dict(median_ratio=float(middle), wins=wins, pairs=len(mixed),
                 by_order={k: float(v) for k, v in by_order.items()}, same_arm=controls, passed=passed)
-    require(not list(records), "trailing sample")
+    sentinel = object()
+    require(next(records, sentinel) is sentinel, "trailing sample")
     return dict(cells=results, exact=True, passed=all(x["passed"] for x in results.values()),
                 journal_sha256=probe.sha(journal))
 
