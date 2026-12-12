@@ -1,0 +1,33 @@
+{
+  "start_memory": {
+    "free_percent": 71,
+    "swapouts": 0
+  },
+  "end_memory": {
+    "free_percent": 71,
+    "swapouts": 0
+  },
+  "ready": {
+    "format": "f16",
+    "instrumented": false,
+    "pid": 39568,
+    "ready": true,
+    "shape": [
+      24,
+      896,
+      14,
+      2,
+      64
+    ],
+    "workers": 4
+  },
+  "canonical_digest": "10951da16c5b902d134e9ab91770f2c743f9e31c5b428ba4553f214f810cec9a",
+  "exact_parent": true,
+  "model": {
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+    "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+  }
+}

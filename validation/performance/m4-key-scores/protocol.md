@@ -1,0 +1,3 @@
+# Key score comparison on Apple M4
+
+Profile the #116 baseline over eight seven-step replays after one warmup from the canonical 1,024-token KV. Within each layer measure keys, softmax and values for the four-query subgroup of KV head zero, plus joined attention and complete decode wall time. If keys are the largest subgroup interval, test packing each query dimension across heads once per subgroup and vectorizing across heads with fused arithmetic in original dimension order. Use the same fixed-KV and ordinary HTTP gates, model, ordering and output checks as the value-pass study. Keep the first complete screen and select the candidate only if both stages pass.
