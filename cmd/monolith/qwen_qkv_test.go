@@ -44,7 +44,7 @@ func TestQwenQKVGroupedProjection(t *testing.T) {
 				}
 			}
 		}
-		if work.qwenBlock != nil {
+		if work.projectionBlock != nil {
 			t.Fatal("grouped projection retained a borrowed block")
 		}
 	}
@@ -63,7 +63,7 @@ func TestQwenGateUpGroupedProjection(t *testing.T) {
 	work := decodeWorkspace{N: x, G: make([]float32, hidden), U: make([]float32, hidden)}
 	executor := newKernelExecutor(4)
 	defer executor.close()
-	work.projectQwenGateUp(executor, &block)
+	work.projectGroupedGateUp(executor, &block)
 	for _, projection := range []struct {
 		actual []float32
 		weight *Param
@@ -80,7 +80,7 @@ func TestQwenGateUpGroupedProjection(t *testing.T) {
 			}
 		}
 	}
-	if work.qwenBlock != nil {
+	if work.projectionBlock != nil {
 		t.Fatal("grouped projection retained a borrowed block")
 	}
 }
