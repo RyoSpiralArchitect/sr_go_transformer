@@ -39,7 +39,7 @@ class ContextStageTests(unittest.TestCase):
                 instrument_context_sweep(source)
             self.assertIn('w.projectQwenQKV', modified[
                 modified.index('projectionStartQ = time.Now()'):modified.index('time.Since(projectionStartQ)')])
-            self.assertIn('w.projectQwenGateUp', modified[
+            self.assertIn('w.projectGroupedGateUp', modified[
                 modified.index('projectionStartGateUp = time.Now()'):modified.index('time.Since(projectionStartGateUp)')])
             self.assertEqual(modified.count('timing.LayerProjections.Calls += 2'), 1)
             _, legacy = split_grouped_qkv(original)
