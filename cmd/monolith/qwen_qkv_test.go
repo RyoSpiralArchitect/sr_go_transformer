@@ -84,3 +84,44 @@ func TestQwenGateUpGroupedProjection(t *testing.T) {
 		t.Fatal("grouped projection retained a borrowed block")
 	}
 }
+
+func TestLlamaGateUpGroupedProjection(t *testing.T) {
+	const dim, hidden = 3072, 8192
+	// Fill the packed matrices directly to avoid allocating two full FP32 copies.
+	weight := func(seed int) *Param {
+		q := &q4Weights{Values: make([]byte, hidden*dim/2), Scales: make([]float32, hidden*dim/q8Block)}
+		for i := range q.Values {
+			q.Values[i] = byte((i*seed+i/31)%15 | ((i/7+seed)%15)<<4)
+		}
+		for i := range q.Scales {
+			q.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		return &Param{Rows: hidden, Cols: dim, Q4: q}
+	}
+	a, b := weight(3), weight(11)
+	selectNativeQ4(true, a, b)
+	work := decodeWorkspace{N: make([]float32, dim), G: make([]float32, hidden), U: make([]float32, hidden)}
+	for i := range work.N {
+		work.N[i] = float32(i%23-11) / 16
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	wantA, wantB := make([]float32, hidden), make([]float32, hidden)
+	linearQ4Into(e, wantA, work.N, a, 1)
+	linearQ4Into(e, wantB, work.N, b, 1)
+	// Reuse the callback with a different block and swapped weights.
+	blocks := [2]Block{{Gate: a, Up: b}, {Gate: b, Up: a}}
+	for pass := range blocks {
+		work.projectGroupedGateUp(e, &blocks[pass])
+		if work.projectionBlock != nil {
+			t.Fatal("grouped projection retained a borrowed block")
+		}
+		for i := range work.G {
+			if math.Float32bits(work.G[i]) != math.Float32bits(wantA[i]) ||
+				math.Float32bits(work.U[i]) != math.Float32bits(wantB[i]) {
+				t.Fatalf("pass %d row %d differs from separate Gate/Up", pass, i)
+			}
+		}
+		wantA, wantB = wantB, wantA
+	}
+}
