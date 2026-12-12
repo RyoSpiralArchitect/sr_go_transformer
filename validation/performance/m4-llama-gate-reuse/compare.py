@@ -7,6 +7,7 @@ from fractions import Fraction
 import json
 from pathlib import Path
 from statistics import median
+import time
 
 from resident import BASE, CELLS, FILES, HERE, PREVIOUS, phase, prior, probe, require, worker
 
@@ -25,12 +26,28 @@ def load(folder, name):
     return json.loads((folder / name).read_bytes())
 
 
+def wait_for_memory():
+    # Wait outside the schedule. Once timing begins, any swap-out invalidates the run.
+    last = probe.memory()
+    for _ in range(60):
+        time.sleep(5)
+        current = probe.memory()
+        if current["swapouts"] == last["swapouts"] and min(
+            last["free_percent"], current["free_percent"]
+        ) >= phase.fixed.MIN_FREE_PERCENT:
+            return current
+        last = current
+    raise RuntimeError("insufficient memory headroom before measurement")
+
+
 def collect(folder, model):
+    require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "expected M4")
     require(all(probe.sha(model / name) == digest for name, digest in FILES.items()), "wrong model")
     with ExitStack() as stack:
         residents = {arm: stack.enter_context(worker(folder, model, arm, "measure-" + arm)) for arm in "AB"}
+        initial = wait_for_memory()
+        prior.save(folder / "initial.json", initial)
         journal = stack.enter_context((folder / "journal.jsonl").open("x", buffering=1))
-        initial = probe.memory()
         for sessions, prefix in CELLS:
             ref = reference(sessions, prefix)
             ids = list(zip(*ref["decode"]["token_ids"]))
@@ -57,6 +74,10 @@ def score(folder):
     a, b = load(folder, "A.json"), load(folder, "B.json")
     require(a["revision"] == BASE and b["revision"] == candidate and a["fixture_files"] == b["fixture_files"]
             and a["binary_sha256"] != b["binary_sha256"], "wrong builds")
+    require(a["go"] == b["go"] == prior.VERSION and
+            a["fixture_sha256"] == b["fixture_sha256"] == phase.fixed.fixture_sha(), "wrong fixture")
+    initial = load(folder, "initial.json")
+    phase.fixed.check_memory(initial, initial)
     journal = folder / "journal.jsonl"
     records = iter(map(json.loads, journal.read_bytes().splitlines()))
     results = {}
@@ -66,6 +87,12 @@ def score(folder):
         ref = reference(sessions, prefix)
         export = load(folder, f"export-{sessions}-{prefix}.json")
         require(ref["prompt_sha256"] == export["prepare"]["prompt_sha256"], "prompt drift")
+        endpoint, prep = export["endpoint"], export["prepare"]
+        require((prep["sessions"], prep["prefix"]) == (sessions, prefix)
+                and prep["positions"] == endpoint["positions"] == [prefix] * sessions
+                and prep["kv_sha256"] == endpoint["kv_sha256"]
+                and prep["first_logits_sha256"] == endpoint["first_logits_sha256"]
+                and endpoint["ids"] == [ids[0] for ids in ref["decode"]["token_ids"]], "wrong endpoint")
         expected = ref["decode"]
         signature = None
         ratios = {"AB": [], "BA": []}
@@ -76,6 +103,7 @@ def score(folder):
                 row = next(records)
                 require([row[k] for k in ("sessions", "prefix", "pair", "arm")] ==
                         [sessions, prefix, pair, arm], "schedule mismatch")
+                phase.fixed.check_memory(row["memory"], initial)
                 sample = row["sample"]
                 sig = sample["signature"]
                 if signature is None:
@@ -101,7 +129,7 @@ def score(folder):
             passed = middle <= Fraction(98, 100) and wins >= 6 and max(by_order.values()) < 1
         results[f"{prefix}x{sessions}"] = dict(median_ratio=float(middle), wins=wins, pairs=len(mixed),
                 by_order={k: float(v) for k, v in by_order.items()}, same_arm=controls, passed=passed)
-    require(next(records, None) is None, "trailing sample")
+    require(not list(records), "trailing sample")
     return dict(cells=results, exact=True, passed=all(x["passed"] for x in results.values()),
                 journal_sha256=probe.sha(journal))
 

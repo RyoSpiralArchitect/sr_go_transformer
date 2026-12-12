@@ -69,6 +69,10 @@ def prepare(folder, model):
     if not (folder / "A.json").exists():
         build(BASE, folder, "A")
     require(json.loads((folder / "A.json").read_bytes())["revision"] == BASE, "baseline differs")
+    candidate = (HERE / "candidate.txt").read_text().strip()
+    if not (folder / "B.json").exists():
+        build(candidate, folder, "B")
+    require(json.loads((folder / "B.json").read_bytes())["revision"] == candidate, "candidate differs")
     pending = []
     for sessions, prefix in CELLS:
         snapshot = snapshots / f"{sessions}-{prefix}.bin"
