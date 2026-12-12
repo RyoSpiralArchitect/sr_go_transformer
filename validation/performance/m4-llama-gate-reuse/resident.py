@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.parent / "m4-key-scores"
@@ -63,14 +64,30 @@ def worker(folder, model, arm, label):
 def prepare(folder, model):
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "expected M4")
     require(all(probe.sha(model / name) == digest for name, digest in FILES.items()), "wrong model")
-    (folder / "snapshots").mkdir()
-    build(BASE, folder, "A")
-    with worker(folder, model, "A", "builder") as child:
-        for sessions, prefix in CELLS:
+    snapshots = folder / "snapshots"
+    snapshots.mkdir(exist_ok=True)
+    if not (folder / "A.json").exists():
+        build(BASE, folder, "A")
+    require(json.loads((folder / "A.json").read_bytes())["revision"] == BASE, "baseline differs")
+    pending = []
+    for sessions, prefix in CELLS:
+        snapshot = snapshots / f"{sessions}-{prefix}.bin"
+        manifest = folder / f"export-{sessions}-{prefix}.json"
+        if manifest.exists():
+            expected = json.loads(manifest.read_bytes())["file_sha256"]
+            require(probe.sha(snapshot) == expected, "saved export differs")
+        else:
+            if snapshot.exists():
+                snapshot.rename(snapshot.with_suffix(f".incomplete-{time.time_ns()}"))
+            pending.append((sessions, prefix))
+    if not pending:
+        return
+    with worker(folder, model, "A", f"builder-{time.time_ns()}") as child:
+        for sessions, prefix in pending:
             req = dict(op="export", sessions=sessions, prefix=prefix)
             child.proc.stdin.write(json.dumps(req).encode() + b"\n")
             child.proc.stdin.flush()
-            result = child.receive(1800)
+            result = child.receive(5400)
             require(probe.sha(folder / "snapshots" / f"{sessions}-{prefix}.bin") == result["file_sha256"], "bad export")
             prior.save(folder / f"export-{sessions}-{prefix}.json", result)
             print("exported", sessions, prefix, flush=True)
