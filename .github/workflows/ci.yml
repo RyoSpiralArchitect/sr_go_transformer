@@ -126,6 +126,9 @@ jobs:
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-key-scores
+      - name: Check the Llama 3B Gate/Up comparison
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-llama-gate-reuse
       - name: Verify shipped sources when publishing a performance decision
         if: matrix.go == '1.22.x' && github.event_name != 'workflow_dispatch'
         env:
