@@ -1,0 +1,11 @@
+	if b.Gate.Rows == 8192 && b.Gate.Cols == 3072 {
+		// The initial four chunks are disjoint. All further claims share
+		// one cursor; the two projections always cover the same rows.
+		for lane := lo; lane < hi; lane++ {
+			for tile := 8 * lane; tile < 256; tile = int(atomic.AddUint32(&w.nextTile, 8)) - 8 {
+				linearQ4Range(&gate, tile, tile+8)
+				linearQ4Range(&up, tile, tile+8)
+			}
+		}
+		return
+	}
