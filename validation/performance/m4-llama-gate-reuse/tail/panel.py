@@ -19,10 +19,11 @@ PAIRS = ORDERS + tuple(order.translate(str.maketrans("AB", "BA")) for order in O
 PANELS = {"ordinary": ("AB", *PAIRS), "diagnostic": ("D",)*17}
 
 
-def collect(folder, model, name):
+def collect(folder, model, name, *, orders=None):
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "M4 required")
     require(all(probe.sha(model/key) == digest for key, digest in FILES.items()), "wrong model")
-    orders = PANELS[name]
+    if orders is None:
+        orders = PANELS[name]
     wait_for_memory()
     with ExitStack() as stack:
         residents = {}

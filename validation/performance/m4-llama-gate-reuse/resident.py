@@ -20,9 +20,11 @@ CELLS = ((1, 128), (1, 1024), (2, 1024))
 require, prior, probe = phase.require, phase.prior, phase.probe
 
 
-def build(revision, folder, arm, *, instrument=None):
+def build(revision, folder, arm, *, instrument=None, thread_clocks=False):
     binary = folder / arm
     env = probe.isolated_go_environment()
+    if thread_clocks:
+        env["CGO_ENABLED"] = "1"
     require(probe.command("go", "version", env=env) == prior.VERSION, "compiler mismatch")
     with phase.fixed.staged_sources(revision) as (src, record):
         fixture = src / "cmd/monolith/fixed_resident_test.go"

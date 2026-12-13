@@ -29,3 +29,23 @@ class LlamaTailStudy(unittest.TestCase):
         quiet = [r for r in rows if max(r["sample"]["ns"]) <= 100_000_000]
         self.assertTrue(quiet)
         self.assertEqual(diagnostic(quiet)["controls"]["over"], dict(count=0, Stream=None, Noop=None))
+
+
+class LlamaACStudy(unittest.TestCase):
+    def test_replay(self):
+        from ac.measurements import score as replay
+        results = replay()
+        self.assertEqual(results, load(HERE, "ac/result.json"))
+        self.assertTrue(results["ordinary"]["repeat"])
+        self.assertFalse(results["sharing"]["advance"])
+
+    def test_wrong_assignment(self):
+        from ac.measurements import read, validate_worker
+        st = read(HERE / "ac", "cpu")[0]["sample"]["Workers"][0]
+        st["Tiles"][0] -= 8
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            validate_worker(st, True)
+        st["Tiles"][1] += 8
+        validate_worker(st, False)
+        with self.assertRaisesRegex(ValueError, "fixed assignment"):
+            validate_worker(st, True)

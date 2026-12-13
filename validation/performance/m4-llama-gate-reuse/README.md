@@ -45,3 +45,5 @@ The builder resumes from verified completed exports. The standalone snapshot che
 Collection checks for at least 30% free memory and stable swap-out counters before loading the models and again before warmup. A new swap-out or a drop below the threshold during replay invalidates the comparison. Preserve any partial journal and use a fresh output directory for a new run.
 
 See the [singleton latency follow-up](tail/README.md) for the reversed-order crossover and separate worker timing diagnostics.
+
+The [AC power follow-up](ac/README.md) tests work sharing and compares thread CPU time with elapsed time.
