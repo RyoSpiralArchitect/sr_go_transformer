@@ -47,3 +47,5 @@ Collection checks for at least 30% free memory and stable swap-out counters befo
 See the [singleton latency follow-up](tail/README.md) for the reversed-order crossover and separate worker timing diagnostics.
 
 The [AC power follow-up](ac/README.md) tests work sharing and compares thread CPU time with elapsed time.
+
+The [hybrid comparison](hybrid/README.md) tests a fixed prefix and a shared final quarter of the work in one balanced three-way run.
