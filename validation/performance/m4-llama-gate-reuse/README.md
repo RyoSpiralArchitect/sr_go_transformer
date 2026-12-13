@@ -51,3 +51,5 @@ The [AC power follow-up](ac/README.md) tests work sharing and compares thread CP
 The [hybrid comparison](hybrid/README.md) tests a fixed prefix and a shared final quarter of the work in one balanced three-way run.
 
 The [adaptive comparison](adaptive/README.md) lets a finished worker take eight tiles from a peer that has yet to reserve its tail.
+
+The [AC launch crossover](crossover/README.md) tracks the late slowdown with worker clocks across all executor dispatches.

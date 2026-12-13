@@ -1,0 +1,51 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"github.com/RyoSpiralArchitect/sr_go_tranformer/internal/threadclock"
+	"time"
+)
+
+type callback struct {
+	start, end time.Time
+	cpu        int64
+	_          [80]byte
+}
+
+func (c *callback) measure(job kernelJob) {
+	c.start = time.Now()
+	before := threadclock.Now()
+	job.fn(job.lo, job.hi)
+	after := threadclock.Now()
+	c.end = time.Now()
+	if before < 0 || after < before {
+		panic("thread clock")
+	}
+	c.cpu = after - before
+}
+
+type span struct {
+	Calls, Jobs, Start, CPU, Residual, Join, AllCPU int64
+}
+type traceStep struct{ Gate, Other span }
+
+func (s *span) add(begin, end time.Time, lanes []callback) {
+	last := &lanes[0]
+	for i := range lanes {
+		lane := &lanes[i]
+		if lane.start.Before(begin) || lane.end.After(end) {
+			panic("invalid callback interval")
+		}
+		if lane.end.After(last.end) {
+			last = lane
+		}
+		s.AllCPU += lane.cpu
+	}
+	s.Calls++
+	s.Jobs += int64(len(lanes))
+	s.Start += last.start.Sub(begin).Nanoseconds()
+	s.CPU += last.cpu
+	s.Residual += last.end.Sub(last.start).Nanoseconds() - last.cpu
+	s.Join += end.Sub(last.end).Nanoseconds()
+}
