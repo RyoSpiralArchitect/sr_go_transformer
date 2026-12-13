@@ -20,7 +20,7 @@ CELLS = ((1, 128), (1, 1024), (2, 1024))
 require, prior, probe = phase.require, phase.prior, phase.probe
 
 
-def build(revision, folder, arm):
+def build(revision, folder, arm, *, instrument=None):
     binary = folder / arm
     env = probe.isolated_go_environment()
     require(probe.command("go", "version", env=env) == prior.VERSION, "compiler mismatch")
@@ -35,6 +35,8 @@ def build(revision, folder, arm):
         fixture.write_text(text)
         fixture = src / phase.FIXTURE
         fixture.write_text(phase.replace(fixture.read_text(), "req.Prefix != 4096", "req.Prefix != 128"))
+        if instrument is not None:
+            record["diagnostic"] = instrument(src)
         record["fixture_files"] = {p.name: probe.sha(p) for p in fixture.parent.glob("fixed*test.go")}
         record.pop("compiled_sha256")
         subprocess.run(["go", "test", "-c", "-trimpath", "-buildvcs=false", "-o", binary,

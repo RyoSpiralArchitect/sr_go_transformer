@@ -43,3 +43,5 @@ python3 -B -S -m unittest discover -s "$D"
 The builder resumes from verified completed exports. The standalone snapshot check reconstructs the live KV digest in token order, checks the first logits and compares greedy IDs with the earlier run. It requires neither model weights nor a running Go process.
 
 Collection checks for at least 30% free memory and stable swap-out counters before loading the models and again before warmup. A new swap-out or a drop below the threshold during replay invalidates the comparison. Preserve any partial journal and use a fresh output directory for a new run.
+
+See the [singleton latency follow-up](tail/README.md) for the reversed-order crossover and separate worker timing diagnostics.

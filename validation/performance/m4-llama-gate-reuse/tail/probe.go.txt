@@ -1,0 +1,101 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"syscall"
+	"time"
+)
+
+type laneClock struct {
+	start, end time.Time
+	_          [80]byte
+}
+
+type joinStats struct {
+	Calls, UntilStart, Body, Return, FirstStart, Longest, Spread, Mean, MaxJoin int64
+}
+
+type stepStats struct {
+	All, Gate                           joinStats
+	CPU, Voluntary, Involuntary, Faults int64
+	GC                                  uint32
+}
+
+func (s *joinStats) add(begin, end time.Time, lanes []laneClock) {
+	first, last := lanes[0].start, lanes[0]
+	minBody, maxBody, sum := int64(1<<62), int64(0), int64(0)
+	for _, lane := range lanes {
+		if lane.start.Before(first) {
+			first = lane.start
+		}
+		if lane.end.After(last.end) {
+			last = lane
+		}
+		body := lane.end.Sub(lane.start).Nanoseconds()
+		minBody, maxBody = min(minBody, body), max(maxBody, body)
+		sum += body
+	}
+	s.Calls++
+	s.UntilStart += last.start.Sub(begin).Nanoseconds()
+	s.Body += last.end.Sub(last.start).Nanoseconds()
+	s.Return += end.Sub(last.end).Nanoseconds()
+	s.FirstStart += first.Sub(begin).Nanoseconds()
+	s.Longest += maxBody
+	s.Spread += maxBody - minBody
+	s.Mean += sum / int64(len(lanes))
+	s.MaxJoin = max(s.MaxJoin, end.Sub(begin).Nanoseconds())
+}
+
+func readUsage() syscall.Rusage {
+	var usage syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &usage); err != nil {
+		panic(err)
+	}
+	return usage
+}
+
+func (s *stepStats) finish(before, after syscall.Rusage, gc uint32) {
+	s.CPU = after.Utime.Nano() + after.Stime.Nano() - before.Utime.Nano() - before.Stime.Nano()
+	s.Voluntary = after.Nvcsw - before.Nvcsw
+	s.Involuntary = after.Nivcsw - before.Nivcsw
+	s.Faults = after.Majflt - before.Majflt
+	s.GC = gc
+}
+
+var readData []uint64
+var readResult [4]uint64
+
+func streamRange(lo, hi int) {
+	for lane := lo; lane < hi; lane++ {
+		var sum uint64
+		width := len(readData) / 4
+		for _, word := range readData[lane*width : (lane+1)*width] {
+			sum += word
+		}
+		readResult[lane] = sum
+	}
+}
+
+func controls(e *kernelExecutor) (int64, int64) {
+	if readData == nil {
+		readData = make([]uint64, 8<<20)
+		for i := range readData {
+			readData[i] = uint64(i)
+		}
+	}
+	begin := time.Now()
+	for i := 0; i < 128; i++ {
+		e.parallel(4, 131072, func(int, int) {})
+	}
+	noop := time.Since(begin).Nanoseconds()
+	readResult = [4]uint64{}
+	begin = time.Now()
+	e.parallel(4, len(readData), streamRange)
+	elapsed := time.Since(begin).Nanoseconds()
+	n := uint64(len(readData))
+	if readResult[0]+readResult[1]+readResult[2]+readResult[3] != n*(n-1)/2 {
+		panic("read control mismatch")
+	}
+	return noop, elapsed
+}
