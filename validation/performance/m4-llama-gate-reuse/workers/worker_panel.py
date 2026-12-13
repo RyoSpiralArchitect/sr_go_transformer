@@ -10,17 +10,27 @@ import time
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from crossover.panel import END, FILES, PARENT, SIG, check, load, probe, require, wait_for_memory, worker
+from crossover.panel import END, FILES, PARENT, SIG, AC, phase, load, probe, require, wait_for_memory, worker
 from hybrid.hybrid_panel import SETS
 
 PANELS = {
     "trace": {"first": ["W"]*13, "second": ["W"]*13},
+    "witness": {"counts": ["V"]*7},
     "trial": {name: [s.translate(str.maketrans("BCH", "BEU")) for s in orders]
               for name, orders in SETS.items()},
 }
 
 
-def run(folder, model, panel):
+BATTERY = "Now drawing from 'Battery Power'"
+
+
+def check(row, initial, expected):
+    require(expected in (AC, BATTERY) and row["power"] == expected and row["low_power"] == 0, "power drift")
+    phase.fixed.check_memory(row["memory"], initial)
+
+
+def run(folder, model, panel, expected):
+    require(panel != "trace" or expected == AC, "trace requires AC")
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "wrong CPU")
     require(all(probe.sha(model/k) == v for k, v in FILES.items()), "model drift")
     initial = wait_for_memory()
@@ -32,7 +42,7 @@ def run(folder, model, panel):
             row = dict(event=event, name=name, offset=time.monotonic_ns()-start, memory=probe.memory(),
                        power=power, low_power=int(mode[1]) if mode else None, **kw)
             print(json.dumps(row, separators=(",", ":")), file=out)
-            check(row, initial)
+            check(row, initial, expected)
 
         for name, orders in PANELS[panel].items():
             save("before", initial=initial)
@@ -60,4 +70,4 @@ def run(folder, model, panel):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3])
+    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3], BATTERY if sys.argv[4:] == ["--battery"] else AC)
