@@ -53,3 +53,5 @@ The [hybrid comparison](hybrid/README.md) tests a fixed prefix and a shared fina
 The [adaptive comparison](adaptive/README.md) lets a finished worker take eight tiles from a peer that has yet to reserve its tail.
 
 The [AC launch crossover](crossover/README.md) tracks the late slowdown with worker clocks across all executor dispatches.
+
+The [worker study](workers/README.md) visualizes CPU time by executor worker and output range and compares a speed-dependent unequal split with two equal controls.
