@@ -12,7 +12,7 @@ else:
     from paired import END, HERE, RUNS, check, load, probe, require, schedule, validate
 
 
-def read(rows):
+def read(rows,*,sequence=schedule,verify=validate):
     stream = iter(rows)
     start = next(stream)
     power = load(HERE.parent,"result.json")["environment"]["power"]
@@ -47,10 +47,10 @@ def read(rows):
         while last-ready["offset"] < 10_000_000_000:
             take("stable",tag)
         samples[tag] = []
-        for kind,pair,arm,key in schedule(tag):
+        for kind,pair,arm,key in sequence(tag):
             row = take("sample",tag)
             require((row["kind"],row["pair"],row["arm"],row["key"])==(kind,pair,arm,key), "order drift")
-            validate(tag[0],arm,key,row["sample"])
+            verify(tag[0],arm,key,row["sample"])
             samples[tag].append(row)
         require(take("after",tag)["parent"]==END["endpoint"], "changed parent")
     require(next(stream,None) is None,"trailing records")

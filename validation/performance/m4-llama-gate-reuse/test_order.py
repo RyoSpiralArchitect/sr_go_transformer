@@ -163,3 +163,48 @@ class DeliveryFollowup(unittest.TestCase):
 
     def test_follow_up(self):
         self.assertEqual(evaluate.score(),load(paired.HERE,"result.json"))
+
+
+with patch.object(sys, "path", sys.path.copy()):
+    from order.tilt import shift, score_shift
+
+
+class ShiftTest(unittest.TestCase):
+    def test_schedule(self):
+        for tag in paired.RUNS:
+            seq = list(shift.schedule(tag))
+            self.assertEqual(len(seq),45)
+            orders = Counter()
+            for group in range(1,16):
+                orders["".join(arm for _,g,arm,_ in seq if group==g)] += 1
+            expected = Counter({"".join(p):2 for p in permutations("BRS")})
+            expected.update(("BB","SS","RR"))
+            self.assertEqual(orders,expected)
+
+    def test_wrong_tiles(self):
+        layer = [[i,i,0,10,10+i] for i in range(4)]
+        s = dict(signature=SIG,ns=[1000]*7,Trace=[[layer]*28]*7,Joined=[[20]*28]*7,
+                 Assigned=[[[63,65,63,65]]*28]*7)
+        shift.validate("G","S","I",s)
+        with self.assertRaisesRegex(ValueError,"tile"):
+            shift.validate("G","R","I",s)
+        with self.assertRaisesRegex(ValueError,"tile"):
+            shift.validate("G","B","I",s)
+
+    def test_sign(self):
+        times = dict(B=110,R=115,S=100)
+        groups = {}
+        for tag in ("T1","T2"):
+            groups[tag] = [dict(kind=kind,pair=i,arm=arm,sample=dict(ns=[times[arm] if kind=="mixed" else 1]*7))
+                           for kind,i,arm,_ in shift.schedule(tag)]
+        stats = score_shift.summarize(groups,"T")
+        for arm in "BR":
+            metric = stats["comparisons"][arm]["metrics"]["maximum"]
+            self.assertEqual(metric["ratio"],100/times[arm])
+            self.assertEqual(metric["wins"],24)
+        self.assertTrue(stats["criteria_met"])
+
+    def test_archive(self):
+        result = score_shift.score()
+        self.assertEqual(result,load(shift.HERE,"result.json"))
+        self.assertEqual(result["environment"]["replays"],180)

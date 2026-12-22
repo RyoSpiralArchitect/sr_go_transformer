@@ -45,7 +45,11 @@ def validate(mode,arm,key,s):
                         "worker or duration drift")
 
 
-def run(folder,model):
+def request(arm,key):
+    return dict(orders=plan(key), caller=arm=="A")
+
+
+def run(folder,model,*,home=HERE,sequence=schedule,verify=validate,fields=request):
     require(probe.command("/usr/sbin/sysctl","-n","machdep.cpu.brand_string")=="Apple M4","wrong CPU")
     require(all(probe.sha(model/name)==sha for name,sha in FILES.items()),"model drift")
     power = load(HERE.parent,"result.json")["environment"]["power"]
@@ -72,16 +76,16 @@ def run(folder,model):
         for tag in RUNS:
             mode = tag[0]
             print("loading",tag,flush=True)
-            require(load(folder,mode+".json")==load(HERE,mode+".json"),"manifest drift")
+            require(load(folder,mode+".json")==load(home,mode+".json"),"manifest drift")
             save("load",run=tag)
             with worker(folder,model,mode,tag) as child:
                 loaded = child.request("load",sessions=1,prefix=1024,ids=SIG["ids"])
                 require(loaded==dict(endpoint=END["endpoint"],file_sha256=END["file_sha256"]),"KV drift")
                 stable(save("ready",run=tag,loaded=loaded),10,tag)
-                for kind,i,arm,key in schedule(tag):
-                    s = child.request("decode", orders=plan(key), caller=arm=="A")
+                for kind,i,arm,key in sequence(tag):
+                    s = child.request("decode", **fields(arm,key))
                     save("sample",run=tag,kind=kind,pair=i,arm=arm,key=key,sample=s)
-                    validate(mode,arm,key,s)
+                    verify(mode,arm,key,s)
                 parent = child.request("verify")
                 require(parent==END["endpoint"],"changed parent")
             save("after",run=tag,parent=parent)
