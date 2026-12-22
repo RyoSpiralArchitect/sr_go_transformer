@@ -1,7 +1,6 @@
 # Copyright 2026 RyoSpiralArchitect
 # SPDX-License-Identifier: Apache-2.0
 """Replay the order crossover and split finishing times by actual range and send index."""
-from collections import Counter
 from fractions import Fraction
 import gzip
 import json
@@ -86,9 +85,23 @@ def breakdown(steps, cpu):
         by_position["cpu"] = [0]*4
     by_range = {k:[0]*4 for k in by_position}
     ties = 0
+    latest = {k:dict(position02=0, range02=0, unique=0, same_as_finish=0)
+              for k in by_position}
+    distinct = 0
     for ns, layers in steps:
         for jobs in layers:
             k = finish(jobs)
+            distinct += len({job[1] for job in jobs}) == 4
+            # Supplement the prespecified last-finish share with unique extrema.
+            for field, counts_for in latest.items():
+                values = [j[4]-j[3] if field == "start" else j[{"cpu":2,"wall":3,"finish":4}[field]]
+                          for j in jobs]
+                if values.count(max(values)) == 1:
+                    pos = values.index(max(values))
+                    counts_for["unique"] += 1
+                    counts_for["position02"] += int(pos in (0,2))
+                    counts_for["range02"] += int(jobs[pos][0] in (0,2))
+                    counts_for["same_as_finish"] += int(pos == k)
             idx, wid, _, _, end = jobs[k]
             ties += sum(job[4] == end for job in jobs) > 1
             winners["position"][k] += 1
@@ -103,7 +116,7 @@ def breakdown(steps, cpu):
                     by_range[key][region] += values[key]
     require(all(v == n//4 for row in counts for v in row), "unbalanced position and range")
     out = dict(steps=len(steps), median_ns=median(ns for ns,_ in steps), calls=n,
-               ties=ties, last=winners, cell_count=n//4, cell_last=last)
+               ties=ties, last=winners, unique_extrema=latest, distinct_workers=distinct, cell_count=n//4, cell_last=last)
     for axis, totals in (("position",by_position),("range",by_range)):
         hits = winners[axis]
         out[axis] = dict(share02=(hits[0]+hits[2])/n,

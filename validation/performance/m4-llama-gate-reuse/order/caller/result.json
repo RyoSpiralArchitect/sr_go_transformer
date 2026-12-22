@@ -1,0 +1,182 @@
+{
+  "environment": {
+    "replays": 120,
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 37,
+    "initial_swapouts": 197812,
+    "loading_swapouts": {
+      "G1": 0,
+      "T1": 0,
+      "T2": 0,
+      "G2": 0
+    },
+    "final_swapouts": 197812
+  },
+  "ordinary": {
+    "arms": {
+      "Q": {
+        "steps": 168,
+        "median_ns": 87803187.5,
+        "worst_ns": 119428542,
+        "over100": 18
+      },
+      "A": {
+        "steps": 168,
+        "median_ns": 88745479.5,
+        "worst_ns": 275303083,
+        "over100": 23
+      }
+    },
+    "controls": [
+      {
+        "run": "T1",
+        "arm": "Q",
+        "ratio": 1.2213176587173311
+      },
+      {
+        "run": "T1",
+        "arm": "A",
+        "ratio": 1.0317434569690997
+      },
+      {
+        "run": "T2",
+        "arm": "Q",
+        "ratio": 0.9961675474189235
+      },
+      {
+        "run": "T2",
+        "arm": "A",
+        "ratio": 1.2052079512127754
+      }
+    ],
+    "typical": {
+      "ratio": 1.0175672736574914,
+      "wins": 10,
+      "strata": {
+        "first": 1.0205271362863657,
+        "second": 1.0125884741114277,
+        "before": 0.996664411150907,
+        "after": 1.0195993908216505
+      }
+    },
+    "total": {
+      "ratio": 1.0047124986164857,
+      "wins": 11,
+      "strata": {
+        "first": 1.0264446630556527,
+        "second": 1.0003052468053308,
+        "before": 0.9982541720983232,
+        "after": 1.0084966228866017
+      }
+    },
+    "maximum": {
+      "ratio": 1.024299692584461,
+      "wins": 10,
+      "strata": {
+        "first": 1.0393596059070762,
+        "second": 0.9855651330262866,
+        "before": 1.01946543179323,
+        "after": 1.024922710824671
+      }
+    },
+    "criteria_met": false
+  },
+  "diagnostic": {
+    "arms": {
+      "Q": {
+        "steps": 168,
+        "median_ns": 86234416.5,
+        "worst_ns": 107900958,
+        "over100": 3,
+        "trace": {
+          "latest_start": 85972612,
+          "dispatch": 4478115862,
+          "join": 6991847,
+          "calls": 4704,
+          "fourth_last": 688,
+          "tied": 0,
+          "fourth_wall": 4120969728,
+          "other_wall": 12439895991
+        }
+      },
+      "A": {
+        "steps": 168,
+        "median_ns": 86502521.0,
+        "worst_ns": 201283667,
+        "over100": 7,
+        "trace": {
+          "latest_start": 143798715,
+          "dispatch": 4581461637,
+          "join": 6178029,
+          "calls": 4704,
+          "fourth_last": 656,
+          "tied": 1,
+          "fourth_wall": 4146304536,
+          "other_wall": 12542554222
+        }
+      }
+    },
+    "controls": [
+      {
+        "run": "G1",
+        "arm": "Q",
+        "ratio": 1.0232978145829597
+      },
+      {
+        "run": "G1",
+        "arm": "A",
+        "ratio": 1.0191178381775547
+      },
+      {
+        "run": "G2",
+        "arm": "Q",
+        "ratio": 1.0235412033389182
+      },
+      {
+        "run": "G2",
+        "arm": "A",
+        "ratio": 1.0693651167457905
+      }
+    ],
+    "latest_start": {
+      "ratio": 1.4584475247271782,
+      "wins": 1,
+      "strata": {
+        "first": 1.4513277539891543,
+        "second": 1.4966376627688804,
+        "before": 1.4584475247271782,
+        "after": 1.4607970705619089
+      }
+    },
+    "dispatch": {
+      "ratio": 1.01737910555715,
+      "wins": 6,
+      "strata": {
+        "first": 1.01737910555715,
+        "second": 1.0310370534040225,
+        "before": 1.0140845888201258,
+        "after": 1.017567354884008
+      }
+    },
+    "join": {
+      "ratio": 0.880117343493011,
+      "wins": 22,
+      "strata": {
+        "first": 0.8550760525285138,
+        "second": 0.9042345868319117,
+        "before": 0.9008283677372578,
+        "after": 0.8583717019188958
+      }
+    }
+  },
+  "binaries": {
+    "G": "adebdda48b42db8768eeb6e601d1ec08f81bca91d10c7b5b635cb7b6eeabf502",
+    "T": "9af1d986b0662785a481b9e0a9c85ef95e1d8033e95b516cae533a0a5cd0ecc9"
+  },
+  "journal": "57851a197cc9e78568c84a72616980dee05837037c84ffa4f1c38540ced541be",
+  "sources": {
+    "protocol.md": "9d6adec4f882f892d6512039db45d0c79d0ba6d156c355e294d9181ce874338f",
+    "build_pair.py": "7bf0cbb18941fbab9e72eb521d49e8508ef87e9fffa9ac125ea4b2773e821eb0",
+    "paired.py": "531df840fff66e83d61403c25f8db9c011f47561357ef4ce90b3758a4b871162"
+  }
+}

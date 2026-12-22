@@ -91,7 +91,7 @@ def overlay(src, mode):
     return dict(mode=mode, files={p.name:probe.sha(p) for p in paths})
 
 
-def race(src, mode):
+def race(src, mode, caller=False):
     target = src/TEST
     saved = target.read_bytes()
     source = subprocess.check_output(["git","show",TEST_REF+":"+TEST], cwd=PARENT, text=True)
@@ -127,6 +127,9 @@ def race(src, mode):
           }
         }
         e.plan=nil""")
+    if caller:
+        text = replace(text, "TRACE", "TRACE\nfor _,direct := range []bool{false,true} { e.caller = direct")
+        text = replace(text, "e.plan=nil", "}\n e.plan=nil")
     target.write_text(replace(text,"TRACE","" if mode == "N" else "e.trace = new(gateTrace)"))
     try:
         subprocess.run(["go","test","-race","-count=1","-run","Test(Qwen|Llama).*GroupedProjection",

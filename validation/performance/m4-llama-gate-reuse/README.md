@@ -55,3 +55,5 @@ The [adaptive comparison](adaptive/README.md) lets a finished worker take eight 
 The [AC launch crossover](crossover/README.md) tracks the late slowdown with worker clocks across all executor dispatches.
 
 The [worker study](workers/README.md) visualizes CPU time by executor worker and output range and compares a speed-dependent unequal split with two equal controls.
+
+The [send-order crossover](order/README.md) separates physical output ranges from queue positions and tests direct caller participation.
