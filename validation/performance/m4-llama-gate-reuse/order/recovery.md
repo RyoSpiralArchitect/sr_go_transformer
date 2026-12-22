@@ -1,0 +1,5 @@
+# Separate model loading from replay
+
+The first attempt stopped on the first load, before any decode. The [preflight](preflight.jsonl) recorded 192,440 swap-outs before load and 197,812 after load. The initial criterion covering the full process lifetime failed.
+
+Restart the full six-process schedule with the same binaries and order plan. Retain the 30-second source and memory preflight. At each process boundary record the swap-out counter separately. Follow the parent study’s distinction between model loading and inference. Record the value after loading, then require ten seconds of unchanged swap-outs before the warmup. Require that counter to stay unchanged from the loaded sample to the end of the process, including warmup, controls, measurements, parent verification and shutdown. Power and 30% minimum free memory apply throughout. Report all changes during loading. No splicing across attempts or early exclusion based on timing. If a guard fails, preserve the partial journal and stop the run.

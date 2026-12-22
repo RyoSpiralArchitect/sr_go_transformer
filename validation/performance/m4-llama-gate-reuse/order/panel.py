@@ -87,6 +87,8 @@ def run(folder, model):
         def save(event, **kw):
             row = dict(event=event, offset=time.monotonic_ns()-start, **host(), **kw)
             print(json.dumps(row, separators=(",",":")), file=journal)
+            if event == "ready":
+                initial.update(row["memory"])
             check(row, initial, power)
             return row["offset"]
         first = save("preflight", initial=initial)
@@ -102,7 +104,11 @@ def run(folder, model):
             with worker(folder, model, mode, tag) as child:
                 loaded = child.request("load", sessions=1, prefix=1024, ids=SIG["ids"])
                 require(loaded == dict(endpoint=END["endpoint"], file_sha256=END["file_sha256"]), "wrong KV")
-                save("ready", run=tag, loaded=loaded)
+                loaded_at = save("ready", run=tag, loaded=loaded)
+                while True:
+                    time.sleep(2)
+                    if save("settle", run=tag) - loaded_at >= 10_000_000_000:
+                        break
                 for i,(kind,group,key) in enumerate(schedule(batch,mode)):
                     orders = plan(key)
                     sample = child.request("decode", orders=orders)

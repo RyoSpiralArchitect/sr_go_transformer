@@ -25,14 +25,20 @@ def read(rows):
     low = first["memory"]["free_percent"]
     runs = {}
     count = 0
+    loading = {}
 
     def take(event, name=None):
-        nonlocal last, low
+        nonlocal last, low, initial
         r = next(stream, None)
         require(r and r["event"] == event and r.get("run") == name, "incomplete schedule")
         require(r["offset"] > last, "time reversal")
         last = r["offset"]
         low = min(low, r["memory"]["free_percent"])
+        if event == "ready":
+            change = r["memory"]["swapouts"] - initial["swapouts"]
+            require(change >= 0, "counter reversal")
+            loading[name] = change
+            initial = r["memory"]
         check(r, initial, power)
         return r
 
@@ -43,6 +49,8 @@ def read(rows):
         take("before", label)
         ready = take("ready", label)
         require(ready["loaded"] == dict(endpoint=END["endpoint"], file_sha256=END["file_sha256"]), "wrong KV")
+        while last-ready["offset"] < 10_000_000_000:
+            take("settle", label)
         runs[label] = []
         for kind, group, key in schedule(batch,mode):
             r = take("sample", label)
@@ -53,7 +61,8 @@ def read(rows):
                 runs[label].append(r)
         require(take("after",label)["parent"] == END["endpoint"], "changed parent")
     require(next(stream,None) is None, "trailing records")
-    return runs, dict(replays=count, power=power, minimum_free=low, swapouts=initial["swapouts"])
+    return runs, dict(replays=count, power=power, minimum_free=low, initial_swapouts=first["initial"]["swapouts"],
+                      loading_swapouts=loading, final_swapouts=initial["swapouts"])
 
 
 def finish(jobs):
@@ -191,7 +200,7 @@ def score(folder=HERE):
     verdict = {m:classify([diagnostics[m+s]["all"] for s in "12"]) for m in "LF"}
     return dict(environment=guard, association=verdict, ordinary=ordinary(runs),
                 diagnostics=diagnostics, binaries=binaries, journal=probe.sha(path),
-                sources={f:probe.sha(HERE/f) for f in ("protocol.md","panel.py","prepare.py",
+                sources={f:probe.sha(HERE/f) for f in ("protocol.md","recovery.md","panel.py","prepare.py",
                                                        "dispatch.go.txt","record.go.txt")})
 
 
