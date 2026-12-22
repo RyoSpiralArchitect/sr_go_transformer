@@ -1,0 +1,93 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+func TestChannelCoverage(t *testing.T) {
+	for _, arm := range []string{"Q", "S", "D", "P"} {
+		for rotation := 0; rotation < 4; rotation++ {
+			e := newChannelExecutor(4, arm, rotation)
+			if cap(e.completed) != 4 || (arm != "P" && cap(e.jobs) != 4) {
+				t.Fatal("wrong capacity")
+			}
+			for i := 0; i < 4; i++ {
+				if (arm == "Q") != (e.inbox[i] == nil) || arm != "Q" && cap(e.inbox[i]) != 1 {
+					t.Fatal("wrong private mailbox")
+				}
+				want := e.jobs
+				if arm == "P" {
+					want = e.inbox[i]
+				}
+				if e.ordinary[i] != want {
+					t.Fatal("wrong ordinary route")
+				}
+				if arm == "D" || arm == "P" {
+					want = e.inbox[(i+rotation)%4]
+				}
+				if e.gate[i] == nil || e.gate[i] != want {
+					t.Fatal("wrong Gate/Up route")
+				}
+			}
+			for _, n := range []int{1, 2, 3, 4, 17, 245} {
+				values := make([]int, n)
+				for k := 1; k <= 32; k++ {
+					e.parallel(n, 200000, func(lo, hi int) {
+						for i := lo; i < hi; i++ {
+							values[i]++
+						}
+					})
+					for _, v := range values {
+						if v != k {
+							t.Fatal("late, missing or duplicate write")
+						}
+					}
+				}
+			}
+			e.close()
+		}
+	}
+}
+
+// Use the reference outputs in TestLlamaGateUpGroupedProjection. Reuse its
+// workspace across all four delivery methods and both weight orders.
+func checkChannels(t *testing.T, w *decodeWorkspace, block *Block, gate, up []float32) {
+	t.Helper()
+	var plan deliveryPlan
+	for i := range plan {
+		plan[i] = [4]uint8{0, 1, 2, 3}
+	}
+	for _, arm := range []string{"Q", "S", "D", "P"} {
+		test := newChannelExecutor(4, arm, 1)
+		test.plan = &plan
+		// DIAGNOSTIC_SETUP
+		for a := uint8(0); a < 4; a++ {
+			for b := uint8(0); b < 4; b++ {
+				for c := uint8(0); c < 4; c++ {
+					if a == b || b == c || c == a {
+						continue
+					}
+					plan[0] = [4]uint8{a, b, c, 6 - a - b - c}
+					clear(w.G)
+					clear(w.U)
+					test.gateIndex = 0
+					w.projectGroupedGateUp(test, block)
+					if test.gateIndex != 1 || w.projectionBlock != nil {
+						t.Fatal("missed join or retained block")
+					}
+					// DIAGNOSTIC_CHECK
+					for i := range gate {
+						if math.Float32bits(w.G[i]) != math.Float32bits(gate[i]) ||
+							math.Float32bits(w.U[i]) != math.Float32bits(up[i]) {
+							t.Fatalf("arm %s order %v mismatch in row %d", arm, plan[0], i)
+						}
+					}
+				}
+			}
+		}
+		test.close()
+	}
+}

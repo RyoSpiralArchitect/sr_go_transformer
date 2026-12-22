@@ -1,0 +1,68 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import "time"
+
+// Sender timestamps live on the caller's stack. Each worker writes only its
+// own record. The four completion receives precede all reads of these fields.
+type channelStamp struct {
+	begin, end time.Time
+	id, region int
+	private    bool
+	_          [128]byte
+}
+
+type channelStep struct {
+	// Range, worker, private receive, paired tiles, before send, after
+	// send, callback entry, callback finish. Offsets are ns from dispatch.
+	Jobs   [28][4][8]int64
+	Joined [28]int64
+}
+
+func (job kernelJob) measure(id int, private bool) {
+	s := job.stamp
+	if s == nil {
+		job.fn(job.lo, job.hi)
+		return
+	}
+	start := time.Now()
+	job.fn(job.lo, job.hi)
+	end := time.Now()
+	s.begin, s.end, s.id, s.region, s.private = start, end, id, job.lo, private
+}
+
+func (e *kernelExecutor) sendGate(w *decodeWorkspace) {
+	index := e.gateIndex
+	order := e.plan[index]
+	var before, after [4]time.Time
+	sent := time.Now()
+	for slot, region := range order {
+		r := int(region)
+		target := e.gate[slot]
+		job := kernelJob{lo: r, hi: r + 1, fn: w.gateUpFn, stamp: &e.stamps[slot]}
+		before[slot] = time.Now()
+		target <- job
+		after[slot] = time.Now()
+	}
+	for i := 0; i < 4; i++ {
+		<-e.completed
+	}
+	e.trace.Joined[index] = time.Since(sent).Nanoseconds()
+	for slot, region := range order {
+		s := &e.stamps[slot]
+		if s.begin.Before(before[slot]) || s.region != int(region) || w.tiles[region].count != 64 {
+			panic("missing, stale or unequal Gate/Up callback")
+		}
+		var private int64
+		if s.private {
+			private = 1
+		}
+		e.trace.Jobs[index][slot] = [8]int64{
+			int64(s.region), int64(s.id), private, int64(w.tiles[region].count),
+			before[slot].Sub(sent).Nanoseconds(), after[slot].Sub(sent).Nanoseconds(),
+			s.begin.Sub(sent).Nanoseconds(), s.end.Sub(sent).Nanoseconds(),
+		}
+	}
+	e.gateIndex++
+}
