@@ -71,3 +71,7 @@ python3 -B -S "$D/order/prepare.py" "$OUT"
 python3 -B -S "$D/order/panel.py" "$OUT" "$LLAMA_SNAPSHOT"
 python3 -B -S "$D/order/analyze.py" "$OUT"
 ~~~
+
+## Channel delivery
+
+The [channel comparison](channels/README.md) timed every send separately under shared and per-worker delivery. Both kept the first and third sends waiting longest. A [Go execution trace](channels/runtime/README.md) followed receivers from runnable to running.
