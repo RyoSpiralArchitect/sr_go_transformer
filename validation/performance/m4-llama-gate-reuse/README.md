@@ -56,4 +56,4 @@ The [AC launch crossover](crossover/README.md) tracks the late slowdown with wor
 
 The [worker study](workers/README.md) visualizes CPU time by executor worker and output range and compares a speed-dependent unequal split with two equal controls.
 
-The [send-order crossover](order/README.md) separates physical output ranges from queue positions and tests direct caller participation.
+The [send-order crossover](order/README.md) separates physical output ranges from queue positions and tests both direct caller participation and a fixed one-tile adjustment.

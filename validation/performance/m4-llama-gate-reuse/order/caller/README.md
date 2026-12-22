@@ -44,4 +44,5 @@ For a fresh experiment use the [order panel setup](../README.md) through snapsho
 ~~~sh
 python3 -B -S "$D/order/caller/build_pair.py" "$OUT"
 python3 -B -S "$D/order/caller/paired.py" "$OUT" "$LLAMA_SNAPSHOT"
+python3 -B -S "$D/order/caller/evaluate.py" "$OUT"
 ~~~

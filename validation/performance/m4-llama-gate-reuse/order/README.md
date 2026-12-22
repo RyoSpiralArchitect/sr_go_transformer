@@ -43,7 +43,7 @@ One common executable per mode allowed order changes between replays without rel
 
 Each percentage is the median of 24 matched time ratios expressed as a change. Negative numbers are faster. The four alternatives within a quartet ran in all 24 execution orders across two fresh processes. Controls and warmups are excluded. The crossed maximum changed by −6.65% when run before identity and +1.61% when run after it. Same-arm total ratios ranged from 0.965 to 1.112. All three alternatives increased the count above 100 ms. **Keep the current order.**
 
-See the [caller experiment](caller/README.md) for a separate attempt to change the delivery mechanism.
+Two follow-ups changed how the four jobs ran. [Computing the fourth job on the caller](caller/README.md) reduced the join interval and increased the time until the last callback started. [Moving one tile from sends 0 and 2](tilt/README.md) narrowed the average difference between the two groups, while the spread between the first and last finishes grew in both passes. Neither approach improved ordinary decoding.
 
 ## Verification
 
@@ -51,12 +51,16 @@ The [initial preflight](preflight.jsonl) stopped at load before any decoding aft
 
 All 214 replays including controls and warmups matched the reference logit hashes, token IDs, positions, KV digest and size. The parent matched after every process. Race-enabled checks compared both projections bit for bit with separate computations for every permutation and swapped weights. The [compressed journal](journal.jsonl.gz) contains all rows. The [result](result.json) includes the four matrices, clock breakdowns, ties, step strata and paired controls.
 
+The collection scripts for these three studies are preserved at `5e42761` (order), `84896d8` (caller) and `af955fa` (one tile). The source hashes in the results identify the current replay and build scripts. Following formatting and validation updates, all seven executables and their manifests rebuilt byte for byte. The compressed journals preserve the original measurements.
+
 From the repository root, replay offline without model weights.
 
 ~~~sh
 D=validation/performance/m4-llama-gate-reuse
 python3 -B -S "$D/order/analyze.py" | cmp - "$D/order/result.json"
 python3 -B -S "$D/order/plot.py" | cmp - "$D/order/order.svg"
+python3 -B -S "$D/order/caller/evaluate.py" | cmp - "$D/order/caller/result.json"
+python3 -B -S "$D/order/tilt/score_shift.py" | cmp - "$D/order/tilt/result.json"
 python3 -B -S -m unittest discover -s "$D"
 ~~~
 
