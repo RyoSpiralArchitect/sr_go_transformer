@@ -11,10 +11,58 @@ import unittest
 from unittest.mock import patch
 
 with patch.object(sys, "path", sys.path.copy()):
-    from order.residency.attention.row import build, panel, report, bounds, parity, edges, pair, dual, machine
+    from order.residency.attention.row import (
+        build,
+        panel,
+        report,
+        bounds,
+        parity,
+        edges,
+        pair,
+        dual,
+        machine,
+        load_order,
+    )
 
 
 class PendingRows(unittest.TestCase):
+    def test_reversal_stop(self):
+        root = report.HERE / "reversal" / "interrupted"
+        data = load_order.stopped(root)
+        self.assertEqual(data, panel.load(root, "result.json"))
+        self.assertEqual(data["load_order"], ["F", "Z"])
+        self.assertEqual(data["reference"]["load_order"], ["Z", "F"])
+        self.assertEqual(data["replays"], 0)
+        self.assertEqual(data["stopped"]["swapouts"] - data["initial"]["swapouts"], 55044)
+        self.assertNotIn("io", data)
+        self.assertEqual(data["reference"]["io"], dict(F=[0, 0], Z=[11, 0]))
+        with self.assertRaisesRegex(ValueError, "memory guard"):
+            load_order.score(root)
+        with self.assertRaises(ValueError):
+            pair.order("B", True)
+
+    def test_static_pair(self):
+        root = report.HERE / "static"
+        data = pair.score(root, "Z")
+        self.assertEqual(data, panel.load(root, "result.json"))
+        self.assertEqual(data["environment"]["replays"], 108)
+        self.assertEqual({k for k, v in data["checks"].items() if not v}, {"io"})
+        self.assertFalse(data["passed"])
+        self.assertFalse(data["speed"]["passed"])
+        self.assertEqual(data["io"], dict(F=[0, 0], Z=[11, 0]))
+        self.assertTrue(all(e["pair"] == 0 for e in data["io_events"]))
+        self.assertEqual(data["cells"]["target"]["ratios"]["total"]["wins"], 13)
+        for r in data["first_target"].values():
+            self.assertEqual(r["F"]["bytes"] - r["Z"]["bytes"], 131072)
+            self.assertEqual(r["F"]["allocations"] - r["Z"]["allocations"], 1)
+        for candidate, reverse in (("Z", True), ("B", False), ("B", True)):
+            with self.assertRaises(ValueError):
+                pair.score(root, candidate, reverse=reverse)
+        control = load_order.collection(root, False)
+        self.assertEqual(control["worst"]["Z"]["observed"]["ns"], 621451209)
+        self.assertEqual(control["worst"]["Z"]["partner"]["ns"], 181736917)
+        self.assertEqual(control["by_phase"]["Z"]["warm"]["faults"], 11)
+
     def test_static_specialization(self):
         root = report.HERE / "static"
         builds = pair.manifests("Z")
@@ -135,6 +183,12 @@ class PendingRows(unittest.TestCase):
     def test_completion(self):
         root = report.HERE / "cli"
         verified = parity.verify(root)
+        static = report.HERE / "static"
+        z = parity.verify(static / "cli")
+        self.assertEqual(z, panel.load(static / "cli", "result.json"))
+        self.assertEqual(z["build"], panel.load(static, "bounds.json")["Z"]["build"])
+        self.assertEqual(z["signature"], verified["signature"])
+        self.assertNotEqual(z["build"]["runtime"], verified["build"]["runtime"])
         self.assertEqual(verified, panel.load(root, "result.json"))
         self.assertEqual(verified["signature"]["completion"], 64)
         self.assertEqual(verified["signature"]["prompt"], 1024)

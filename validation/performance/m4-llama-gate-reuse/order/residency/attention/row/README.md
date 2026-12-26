@@ -140,8 +140,12 @@ attention. This does not reproduce the full 7.45% gap at layer zero.
 Other layers, colder accesses and process placement remain open.
 
 The [array specialization](static/README.md) uses lengths zero and
-one to make the pending row a compile-time choice in Go. It also
-keeps the original B measurement separate.
+one to make the pending row a compile-time choice in Go. It retained
+the allocation savings. Z's target median fell 1.33% with 13/24 wins,
+and two-session time rose 4.35%. The two passes disagreed on the
+target. The separate [load order control](reversal/interrupted/result.json)
+stopped on swap growth during loading, before any replay. The
+page-fault asymmetry remains unresolved.
 
 ## Correctness
 

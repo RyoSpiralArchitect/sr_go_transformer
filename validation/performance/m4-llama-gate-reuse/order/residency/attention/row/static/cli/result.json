@@ -1,0 +1,29 @@
+{
+  "build": {
+    "arm": "Z",
+    "binary": "b1cd696ca42c649c3979e5c7d0c17ef4847a29233bcbce5a456bff2d30847d32",
+    "runtime": "3f270561477318ab05ed963d7e4efa6f41189eccce75d0a0b73d2f216e3afab3",
+    "patch": "f059fdf52979c44a0d2a859ff2390484e803353cf8af108aa2e7b4056e000493",
+    "config": "149c1e949a119910844bba71b8529a6361e44cce43d78b0b9af5863f1581745f",
+    "protocol": "d65cbe316c67a077a79e1e732815f60ac04c9555bbf3c1702cee17d8c6eeae5e"
+  },
+  "signature": {
+    "raw": "d4804aa09f268c57462406f12859e339bc83f8f55189f6286fbbb78d10f82c17",
+    "ids": "492dc0477b3dd78a02cf6cc626f9a29a9a07a2bb4a7876d38d403646c79f8e31",
+    "text": "7e4ba9d20f1d080b55d0a94933e11cafd6851ddedc675bdc21050c86dae9786f",
+    "prompt": 1024,
+    "completion": 64,
+    "finish": "length"
+  },
+  "environment": {
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 38,
+    "initial_swapouts": 494668,
+    "loading_swapouts": {},
+    "final_swapouts": 494668
+  },
+  "files": {
+    "settle.jsonl": "8bf51e52fca5813ededa6fee8b14217834447ab520e41fe3b5ec06baaf07f870",
+    "journal.jsonl": "cb9511a31b7838046f893620e9b12203d320cd6d413da448c9fe3284731f2654"
+  }
+}

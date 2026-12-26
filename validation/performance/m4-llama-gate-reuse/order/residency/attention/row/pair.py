@@ -72,12 +72,20 @@ def schedule(batch, cell, candidate="B"):
         yield i, {"M": "F", "F": candidate}[arm]
 
 
-def run(folder, model, candidate="B"):
+def order(candidate, reverse):
+    builds = manifests(candidate)
+    if reverse:
+        require(candidate == "Z", "only the fixed F/Z control reverses loading")
+        return dict(reversed(list(builds.items()))), probe.sha(HERE / "reversal.md")
+    return builds, protocol(candidate)
+
+
+def run(folder, model, candidate="B", *, reverse=False):
     initial = panel.stable(folder)
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "CPU")
     require(shutil.disk_usage(folder).free >= 4 << 30, "insufficient space")
     require(all(probe.sha(model / n) == h for n, h in FILES.items()), "wrong model")
-    builds = manifests(candidate)
+    builds, design = order(candidate, reverse)
     for arm, m in builds.items():
         require(
             load(folder, arm + ".json") == m and probe.sha(folder / arm) == m["binary_sha256"],
@@ -103,7 +111,7 @@ def run(folder, model, candidate="B"):
                 if save("hold") - offset >= seconds * 1_000_000_000:
                     break
 
-        hold(save("before", initial=initial, protocol=protocol(candidate)), 30)
+        hold(save("before", initial=initial, protocol=design), 30)
         with ExitStack() as stack:
             private = folder / ".shared-q4"
             private.mkdir(mode=0o700)
@@ -143,18 +151,19 @@ def run(folder, model, candidate="B"):
         save("after")
 
 
-def score(folder, candidate="B"):
+def score(folder, candidate="B", *, reverse=False):
     initial = panel.stable(folder)
     path, opener = parent.evaluate.journal(folder)
     with opener(path, "rb") as f:
-        return read(list(map(json.loads, f)), initial, candidate)
+        return read(list(map(json.loads, f)), initial, candidate, reverse=reverse)
 
 
-def read(rows, initial, candidate="B"):
+def read(rows, initial, candidate="B", *, reverse=False):
     reader = parent.GuardedJournal(rows)
-    require(reader.initial == initial and rows[0]["protocol"] == protocol(candidate), "preflight")
+    builds, design = order(candidate, reverse)
+    require(reader.initial == initial and rows[0]["protocol"] == design, "preflight")
     reader.hold(30)
-    for arm, m in manifests(candidate).items():
+    for arm, m in builds.items():
         reader.take("load", arm=arm, binary=m["binary_sha256"])
         reader.take("loaded", arm=arm, packed_bytes=1344 << 20)
         reader.hold(10)
