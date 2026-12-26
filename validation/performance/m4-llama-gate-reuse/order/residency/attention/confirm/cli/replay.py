@@ -15,7 +15,7 @@ from order.panel import require, probe, load
 HERE = generate.HERE
 
 
-def read(rows, batch):
+def read(rows, batch, *, restart=True):
     records = list(rows)
     require(
         records and records[0]["batch"] == batch and records[0]["config"] == probe.sha(HERE / "config.json"),
@@ -25,7 +25,14 @@ def read(rows, batch):
     observations = {}
     signature = None
     for arm in generate.ORDERS[batch - 1]:
+        if restart:
+            window = []
+            while not generate.recovered(window):
+                window.append(reader.take("recovery", arm=arm))
+            require(window[-1]["offset"] - window[0]["offset"] < 600_000_000_000, "recovery timeout")
         start = reader.take("start", arm=arm)
+        if restart:
+            require(start["memory"]["free_percent"] >= 50, "lost CLI headroom")
         # Each arm occurs once per pair. Require every in-flight observation
         # for that process to appear between its start and exit.
         running = sum(r["event"] == "running" and r["arm"] == arm for r in records)
@@ -53,6 +60,7 @@ def read(rows, batch):
         )
         require(all(re.fullmatch(r"[a-f0-9]{64}", r[k]) for k in ("raw", "text", "ids")), "invalid digest")
         sig = {k: r[k] for k in ("raw", "ids", "text", "prompt", "completion", "finish")}
+        require(sig["raw"] == generate.initial_response(), "first response drift")
         if signature is not None:
             require(sig == signature, "CLI output drift")
         signature = sig
@@ -67,6 +75,27 @@ def read(rows, batch):
         environment=env,
         ratio=observations["F"]["ns"] / observations["M"]["ns"],
     )
+
+
+def interrupted():
+    folder = HERE / "interrupted"
+    generate.collect.stable(folder)
+    rows = [json.loads(line) for line in (folder / "journal.jsonl").read_text().splitlines()]
+    end = rows[-1]
+    require(
+        rows[0]["initial"]["swapouts"] == 69776
+        and end["event"] == "running"
+        and end["arm"] == "F"
+        and end["memory"] == dict(free_percent=35, swapouts=71556),
+        "different cold process failure",
+    )
+    try:
+        read(rows, 1, restart=False)
+    except ValueError as exc:
+        require(str(exc) == "memory guard", "unmatched stop")
+    else:
+        raise ValueError("missing stop")
+    return {name: probe.sha(folder / name) for name in ("settle.jsonl", "journal.jsonl")}
 
 
 def score(root=HERE):
@@ -90,6 +119,7 @@ def score(root=HERE):
     require(pairs[0]["signature"] == pairs[1]["signature"], "CLI output changed across passes")
     return dict(
         pairs=pairs,
+        interrupted=interrupted(),
         inputs={
             f"{n}/{p}": probe.sha(root / str(n) / p)
             for n in (1, 2)
@@ -101,6 +131,7 @@ def score(root=HERE):
                 "prepare.py",
                 "generate.py",
                 "protocol.md",
+                "restart.md",
                 "config.json",
                 "replay.py",
                 "../direct.py",

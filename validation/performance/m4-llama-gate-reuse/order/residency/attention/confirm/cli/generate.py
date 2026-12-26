@@ -19,6 +19,31 @@ HERE = prepare.HERE
 ORDERS = ("MF", "FM")
 
 
+def initial_response():
+    with (HERE / "interrupted/journal.jsonl").open() as f:
+        return next(r for r in map(json.loads, f) if r["event"] == "completion")["raw"]
+
+
+def recovered(rows):
+    last = rows[-13:]
+    return (
+        len(last) == 13
+        and last[-1]["offset"] - last[0]["offset"] >= 60_000_000_000
+        and min(r["memory"]["free_percent"] for r in last) >= 50
+    )
+
+
+def recover(save, arm):
+    rows = []
+    start = time.monotonic_ns()
+    while time.monotonic_ns() - start < 600_000_000_000:
+        rows.append(save("recovery", arm=arm))
+        if recovered(rows):
+            return
+        time.sleep(5)
+    raise ValueError("insufficient recovery before CLI")
+
+
 def output(data):
     v = json.loads(data)
     require(
@@ -107,10 +132,13 @@ def run(root, model, batch):
             row = dict(event=event, offset=time.monotonic_ns() - start, **host(), **fields)
             print(json.dumps(row, separators=(",", ":")), file=journal)
             check(row, initial, collect.settle.AC)
+            return row
 
         save("before", initial=initial, batch=batch, config=probe.sha(HERE / "config.json"))
         for arm in ORDERS[batch - 1]:
-            save("start", arm=arm)
+            print("waiting for memory", batch, arm, flush=True)
+            recover(save, arm)
+            require(save("start", arm=arm)["memory"]["free_percent"] >= 50, "lost CLI headroom")
             print("starting", batch, arm, flush=True)
             usage = invoke(folder, model, arm, save, env)
             save("exit", arm=arm, usage=usage)
@@ -118,6 +146,7 @@ def run(root, model, batch):
             data = (folder / (arm + ".output")).read_bytes()
             summary = output(data)
             save("completion", arm=arm, **summary)
+            require(summary["raw"] == initial_response(), "first response drift")
             if reference is None:
                 reference = data
             require(data == reference, "different generated response")

@@ -11,6 +11,18 @@ with patch.object(sys, "path", sys.path.copy()):
 
 
 class GenerationReceipts(unittest.TestCase):
+    def test_recovery(self):
+        readings = [dict(offset=i * 5_000_000_000, memory=dict(free_percent=50)) for i in range(14)]
+        self.assertTrue(generate.recovered(readings))
+        self.assertFalse(generate.recovered(readings[:12]))
+        with patch.dict(readings[1]["memory"], free_percent=49):
+            self.assertFalse(generate.recovered(readings))
+        with patch.dict(readings[0]["memory"], free_percent=49):
+            self.assertTrue(generate.recovered(readings))
+        with patch.dict(readings[-1], offset=64_999_999_999):
+            self.assertFalse(generate.recovered(readings))
+        self.assertEqual(len(replay.interrupted()), 2)
+
     def test_completion(self):
         v = dict(
             text="hello", token_ids=[12, 13], prompt_tokens=1024, completion_tokens=2, finish_reason="eos"
@@ -38,10 +50,13 @@ class GenerationReceipts(unittest.TestCase):
             result = replay.read(rows, batch)
             self.assertEqual(result["order"], "MF" if batch == 1 else "FM")
             start = next(r for r in rows if r["event"] == "start")
+            recovery = next(r for r in rows if r["event"] == "recovery")
             guard = next(r for r in rows if r["event"] == "running")
             end = next(r for r in rows if r["event"] == "exit")
             last = rows[-2]
             for obj, bad in (
+                (recovery, dict(arm="?")),
+                (start["memory"], dict(free_percent=49)),
                 (start, dict(arm="?")),
                 (end["usage"], dict(exit=1)),
                 (end["usage"], dict(ns=10**22)),
