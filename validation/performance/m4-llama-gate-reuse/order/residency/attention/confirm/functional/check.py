@@ -62,7 +62,14 @@ def verify(records):
 
 def guard():
     now = host()
-    require(now["power"] == collect.settle.AC and now["low_power"] == 0, "power change")
+    # This fixture checks bits only. The timing experiments still require AC.
+    require(now["low_power"] == 0, "low power mode")
+    if now["power"] != collect.settle.AC:
+        charge = re.search(r"(\d+)%", probe.command("/usr/bin/pmset", "-g", "batt"))
+        require(
+            now["power"] == "Now drawing from 'Battery Power'" and charge and int(charge[1]) >= 50,
+            "low or unknown charge",
+        )
     require(now["memory"]["free_percent"] >= 30, "memory pressure")
 
 
