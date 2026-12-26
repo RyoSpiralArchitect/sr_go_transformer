@@ -1,5 +1,9 @@
 # Llama QKV through attention in one dispatch
 
+The [single-row follow-up](row/README.md) removes the dedicated
+128 KiB page and checks a real 64-token completion. The independent
+timing check remains inconclusive.
+
 **F qualified for a [direct comparison](confirm/README.md)**. Against M it removed 49.79% of traced job wakeups. Median paired seven-forward time fell 3.95%, process CPU time fell 1.70% and the maximum step fell 3.59%. F also passed the incremental check against C.
 
 The [earlier study](../README.md) measured fewer wakeups with QKV grouped. This [second screen](protocol.md) removes one more join per layer. It also brings back the separate Gate and Up calls in a reference arm. Each arm uses the same four blocking workers and shared queue within a replay. The model, FP16 KV parent, Q4-mixed kernels and greedy decode steps are unchanged. M reproduces the dispatch pattern of main inside the experimental binary. It does not measure a released executable.

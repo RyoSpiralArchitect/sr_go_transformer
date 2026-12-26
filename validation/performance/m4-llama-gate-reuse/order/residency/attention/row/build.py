@@ -241,5 +241,25 @@ def stage(src):
     return dict(runtime=probe.sha(main), cpu=probe.sha(cpu), protocol=probe.sha(HERE / "protocol.md"))
 
 
+def single(src):
+    record = stage(src)
+    test = src / "cmd/monolith/fixed_resident_test.go"
+    code = replace(test.read_text(), "import (", 'import (\n "runtime/debug"')
+    code = replace(
+        code,
+        'reply(map[string]any{"ready": true',
+        'debug.FreeOSMemory()\n reply(map[string]any{"ready": true',
+    )
+    code = replace(
+        code,
+        "reply(state.load(t, &r, req))",
+        "parent:=state.load(t,&r,req)\n debug.FreeOSMemory()\n reply(parent)",
+    )
+    test.write_text(code)
+    subprocess.run(["gofmt", "-w", test], check=True)
+    return dict(**record, single=probe.sha(HERE / "single.md"))
+
+
 if __name__ == "__main__":
-    build(trial.REV, Path(sys.argv[1]).resolve(), "T", instrument=stage)
+    mode = sys.argv[2] if len(sys.argv) > 2 else "S"
+    build(trial.REV, Path(sys.argv[1]).resolve(), mode, instrument={"S": single, "T": stage}[mode])

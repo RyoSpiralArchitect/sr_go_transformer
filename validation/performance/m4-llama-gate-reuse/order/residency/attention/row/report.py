@@ -26,15 +26,13 @@ def read(rows, initial, *, stopped=False):
     require(reader.initial["swapouts"] == initial["swapouts"], "post-preflight swap")
     reader.hold(30)
     cells = {c: [] for c in panel.previous.CELLS}
+    binary = "T" if stopped else "S"
+    reader.take("load", mode="T1" if stopped else "S", binary=load(HERE, binary + ".json")["binary_sha256"])
     for batch in (1, 2):
-        if batch == 2:
-            reader.take("rest")
-            reader.hold(60, "rest")
         mode = "T" + str(batch)
-        reader.take("load", mode=mode, binary=load(HERE, "T.json")["binary_sha256"])
         for i, cell in enumerate(panel.previous.cells(batch)):
             endpoint, signature = panel.previous.fixture(cell)
-            reader.take("ready" if not i else "parent", mode=mode, cell=cell, loaded=endpoint)
+            reader.take("ready" if batch == 1 and not i else "parent", mode=mode, cell=cell, loaded=endpoint)
             if not i:
                 reader.hold(10)
             for kind, index, arm in panel.schedule(batch, cell):
@@ -68,7 +66,7 @@ def read(rows, initial, *, stopped=False):
                 panel.verify(row["sample"], arm, cell, signature)
                 cells[cell].append(row)
             reader.take("verified", mode=mode, cell=cell, parent=endpoint["endpoint"])
-        reader.take("after", mode=mode)
+    reader.take("after", mode="S")
     env = reader.finish()
     env["replays"] = sum(map(len, cells.values()))
     require(env["replays"] == 200, "replay count")
@@ -115,6 +113,15 @@ def summarize(rows, target):
     return dict(arms=stats, controls=controls, comparisons=comparisons, workspace_bytes=workspace.pop())
 
 
+def fresh(rows, tag):
+    """Keep first-use allocation counts distinct from warm timing ratios."""
+    return {
+        r["arm"]: {k: r["sample"][k] for k in ("bytes", "allocations", "workspace_bytes")}
+        for r in rows
+        if r.get("kind") == "warm" and r["mode"] == tag
+    }
+
+
 def decision(results):
     t = results["target"]
     decisions = {}
@@ -147,10 +154,40 @@ def interrupted(folder=HERE / "interrupted"):
         return read(map(json.loads, stream), initial, stopped=True)
 
 
+def unloaded(folder=HERE / "interrupted-2"):
+    last = panel.stable(folder)
+    rows = list(map(json.loads, (folder / "journal.jsonl").read_text().splitlines()))
+    reader = parent.GuardedJournal(rows)
+    require(reader.initial["swapouts"] == last["swapouts"], "post-preflight swap")
+    reader.hold(30)
+    reader.take("load", mode="T1", binary=load(HERE, "T.json")["binary_sha256"])
+    reader.take("ready", mode="T1", cell="short", loaded=panel.previous.fixture("short")[0])
+    require(
+        rows[-1]["event"] == "hold" and rows[-1]["memory"]["swapouts"] > reader.initial["swapouts"],
+        "expected swap after load",
+    )
+    try:
+        reader.take("hold")
+    except ValueError as exc:
+        require(str(exc) == "memory guard" and not list(reader.stream), "wrong guard")
+    else:
+        raise ValueError("missed memory stop")
+    return dict(replays=0, initial=last["swapouts"], ready=reader.initial, stopped=rows[-1]["memory"])
+
+
 def score(folder=HERE):
     initial = panel.stable(folder)
     path, opener = parent.evaluate.journal(folder)
     ref, base = load(HERE, "T.json"), load(HERE.parent, "T.json")
+    single = load(HERE, "S.json")
+    require(
+        all(single[k] == ref[k] for k in ("revision", "go", "sources", "fixture_sha256"))
+        and single["diagnostic"] == dict(**ref["diagnostic"], single=probe.sha(HERE / "single.md"))
+        and single["fixture_files"]["fixed_comparison_test.go"]
+        == ref["fixture_files"]["fixed_comparison_test.go"]
+        and single["binary_sha256"] != ref["binary_sha256"],
+        "resident revision drift",
+    )
     require(ref["diagnostic"]["protocol"] == probe.sha(HERE / "protocol.md"), "protocol drift")
     require(all(ref[k] == base[k] for k in ("revision", "go", "sources", "fixture_sha256")), "source drift")
     require(ref["binary_sha256"] != base["binary_sha256"], "wrong executable")
@@ -170,6 +207,8 @@ def score(folder=HERE):
         "panel.py",
         "report.py",
         "T.json",
+        "S.json",
+        "single.md",
         "../panel.py",
         "../report.py",
         "../lane.go.txt",
@@ -183,7 +222,9 @@ def score(folder=HERE):
     ]
     return dict(
         interrupted=interrupted(),
+        interrupted_2=unloaded(),
         environment=env,
+        first_target={tag: fresh(cells["target"], tag) for tag in ("T1", "T2")},
         cells=results,
         decision=decision(results),
         inputs={name: probe.sha(HERE / name) for name in manifest},

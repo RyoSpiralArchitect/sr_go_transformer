@@ -43,9 +43,11 @@ def run(folder, model):
     last = stable(folder)
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "wrong CPU")
     require(all(probe.sha(model / name) == sha for name, sha in FILES.items()), "model drift")
-    ref = load(HERE, "T.json")
+    ref = load(HERE, "S.json")
+    require(ref["diagnostic"]["single"] == probe.sha(HERE / "single.md"), "single-load protocol drift")
+    require(ref["diagnostic"]["runtime"] == load(HERE, "T.json")["diagnostic"]["runtime"], "runtime drift")
     require(ref["diagnostic"]["protocol"] == probe.sha(HERE / "protocol.md"), "protocol drift")
-    require(load(folder, "T.json") == ref and probe.sha(folder / "T") == ref["binary_sha256"], "wrong T")
+    require(load(folder, "S.json") == ref and probe.sha(folder / "S") == ref["binary_sha256"], "wrong S")
     for cell, (sessions, prefix) in previous.CELLS.items():
         require(
             probe.sha(folder / f"snapshots/{sessions}-{prefix}.bin")
@@ -65,8 +67,6 @@ def run(folder, model):
                 require(row["memory"]["swapouts"] >= initial["swapouts"], "counter reversal")
                 initial = row["memory"]
             check(row, initial, collect.settle.AC)
-            if event == "rest":
-                require(row["memory"]["free_percent"] >= 43, "rest headroom")
             return row["offset"]
 
         def hold(offset, seconds, event="hold"):
@@ -76,18 +76,18 @@ def run(folder, model):
                     break
 
         hold(save("before", initial=initial), 30)
-        for batch in (1, 2):
-            if batch == 2:
-                hold(save("rest"), 60, "rest")
-            mode = "T" + str(batch)
-            print("loading", mode, flush=True)
-            save("load", mode=mode, binary=ref["binary_sha256"])
-            with worker(folder, model, "T", mode) as child:
+        print("loading S", flush=True)
+        save("load", mode="S", binary=ref["binary_sha256"])
+        with worker(folder, model, "S", "single") as child:
+            for batch in (1, 2):
+                mode = "T" + str(batch)
                 for i, cell in enumerate(previous.cells(batch)):
                     sessions, prefix = previous.CELLS[cell]
                     endpoint, signature = previous.fixture(cell)
                     loaded = child.request("load", sessions=sessions, prefix=prefix, ids=signature["ids"])
-                    when = save("ready" if not i else "parent", mode=mode, cell=cell, loaded=loaded)
+                    when = save(
+                        "ready" if batch == 1 and not i else "parent", mode=mode, cell=cell, loaded=loaded
+                    )
                     require(loaded == endpoint, "wrong KV")
                     if not i:
                         hold(when, 10)
@@ -99,7 +99,7 @@ def run(folder, model):
                     save("verified", mode=mode, cell=cell, parent=parent)
                     require(parent == endpoint["endpoint"], "changed parent")
                     print("complete", mode, cell, flush=True)
-            save("after", mode=mode)
+        save("after", mode="S")
 
 
 if __name__ == "__main__":

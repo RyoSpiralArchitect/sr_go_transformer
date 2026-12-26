@@ -1,0 +1,195 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"slices"
+	"testing"
+	"time"
+)
+
+type edgeStep struct {
+	Batch, Pair, Pos int
+	Arm              string
+}
+
+func TestLlamaRowEdges(t *testing.T) {
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx := context.Background()
+	dir := os.Getenv("MONOLITH_RESIDENT_MODEL")
+	a, err := openHFFlagsFormat(dir, 1031, 8192, "q4-mixed")
+	must(err)
+	defer a.Close()
+	c := a.Plan.Config
+	const d, kd = 3072, 1024
+	if c.KVDim() != kd || c.Dim != d || c.Layers != 28 || !q4AutoProjections || q4NativeQuadDot == nil {
+		t.Fatal("expected native 3B projections")
+	}
+	// Rebuild the end of the exact 1,024-token prompt used by the snapshot.
+	tok, err := loadHFTokenizer(dir, a.Config)
+	must(err)
+	var corpus struct {
+		Documents []struct{ Text string } `json:"evaluation_documents"`
+	}
+	must(readBoundedJSON(os.Getenv("MONOLITH_RESIDENT_CORPUS"), 64<<10, &corpus))
+	if len(corpus.Documents) < 2 {
+		t.Fatal("missing evaluation documents")
+	}
+	line := corpus.Documents[0].Text + "\n"
+	ids, err := tok.encodePrompt(ctx, line, 1024)
+	must(err)
+	body, err := tok.encodeText(ctx, line, 1024, false)
+	must(err)
+	if len(body) == 0 {
+		t.Fatal("empty prompt")
+	}
+	for len(ids) < 1024 {
+		ids = append(ids, body[:min(len(body), 1024-len(ids))]...)
+	}
+	prompt, err := json.Marshal([][]int{ids})
+	must(err)
+	m := &Model{Config: c, hf: &a.Config, Cos: make([]float32, c.Context*64), Sin: make([]float32, c.Context*64)}
+	cache := &KVCache{Model: m, format: "f16"}
+	snap, err := os.Open(filepath.Join(os.Getenv("MONOLITH_FIXED_SNAPSHOTS"), "1-1024.bin"))
+	must(err)
+	defer snap.Close()
+	const plane = pageTokens * kd
+	// The first layer occupies the first two planes of every full page.
+	for i := 0; i <= 32; i++ {
+		p := newKVPage(2*plane, "f16")
+		if i < 32 {
+			reader := io.NewSectionReader(snap, int64(i*4*plane*c.Layers), 4*plane)
+			must(binary.Read(reader, binary.LittleEndian, p.F16))
+		}
+		cache.Pages = append(cache.Pages, p)
+	}
+	first := make([]float32, c.Vocab)
+	must(binary.Read(io.NewSectionReader(snap, int64(32*4*plane*c.Layers), int64(4*c.Vocab)), binary.LittleEndian, first))
+	logits, greedy := trialLogits(first, c.Vocab, 1)
+	lastK, lastV := cache.rowF16(0, 1023)
+	wantK, wantV := slices.Clone(lastK), slices.Clone(lastV)
+
+	read := func(name string, rows, cols int) *Param {
+		p := newInferenceParamFormat(name, rows, cols, rows != 1 || name == "model.embed_tokens.weight", "q4-mixed")
+		must(a.readParam(ctx, name, p))
+		return p
+	}
+	const prefix = "model.layers.0."
+	b := &Block{
+		N1: read(prefix+"input_layernorm.weight", 1, d),
+		Q:  read(prefix+"self_attn.q_proj.weight", d, d),
+		K:  read(prefix+"self_attn.k_proj.weight", kd, d),
+		V:  read(prefix+"self_attn.v_proj.weight", kd, d),
+	}
+	selectNativeQ4(q4NativeAttention, b.Q, b.K, b.V)
+	const embedding = "model.embed_tokens.weight"
+	full := a.tensors[embedding]
+	var inputs [2][]float32
+	for j, id := range []int{ids[1023], greedy[0]} {
+		if id < 0 || id >= c.Vocab {
+			t.Fatal("invalid embedding index")
+		}
+		row := full
+		row.start += int64(id * d * hfWidth(row.DType))
+		row.count = d
+		a.tensors[embedding] = row
+		x := make([]float32, d)
+		read(embedding, 1, d).copyRow(x, 0)
+		inputs[j] = make([]float32, d)
+		inferenceNorm(inputs[j], x, b.N1, nil, 1, c.NormEps)
+		for h := 0; h < 64; h++ {
+			pos := 1023 + j
+			angle := float64(float32(pos) * hfInverseFrequency(c.RopeTheta, 128, h, a.Config.RoPE))
+			m.Cos[pos*64+h], m.Sin[pos*64+h] = float32(math.Cos(angle)), float32(math.Sin(angle))
+		}
+	}
+	a.tensors[embedding] = full
+	e := newResidencyExecutor(4, "F")
+	defer e.close()
+	makeWork := func() *decodeWorkspace {
+		w := &decodeWorkspace{Q: make([]float32, d), K: make([]float32, kd), V: make([]float32, kd),
+			A: make([]float32, d), G: make([]float32, c.Hidden), Scores: make([]float32, 4*c.Context), Logits: make([]float32, c.Vocab)}
+		w.rowCaches[0] = cache
+		return w
+	}
+	works := map[string]*decodeWorkspace{"F": makeWork(), "R": makeWork(), "B": makeWork(), "D": makeWork()}
+	var oracle [2]*decodeWorkspace
+	var plans [2]inferenceAttentionPlan
+	var keys, values [2][]uint16
+	digest := sha256.New()
+	for j, n := range inputs {
+		pos := 1023 + j
+		w := makeWork()
+		w.N, w.positions[0], w.projectionBlock = n, pos, b
+		if !chainableQKV(b, n) {
+			t.Fatal("not eligible")
+		}
+		w.projectLlamaRange(0, 4)
+		w.projectionBlock = nil
+		m.rope(w.Q, 1, 1, 24, pos, false)
+		m.rope(w.K, 1, 1, 8, pos, false)
+		must(cache.store(0, pos, w.K, w.V))
+		k, v := cache.rowF16(0, pos)
+		keys[j], values[j] = slices.Clone(k), slices.Clone(v)
+		if !slices.Equal(lastK, wantK) || !slices.Equal(lastV, wantV) {
+			t.Fatal("frozen final row mismatch")
+		}
+		p := planInferenceAttention(e, c, 1, pos+1)
+		plans[j] = planSharedKVAttention(p, c, "f16", 1, c.Vocab, c.Hidden)
+		if !plans[j].sharedKV || plans[j].lanes != 4 {
+			t.Fatal("wrong plan")
+		}
+		w.attend(e, c, 0, 1, plans[j])
+		oracle[j] = w
+		for _, x := range []any{n, w.Q, w.K, w.V, w.A, k, v} {
+			must(binary.Write(digest, binary.LittleEndian, x))
+		}
+	}
+	var order []edgeStep
+	must(json.Unmarshal([]byte(os.Getenv("ROW_EDGE_ORDER")), &order))
+	reply := json.NewEncoder(os.Stdout)
+	debug.FreeOSMemory()
+	must(reply.Encode(map[string]any{"prompt": fmt.Sprintf("%x", sha256.Sum256(prompt)), "first": logits,
+		"id": greedy[0], "oracle": fmt.Sprintf("%x", digest.Sum(nil))}))
+	for _, s := range order {
+		j := s.Pos - 1023
+		w, ref := works[s.Arm], oracle[j]
+		e.arm = s.Arm
+		w.N, w.positions[0] = inputs[j], s.Pos
+		e.dispatches = 0
+		before := residentCPU()
+		start := time.Now()
+		for i := 0; i < 32; i++ {
+			if err := w.projectSelected(e, b, 0, plans[j]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		ns := time.Since(start).Nanoseconds()
+		after := residentCPU()
+		exactWorkerFloats(t, w.Q, ref.Q)
+		exactWorkerFloats(t, w.K, ref.K)
+		exactWorkerFloats(t, w.V, ref.V)
+		exactWorkerFloats(t, w.A, ref.A)
+		k, v := cache.rowF16(0, s.Pos)
+		if !slices.Equal(k, keys[j]) || !slices.Equal(v, values[j]) {
+			t.Fatal("KV drift")
+		}
+		must(reply.Encode(map[string]any{"order": s, "ns": ns, "cpu": after[0] - before[0] + after[1] - before[1],
+			"calls": e.dispatches, "scratch": 2 * cap(w.tailPage)}))
+	}
+}

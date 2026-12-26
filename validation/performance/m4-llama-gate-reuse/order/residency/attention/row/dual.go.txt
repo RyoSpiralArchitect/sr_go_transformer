@@ -1,0 +1,182 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"slices"
+	"testing"
+	"time"
+)
+
+type dualStep struct {
+	Batch, Pair int
+	Arm         string
+}
+
+func TestLlamaDualAttention(t *testing.T) {
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx := context.Background()
+	a, err := openHFFlagsFormat(os.Getenv("MONOLITH_RESIDENT_MODEL"), 1031, 8192, "q4-mixed")
+	must(err)
+	defer a.Close()
+	c := a.Plan.Config
+	const d, kd, plane = 3072, 1024, pageTokens * 1024
+	if c.KVDim() != kd || c.Dim != d || c.Layers != 28 || c.Heads != 24 || q4FFNFourDot == nil {
+		t.Fatal("wrong geometry or kernel")
+	}
+	m := &Model{Config: c, hf: &a.Config, Cos: make([]float32, c.Context*64), Sin: make([]float32, c.Context*64)}
+	snap, err := os.Open(filepath.Join(os.Getenv("MONOLITH_FIXED_SNAPSHOTS"), "2-1024.bin"))
+	must(err)
+	defer snap.Close()
+	var caches [2]*KVCache
+	// Session, page, layer, then K and V planes. Retain only layer zero.
+	for i := range caches {
+		cache := &KVCache{Model: m, format: "f16"}
+		for j := 0; j <= 32; j++ {
+			p := newKVPage(2*plane, "f16")
+			if j < 32 {
+				offset := int64((i*32 + j) * 4 * plane * c.Layers)
+				must(binary.Read(io.NewSectionReader(snap, offset, 4*plane), binary.LittleEndian, p.F16))
+			}
+			cache.Pages = append(cache.Pages, p)
+		}
+		caches[i] = cache
+	}
+	first := make([]float32, 2*c.Vocab)
+	must(binary.Read(io.NewSectionReader(snap, int64(64*4*plane*c.Layers), int64(8*c.Vocab)), binary.LittleEndian, first))
+	logits, greedy := trialLogits(first, c.Vocab, 2)
+	var ids [][]int
+	must(json.Unmarshal([]byte(os.Getenv("DUAL_IDS")), &ids))
+	if len(ids) != 7 || !slices.Equal(ids[0], greedy) {
+		t.Fatal("wrong first pair")
+	}
+	read := func(name string, rows, cols int) *Param {
+		p := newInferenceParamFormat(name, rows, cols, rows != 1 || name == "model.embed_tokens.weight", "q4-mixed")
+		must(a.readParam(ctx, name, p))
+		return p
+	}
+	const prefix = "model.layers.0."
+	norm := read(prefix+"input_layernorm.weight", 1, d)
+	q, k, v := read(prefix+"self_attn.q_proj.weight", d, d), read(prefix+"self_attn.k_proj.weight", kd, d), read(prefix+"self_attn.v_proj.weight", kd, d)
+	selectNativeQ4(q4NativeAttention, q, k, v)
+	if !fourOutputAttentionWeight(q, d) || !fourOutputAttentionWeight(k, kd) || !fourOutputAttentionWeight(v, kd) {
+		t.Fatal("two-row path unavailable")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	const emb = "model.embed_tokens.weight"
+	full := a.tensors[emb]
+	var jobs [7]attentionKernel
+	var want [7][]float32
+	for step, pair := range ids {
+		if len(pair) != 2 {
+			t.Fatal("expected two IDs")
+		}
+		pos := 1024 + step
+		for h := 0; h < 64; h++ {
+			angle := float64(float32(pos) * hfInverseFrequency(c.RopeTheta, 128, h, a.Config.RoPE))
+			m.Cos[pos*64+h], m.Sin[pos*64+h] = float32(math.Cos(angle)), float32(math.Sin(angle))
+		}
+		w := &decodeWorkspace{N: make([]float32, 2*d), Q: make([]float32, 2*d), K: make([]float32, 2*kd), V: make([]float32, 2*kd),
+			A: make([]float32, 2*d), Scores: make([]float32, 4*c.Context), Logits: make([]float32, 2*c.Vocab)}
+		x := make([]float32, 2*d)
+		for i, id := range pair {
+			if id < 0 || id >= c.Vocab {
+				t.Fatal("invalid embedding index")
+			}
+			row := full
+			row.start += int64(id * d * hfWidth(row.DType))
+			row.count = d
+			a.tensors[emb] = row
+			read(emb, 1, d).copyRow(x[i*d:(i+1)*d], 0)
+		}
+		a.tensors[emb] = full
+		inferenceNorm(w.N, x, norm, nil, 2, c.NormEps)
+		if !quantizedNarrowInputsFit(w.N) {
+			t.Fatal("narrow-input fallback")
+		}
+		linearQ4FourInto(e, w.Q, w.N, q, 2)
+		linearQ4FourInto(e, w.K, w.N, k, 2)
+		linearQ4FourInto(e, w.V, w.N, v, 2)
+		for i, cache := range caches {
+			w.rowCaches[i], w.positions[i] = cache, pos
+			m.rope(w.Q[i*d:(i+1)*d], 1, 1, 24, pos, false)
+			m.rope(w.K[i*kd:(i+1)*kd], 1, 1, 8, pos, false)
+			must(cache.store(0, pos, w.K[i*kd:(i+1)*kd], w.V[i*kd:(i+1)*kd]))
+		}
+		p := planInferenceAttention(e, c, 2, pos+1)
+		w.attend(e, c, 0, 2, p)
+		want[step] = slices.Clone(w.A)
+		p = planSharedKVAttention(p, c, "f16", 2, 2*c.Vocab, 2*c.Hidden)
+		if !p.sharedKV || p.lanes != 4 {
+			t.Fatal("wrong plan")
+		}
+		jobs[step] = attentionKernel{w: w, dim: d, heads: 24, headDim: 128, group: 3, rows: 2, plan: p}
+	}
+	fingerprint := func() string {
+		h := sha256.New()
+		for i, job := range jobs {
+			for _, part := range [][]float32{job.w.N, job.w.Q, job.w.K, job.w.V, want[i]} {
+				must(binary.Write(h, binary.LittleEndian, part))
+			}
+		}
+		for _, cache := range caches {
+			for _, p := range cache.Pages {
+				must(binary.Write(h, binary.LittleEndian, p.F16))
+			}
+		}
+		return fmt.Sprintf("%x", h.Sum(nil))
+	}
+	digest := fingerprint()
+	var order []dualStep
+	must(json.Unmarshal([]byte(os.Getenv("DUAL_ORDER")), &order))
+	reply := json.NewEncoder(os.Stdout)
+	must(reply.Encode(map[string]any{"first": logits, "ids": ids, "oracle": digest}))
+	var current *attentionKernel
+	data := func(page *kvPage) []uint16 { return page.F16 }
+	callbacks := map[string]func(int, int){
+		"F": func(lo, hi int) { referenceSharedKVRange(current, lo, hi, data) },
+		"B": func(lo, hi int) { attentionSharedKVRange(current, lo, hi, data) },
+	}
+	debug.FreeOSMemory()
+	for _, s := range order {
+		for _, job := range jobs {
+			for i := range job.w.A {
+				job.w.A[i] = float32(math.NaN())
+			}
+		}
+		fn := callbacks[s.Arm]
+		before := residentCPU()
+		start := time.Now()
+		for n := 0; n < 16; n++ {
+			for j := range jobs {
+				current = &jobs[j]
+				e.parallel(4, current.plan.work, fn)
+			}
+		}
+		ns := time.Since(start).Nanoseconds()
+		after := residentCPU()
+		for j, job := range jobs {
+			exactWorkerFloats(t, job.w.A, want[j])
+		}
+		must(reply.Encode(map[string]any{"order": s, "ns": ns, "cpu": after[0] - before[0] + after[1] - before[1], "faults": after[2] - before[2], "inputs": after[3] - before[3]}))
+	}
+	if digest != fingerprint() {
+		t.Fatal("KV or input drift")
+	}
+}
