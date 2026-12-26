@@ -1,0 +1,49 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"github.com/RyoSpiralArchitect/sr_go_tranformer/internal/threadclock"
+	"time"
+)
+
+type laneTime struct {
+	end       time.Time
+	cpu, wall int64
+	worker    int
+	_         [80]byte
+}
+
+func (l *laneTime) measure(id int, job kernelJob) {
+	begin := time.Now()
+	before := threadclock.Now()
+	job.fn(job.lo, job.hi)
+	after := threadclock.Now()
+	l.end = time.Now()
+	if before < 0 || after < before {
+		panic("invalid thread CPU clock")
+	}
+	l.worker, l.wall, l.cpu = id, l.end.Sub(begin).Nanoseconds(), after-before
+}
+
+type workerStats struct {
+	Jobs, Tiles, CPU, Wall   [4]int64
+	Calls, LastCPU, LastWall int64
+}
+
+func (s *workerStats) add(lanes *[4]laneTime, tiles [4]int64) {
+	last := &lanes[0]
+	for slot := range lanes {
+		l := &lanes[slot]
+		if l.end.After(last.end) {
+			last = l
+		}
+		s.Jobs[l.worker]++
+		s.Tiles[l.worker] += tiles[slot]
+		s.CPU[l.worker] += l.cpu
+		s.Wall[l.worker] += l.wall
+	}
+	s.Calls++
+	s.LastCPU += last.cpu
+	s.LastWall += last.wall
+}

@@ -1,0 +1,4042 @@
+{
+  "environment": {
+    "replays": 240,
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 36,
+    "initial_swapouts": 319540,
+    "loading_swapouts": {
+      "G1": 0,
+      "T1": 0,
+      "T2": 0,
+      "G2": 0
+    },
+    "final_swapouts": 319540
+  },
+  "workspace_bytes": 652400,
+  "ordinary": {
+    "arms": {
+      "Q": {
+        "steps": 168,
+        "over100": 15,
+        "worst_ns": 144602375,
+        "median_of_medians_ns": 79129646.0,
+        "median_of_maxima_ns": 82408542.0,
+        "median_total_ns": 559386583.5,
+        "forwards_per_second": 11.994509371114761,
+        "allocation_counts": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "allocation_bytes": [
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488
+        ]
+      },
+      "S": {
+        "steps": 168,
+        "over100": 2,
+        "worst_ns": 103983042,
+        "median_of_medians_ns": 79482458.5,
+        "median_of_maxima_ns": 82082062.5,
+        "median_total_ns": 561137145.0,
+        "forwards_per_second": 12.392583285368584,
+        "allocation_counts": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "allocation_bytes": [
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488
+        ]
+      },
+      "D": {
+        "steps": 168,
+        "over100": 12,
+        "worst_ns": 111759083,
+        "median_of_medians_ns": 79142020.5,
+        "median_of_maxima_ns": 82823062.5,
+        "median_total_ns": 560625416.0,
+        "forwards_per_second": 12.150538736900458,
+        "allocation_counts": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "allocation_bytes": [
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488
+        ]
+      },
+      "P": {
+        "steps": 168,
+        "over100": 19,
+        "worst_ns": 116028042,
+        "median_of_medians_ns": 79126562.5,
+        "median_of_maxima_ns": 81415708.5,
+        "median_total_ns": 555411854.5,
+        "forwards_per_second": 12.035385000750699,
+        "allocation_counts": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "allocation_bytes": [
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488,
+          3671488
+        ]
+      }
+    },
+    "passes": {
+      "T1": {
+        "Q": {
+          "steps": 84,
+          "over100": 7,
+          "worst_ns": 144602375,
+          "median_of_medians_ns": 78834229.0,
+          "median_of_maxima_ns": 81817604.0,
+          "median_total_ns": 555932479.5,
+          "forwards_per_second": 12.106495796845604,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "S": {
+          "steps": 84,
+          "over100": 1,
+          "worst_ns": 101796000,
+          "median_of_medians_ns": 79332646.0,
+          "median_of_maxima_ns": 81157000.0,
+          "median_total_ns": 557880687.0,
+          "forwards_per_second": 12.416338072923375,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "D": {
+          "steps": 84,
+          "over100": 2,
+          "worst_ns": 111354709,
+          "median_of_medians_ns": 78801083.0,
+          "median_of_maxima_ns": 81682666.5,
+          "median_total_ns": 555339791.5,
+          "forwards_per_second": 12.48250932589596,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "P": {
+          "steps": 84,
+          "over100": 0,
+          "worst_ns": 88648500,
+          "median_of_medians_ns": 78759396.0,
+          "median_of_maxima_ns": 79049688.0,
+          "median_total_ns": 551784479.5,
+          "forwards_per_second": 12.631541905609218,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        }
+      },
+      "T2": {
+        "Q": {
+          "steps": 84,
+          "over100": 8,
+          "worst_ns": 118577958,
+          "median_of_medians_ns": 79719000.0,
+          "median_of_maxima_ns": 82569396.0,
+          "median_total_ns": 563588396.5,
+          "forwards_per_second": 11.884575730553061,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "S": {
+          "steps": 84,
+          "over100": 1,
+          "worst_ns": 103983042,
+          "median_of_medians_ns": 79903917.0,
+          "median_of_maxima_ns": 82385375.0,
+          "median_total_ns": 563532832.5,
+          "forwards_per_second": 12.368919218990571,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "D": {
+          "steps": 84,
+          "over100": 10,
+          "worst_ns": 111759083,
+          "median_of_medians_ns": 80884209.0,
+          "median_of_maxima_ns": 88256500.5,
+          "median_total_ns": 571723543.0,
+          "forwards_per_second": 11.835768139272526,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        },
+        "P": {
+          "steps": 84,
+          "over100": 19,
+          "worst_ns": 116028042,
+          "median_of_medians_ns": 80724270.5,
+          "median_of_maxima_ns": 82732791.5,
+          "median_total_ns": 564233374.5,
+          "forwards_per_second": 11.492964283917454,
+          "allocation_counts": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "allocation_bytes": [
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488,
+            3671488
+          ]
+        }
+      }
+    },
+    "comparisons": {
+      "DS": {
+        "metrics": {
+          "typical": {
+            "ratio": 1.0002252257001165,
+            "wins": 12,
+            "strata": {
+              "first": 0.99424020656409,
+              "second": 1.0094032717091552,
+              "before": 1.0009047959045934,
+              "after": 0.999588234679581
+            },
+            "passed": true
+          },
+          "total": {
+            "ratio": 1.0035303924619394,
+            "wins": 9,
+            "strata": {
+              "first": 1.001806710513931,
+              "second": 1.016171610756759,
+              "before": 0.9999024638804407,
+              "after": 1.0052295377103242
+            },
+            "passed": true
+          },
+          "maximum": {
+            "ratio": 1.0218023200156383,
+            "wins": 10,
+            "strata": {
+              "first": 1.0084901200887955,
+              "second": 1.0640543680118573,
+              "before": 1.0059402472702237,
+              "after": 1.0382094168432938
+            },
+            "passed": false
+          }
+        },
+        "count_ok": false,
+        "passed": false
+      },
+      "SQ": {
+        "metrics": {
+          "typical": {
+            "ratio": 0.999936280572201,
+            "wins": 12,
+            "strata": {
+              "first": 1.0013191852743282,
+              "second": 0.9985995059478058,
+              "before": 0.9989747625141694,
+              "after": 1.0019627105791507
+            },
+            "passed": true
+          },
+          "total": {
+            "ratio": 1.002515996459525,
+            "wins": 9,
+            "strata": {
+              "first": 1.0030289193735389,
+              "second": 1.0019612552086035,
+              "before": 1.0000654243959923,
+              "after": 1.0049634796748494
+            },
+            "passed": true
+          },
+          "maximum": {
+            "ratio": 1.0041444797629917,
+            "wins": 11,
+            "strata": {
+              "first": 0.9928981525339371,
+              "second": 1.009540113647297,
+              "before": 0.9925032194552067,
+              "after": 1.0103117984698717
+            },
+            "passed": false
+          }
+        },
+        "count_ok": true,
+        "passed": false
+      },
+      "DQ": {
+        "metrics": {
+          "typical": {
+            "ratio": 0.9999206796902598,
+            "wins": 12,
+            "strata": {
+              "first": 0.9992891043482985,
+              "second": 1.0043525499596078,
+              "before": 0.9981226397599584,
+              "after": 1.001062725948141
+            },
+            "passed": true
+          },
+          "total": {
+            "ratio": 1.0031015491470714,
+            "wins": 11,
+            "strata": {
+              "first": 0.9993515583688061,
+              "second": 1.0135699750735705,
+              "before": 0.9960343127145617,
+              "after": 1.0060430210978937
+            },
+            "passed": true
+          },
+          "maximum": {
+            "ratio": 1.005877028708118,
+            "wins": 12,
+            "strata": {
+              "first": 0.9893321368059849,
+              "second": 1.041002671393025,
+              "before": 0.9830308794359771,
+              "after": 1.0396944110197683
+            },
+            "passed": false
+          }
+        },
+        "count_ok": true,
+        "passed": false
+      },
+      "PQ": {
+        "metrics": {
+          "typical": {
+            "ratio": 0.999448717595183,
+            "wins": 14,
+            "strata": {
+              "first": 0.9988471831005643,
+              "second": 1.0032685736634517,
+              "before": 0.9995781101605675,
+              "after": 0.9989415738049874
+            },
+            "passed": true
+          },
+          "total": {
+            "ratio": 0.9994770166011102,
+            "wins": 14,
+            "strata": {
+              "first": 0.9960480736158918,
+              "second": 1.0006861117990657,
+              "before": 0.9991006687885163,
+              "after": 1.0000399570561522
+            },
+            "passed": true
+          },
+          "maximum": {
+            "ratio": 0.9945763969304741,
+            "wins": 14,
+            "strata": {
+              "first": 0.9893447456494877,
+              "second": 1.0025395354404734,
+              "before": 0.9893447456494877,
+              "after": 1.0001881840058906
+            },
+            "passed": false
+          }
+        },
+        "count_ok": false,
+        "passed": false
+      }
+    },
+    "controls": [
+      {
+        "tag": "T1",
+        "arm": "Q",
+        "total_ratio": 0.9929601965278356
+      },
+      {
+        "tag": "T1",
+        "arm": "S",
+        "total_ratio": 1.0037667955951481
+      },
+      {
+        "tag": "T1",
+        "arm": "D",
+        "total_ratio": 1.0473948584743324
+      },
+      {
+        "tag": "T1",
+        "arm": "P",
+        "total_ratio": 1.0131641905062356
+      },
+      {
+        "tag": "T2",
+        "arm": "P",
+        "total_ratio": 1.0206041430299295
+      },
+      {
+        "tag": "T2",
+        "arm": "D",
+        "total_ratio": 0.97436972606902
+      },
+      {
+        "tag": "T2",
+        "arm": "S",
+        "total_ratio": 1.0212537257855556
+      },
+      {
+        "tag": "T2",
+        "arm": "Q",
+        "total_ratio": 1.0050544430809747
+      }
+    ],
+    "replication_screen": {
+      "D": false,
+      "P": false
+    }
+  },
+  "diagnostic": {
+    "arms": {
+      "Q": {
+        "calls": 4704,
+        "positions": [
+          {
+            "pre_to_start": {
+              "median_ns": 13334.0,
+              "p95_ns": 18250
+            },
+            "post_to_start": {
+              "median_ns": 12625.0,
+              "p95_ns": 17542
+            },
+            "send": {
+              "median_ns": 562.5,
+              "p95_ns": 1000
+            },
+            "absolute_start": {
+              "median_ns": 13375.0,
+              "p95_ns": 18291
+            },
+            "callback": {
+              "median_ns": 817020.5,
+              "p95_ns": 922875
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1162,
+              1179,
+              1241,
+              1122
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 5750.0,
+              "p95_ns": 6500
+            },
+            "post_to_start": {
+              "median_ns": 5666.0,
+              "p95_ns": 6417
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 6375.0,
+              "p95_ns": 7292
+            },
+            "callback": {
+              "median_ns": 817458.0,
+              "p95_ns": 919875
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1181,
+              1150,
+              1197
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 12458.0,
+              "p95_ns": 17334
+            },
+            "post_to_start": {
+              "median_ns": 12375.0,
+              "p95_ns": 17291
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 13375.0,
+              "p95_ns": 18209
+            },
+            "callback": {
+              "median_ns": 816833.0,
+              "p95_ns": 924583
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1142,
+              1205,
+              1134,
+              1223
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 167.0,
+              "p95_ns": 250
+            },
+            "post_to_start": {
+              "median_ns": 125.0,
+              "p95_ns": 167
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 84
+            },
+            "absolute_start": {
+              "median_ns": 1042.0,
+              "p95_ns": 1541
+            },
+            "callback": {
+              "median_ns": 818833.5,
+              "p95_ns": 920042
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1224,
+              1139,
+              1179,
+              1162
+            ]
+          }
+        ],
+        "latest": {
+          "delay": {
+            "position": [
+              2372,
+              1,
+              2331,
+              0
+            ],
+            "worker": [
+              1163,
+              1156,
+              1217,
+              1168
+            ],
+            "region": [
+              1153,
+              1196,
+              1229,
+              1126
+            ],
+            "ties": 1,
+            "share02": 0.9997874149659864,
+            "unique_share02": 0.9997873697639804
+          },
+          "start": {
+            "position": [
+              2367,
+              1,
+              2336,
+              0
+            ],
+            "worker": [
+              1163,
+              1154,
+              1219,
+              1168
+            ],
+            "region": [
+              1152,
+              1194,
+              1231,
+              1127
+            ],
+            "ties": 0,
+            "share02": 0.9997874149659864,
+            "unique_share02": 0.9997874149659864
+          },
+          "finish": {
+            "position": [
+              1803,
+              538,
+              1839,
+              524
+            ],
+            "worker": [
+              1179,
+              1130,
+              1227,
+              1168
+            ],
+            "region": [
+              1140,
+              1199,
+              1205,
+              1160
+            ],
+            "ties": 3,
+            "share02": 0.7742346938775511,
+            "unique_share02": 0.7740906190172304
+          }
+        },
+        "descriptive": {
+          "order_one_based": {
+            "1423": 2,
+            "2431": 1,
+            "3412": 1,
+            "4123": 12,
+            "4213": 2322,
+            "4231": 2366
+          },
+          "tied_starts": 0,
+          "earliest": [
+            2,
+            1,
+            1,
+            4700
+          ],
+          "latest_delay_also_last": 2829
+        },
+        "timing": {
+          "latest_delay": {
+            "median_ns": 16500.0,
+            "p95_ns": 19084
+          },
+          "latest_start": {
+            "median_ns": 16917.0,
+            "p95_ns": 19375
+          },
+          "spread": {
+            "median_ns": 15875.0,
+            "p95_ns": 17959
+          },
+          "dispatch": {
+            "median_ns": 860792.0,
+            "p95_ns": 997541
+          },
+          "tail": {
+            "median_ns": 1292.0,
+            "p95_ns": 2500
+          },
+          "contrast": {
+            "median_ns": 11166.5,
+            "p95_ns": 12646.5,
+            "mean_ns": 13323.652423469388
+          }
+        },
+        "four_workers": 4704
+      },
+      "S": {
+        "calls": 4704,
+        "positions": [
+          {
+            "pre_to_start": {
+              "median_ns": 13625.0,
+              "p95_ns": 18417
+            },
+            "post_to_start": {
+              "median_ns": 12875.0,
+              "p95_ns": 17667
+            },
+            "send": {
+              "median_ns": 583.0,
+              "p95_ns": 1000
+            },
+            "absolute_start": {
+              "median_ns": 13667.0,
+              "p95_ns": 18458
+            },
+            "callback": {
+              "median_ns": 816750.0,
+              "p95_ns": 924208
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1193,
+              1173,
+              1157,
+              1181
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 5792.0,
+              "p95_ns": 6583
+            },
+            "post_to_start": {
+              "median_ns": 5708.0,
+              "p95_ns": 6459
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 6458.0,
+              "p95_ns": 7416
+            },
+            "callback": {
+              "median_ns": 817375.0,
+              "p95_ns": 915417
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1112,
+              1189,
+              1158,
+              1245
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 12625.0,
+              "p95_ns": 17625
+            },
+            "post_to_start": {
+              "median_ns": 12541.0,
+              "p95_ns": 17542
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 13583.5,
+              "p95_ns": 18541
+            },
+            "callback": {
+              "median_ns": 816750.0,
+              "p95_ns": 920542
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1178,
+              1188,
+              1203,
+              1135
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 208.0,
+              "p95_ns": 292
+            },
+            "post_to_start": {
+              "median_ns": 166.0,
+              "p95_ns": 208
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 84
+            },
+            "absolute_start": {
+              "median_ns": 1084.0,
+              "p95_ns": 1542
+            },
+            "callback": {
+              "median_ns": 818479.5,
+              "p95_ns": 917167
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1221,
+              1154,
+              1186,
+              1143
+            ]
+          }
+        ],
+        "latest": {
+          "delay": {
+            "position": [
+              2351,
+              0,
+              2353,
+              0
+            ],
+            "worker": [
+              1163,
+              1195,
+              1218,
+              1128
+            ],
+            "region": [
+              1182,
+              1170,
+              1158,
+              1194
+            ],
+            "ties": 3,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "start": {
+            "position": [
+              2344,
+              0,
+              2360,
+              0
+            ],
+            "worker": [
+              1164,
+              1195,
+              1216,
+              1129
+            ],
+            "region": [
+              1182,
+              1169,
+              1158,
+              1195
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "finish": {
+            "position": [
+              1834,
+              558,
+              1785,
+              527
+            ],
+            "worker": [
+              1143,
+              1206,
+              1188,
+              1167
+            ],
+            "region": [
+              1241,
+              1162,
+              1174,
+              1127
+            ],
+            "ties": 7,
+            "share02": 0.7693452380952381,
+            "unique_share02": 0.7690014903129657
+          }
+        },
+        "descriptive": {
+          "order_one_based": {
+            "1423": 2,
+            "4123": 14,
+            "4213": 2344,
+            "4231": 2343,
+            "4321": 1
+          },
+          "tied_starts": 0,
+          "earliest": [
+            2,
+            0,
+            0,
+            4702
+          ],
+          "latest_delay_also_last": 2873
+        },
+        "timing": {
+          "latest_delay": {
+            "median_ns": 16583.0,
+            "p95_ns": 20208
+          },
+          "latest_start": {
+            "median_ns": 17041.0,
+            "p95_ns": 20709
+          },
+          "spread": {
+            "median_ns": 15917.0,
+            "p95_ns": 19542
+          },
+          "dispatch": {
+            "median_ns": 858854.5,
+            "p95_ns": 983542
+          },
+          "tail": {
+            "median_ns": 1333.0,
+            "p95_ns": 2500
+          },
+          "contrast": {
+            "median_ns": 11187.5,
+            "p95_ns": 12979.0,
+            "mean_ns": 11213.472045068027
+          }
+        },
+        "four_workers": 4704
+      },
+      "D": {
+        "calls": 4704,
+        "positions": [
+          {
+            "pre_to_start": {
+              "median_ns": 13583.0,
+              "p95_ns": 18333
+            },
+            "post_to_start": {
+              "median_ns": 12792.0,
+              "p95_ns": 17625
+            },
+            "send": {
+              "median_ns": 583.0,
+              "p95_ns": 1000
+            },
+            "absolute_start": {
+              "median_ns": 13625.0,
+              "p95_ns": 18375
+            },
+            "callback": {
+              "median_ns": 816666.0,
+              "p95_ns": 920709
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 5791.0,
+              "p95_ns": 6583
+            },
+            "post_to_start": {
+              "median_ns": 5708.0,
+              "p95_ns": 6500
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 6417.0,
+              "p95_ns": 7417
+            },
+            "callback": {
+              "median_ns": 817479.5,
+              "p95_ns": 911375
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 12458.0,
+              "p95_ns": 17459
+            },
+            "post_to_start": {
+              "median_ns": 12375.0,
+              "p95_ns": 17375
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 13416.0,
+              "p95_ns": 18375
+            },
+            "callback": {
+              "median_ns": 816875.0,
+              "p95_ns": 921125
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 250.0,
+              "p95_ns": 292
+            },
+            "post_to_start": {
+              "median_ns": 167.0,
+              "p95_ns": 209
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 1125.0,
+              "p95_ns": 1625
+            },
+            "callback": {
+              "median_ns": 819000.0,
+              "p95_ns": 922000
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          }
+        ],
+        "latest": {
+          "delay": {
+            "position": [
+              2378,
+              0,
+              2326,
+              0
+            ],
+            "worker": [
+              1176,
+              1144,
+              1176,
+              1208
+            ],
+            "region": [
+              1223,
+              1171,
+              1150,
+              1160
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "start": {
+            "position": [
+              2377,
+              0,
+              2327,
+              0
+            ],
+            "worker": [
+              1175,
+              1144,
+              1177,
+              1208
+            ],
+            "region": [
+              1223,
+              1171,
+              1149,
+              1161
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "finish": {
+            "position": [
+              1800,
+              525,
+              1818,
+              561
+            ],
+            "worker": [
+              1177,
+              1185,
+              1171,
+              1171
+            ],
+            "region": [
+              1173,
+              1174,
+              1107,
+              1250
+            ],
+            "ties": 7,
+            "share02": 0.7691326530612245,
+            "unique_share02": 0.7690014903129657
+          }
+        },
+        "descriptive": {
+          "order_one_based": {
+            "1423": 4,
+            "4123": 17,
+            "4213": 2306,
+            "4231": 2377
+          },
+          "tied_starts": 0,
+          "earliest": [
+            4,
+            0,
+            0,
+            4700
+          ],
+          "latest_delay_also_last": 2901
+        },
+        "timing": {
+          "latest_delay": {
+            "median_ns": 16542.0,
+            "p95_ns": 19084
+          },
+          "latest_start": {
+            "median_ns": 17000.0,
+            "p95_ns": 19375
+          },
+          "spread": {
+            "median_ns": 15834.0,
+            "p95_ns": 18125
+          },
+          "dispatch": {
+            "median_ns": 860271.0,
+            "p95_ns": 980750
+          },
+          "tail": {
+            "median_ns": 1375.0,
+            "p95_ns": 2500
+          },
+          "contrast": {
+            "median_ns": 11166.0,
+            "p95_ns": 12562.5,
+            "mean_ns": 11142.045174319728
+          }
+        },
+        "four_workers": 4704,
+        "delay_by_rotation": {
+          "0": {
+            "position": [
+              595,
+              0,
+              581,
+              0
+            ],
+            "worker": [
+              595,
+              0,
+              581,
+              0
+            ],
+            "region": [
+              319,
+              284,
+              285,
+              288
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "1": {
+            "position": [
+              578,
+              0,
+              598,
+              0
+            ],
+            "worker": [
+              0,
+              578,
+              0,
+              598
+            ],
+            "region": [
+              296,
+              299,
+              293,
+              288
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "2": {
+            "position": [
+              595,
+              0,
+              581,
+              0
+            ],
+            "worker": [
+              581,
+              0,
+              595,
+              0
+            ],
+            "region": [
+              308,
+              290,
+              286,
+              292
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "3": {
+            "position": [
+              610,
+              0,
+              566,
+              0
+            ],
+            "worker": [
+              0,
+              566,
+              0,
+              610
+            ],
+            "region": [
+              300,
+              298,
+              286,
+              292
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          }
+        }
+      },
+      "P": {
+        "calls": 4704,
+        "positions": [
+          {
+            "pre_to_start": {
+              "median_ns": 13792.0,
+              "p95_ns": 18208
+            },
+            "post_to_start": {
+              "median_ns": 12937.5,
+              "p95_ns": 17500
+            },
+            "send": {
+              "median_ns": 542.0,
+              "p95_ns": 1000
+            },
+            "absolute_start": {
+              "median_ns": 13834.0,
+              "p95_ns": 18250
+            },
+            "callback": {
+              "median_ns": 816625.0,
+              "p95_ns": 917000
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 5750.0,
+              "p95_ns": 6542
+            },
+            "post_to_start": {
+              "median_ns": 5667.0,
+              "p95_ns": 6458
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 6375.0,
+              "p95_ns": 7375
+            },
+            "callback": {
+              "median_ns": 817500.0,
+              "p95_ns": 910208
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 12542.0,
+              "p95_ns": 17375
+            },
+            "post_to_start": {
+              "median_ns": 12500.0,
+              "p95_ns": 17292
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 13500.0,
+              "p95_ns": 18291
+            },
+            "callback": {
+              "median_ns": 816604.5,
+              "p95_ns": 918291
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          },
+          {
+            "pre_to_start": {
+              "median_ns": 208.0,
+              "p95_ns": 250
+            },
+            "post_to_start": {
+              "median_ns": 125.0,
+              "p95_ns": 167
+            },
+            "send": {
+              "median_ns": 83.0,
+              "p95_ns": 125
+            },
+            "absolute_start": {
+              "median_ns": 1083.0,
+              "p95_ns": 1500
+            },
+            "callback": {
+              "median_ns": 818208.0,
+              "p95_ns": 921083
+            },
+            "before_return": 0,
+            "worker_counts": [
+              1176,
+              1176,
+              1176,
+              1176
+            ]
+          }
+        ],
+        "latest": {
+          "delay": {
+            "position": [
+              2384,
+              1,
+              2319,
+              0
+            ],
+            "worker": [
+              1136,
+              1156,
+              1217,
+              1195
+            ],
+            "region": [
+              1222,
+              1195,
+              1146,
+              1141
+            ],
+            "ties": 1,
+            "share02": 0.9997874149659864,
+            "unique_share02": 0.9997873697639804
+          },
+          "start": {
+            "position": [
+              2376,
+              0,
+              2328,
+              0
+            ],
+            "worker": [
+              1135,
+              1155,
+              1217,
+              1197
+            ],
+            "region": [
+              1221,
+              1195,
+              1144,
+              1144
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "finish": {
+            "position": [
+              1844,
+              513,
+              1806,
+              541
+            ],
+            "worker": [
+              1152,
+              1169,
+              1130,
+              1253
+            ],
+            "region": [
+              1133,
+              1203,
+              1176,
+              1192
+            ],
+            "ties": 3,
+            "share02": 0.7759353741496599,
+            "unique_share02": 0.7762178259944693
+          }
+        },
+        "descriptive": {
+          "order_one_based": {
+            "1423": 1,
+            "4123": 14,
+            "4213": 2313,
+            "4231": 2376
+          },
+          "tied_starts": 0,
+          "earliest": [
+            1,
+            0,
+            0,
+            4703
+          ],
+          "latest_delay_also_last": 2874
+        },
+        "timing": {
+          "latest_delay": {
+            "median_ns": 16542.0,
+            "p95_ns": 18792
+          },
+          "latest_start": {
+            "median_ns": 17000.0,
+            "p95_ns": 19167
+          },
+          "spread": {
+            "median_ns": 15917.0,
+            "p95_ns": 17875
+          },
+          "dispatch": {
+            "median_ns": 855708.0,
+            "p95_ns": 964750
+          },
+          "tail": {
+            "median_ns": 1291.0,
+            "p95_ns": 2500
+          },
+          "contrast": {
+            "median_ns": 11187.5,
+            "p95_ns": 12458.0,
+            "mean_ns": 11179.688456632653
+          }
+        },
+        "four_workers": 4704,
+        "delay_by_rotation": {
+          "0": {
+            "position": [
+              570,
+              0,
+              606,
+              0
+            ],
+            "worker": [
+              570,
+              0,
+              606,
+              0
+            ],
+            "region": [
+              331,
+              289,
+              288,
+              268
+            ],
+            "ties": 1,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "1": {
+            "position": [
+              592,
+              1,
+              583,
+              0
+            ],
+            "worker": [
+              0,
+              592,
+              1,
+              583
+            ],
+            "region": [
+              289,
+              296,
+              298,
+              293
+            ],
+            "ties": 0,
+            "share02": 0.9991496598639455,
+            "unique_share02": 0.9991496598639455
+          },
+          "2": {
+            "position": [
+              610,
+              0,
+              566,
+              0
+            ],
+            "worker": [
+              566,
+              0,
+              610,
+              0
+            ],
+            "region": [
+              314,
+              308,
+              263,
+              291
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          },
+          "3": {
+            "position": [
+              612,
+              0,
+              564,
+              0
+            ],
+            "worker": [
+              0,
+              564,
+              0,
+              612
+            ],
+            "region": [
+              288,
+              302,
+              297,
+              289
+            ],
+            "ties": 0,
+            "share02": 1.0,
+            "unique_share02": 1.0
+          }
+        }
+      }
+    },
+    "passes": {
+      "G1": {
+        "Q": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13334.0,
+                "p95_ns": 18167
+              },
+              "post_to_start": {
+                "median_ns": 12583.5,
+                "p95_ns": 17500
+              },
+              "send": {
+                "median_ns": 583.0,
+                "p95_ns": 1000
+              },
+              "absolute_start": {
+                "median_ns": 13375.0,
+                "p95_ns": 18209
+              },
+              "callback": {
+                "median_ns": 814042.0,
+                "p95_ns": 894125
+              },
+              "before_return": 0,
+              "worker_counts": [
+                566,
+                585,
+                649,
+                552
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5792.0,
+                "p95_ns": 6500
+              },
+              "post_to_start": {
+                "median_ns": 5708.0,
+                "p95_ns": 6458
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6417.0,
+                "p95_ns": 7375
+              },
+              "callback": {
+                "median_ns": 815000.0,
+                "p95_ns": 892125
+              },
+              "before_return": 0,
+              "worker_counts": [
+                583,
+                604,
+                548,
+                617
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12500.0,
+                "p95_ns": 17375
+              },
+              "post_to_start": {
+                "median_ns": 12437.5,
+                "p95_ns": 17292
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13395.5,
+                "p95_ns": 18250
+              },
+              "callback": {
+                "median_ns": 813958.0,
+                "p95_ns": 896792
+              },
+              "before_return": 0,
+              "worker_counts": [
+                570,
+                591,
+                582,
+                609
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 167.0,
+                "p95_ns": 250
+              },
+              "post_to_start": {
+                "median_ns": 125.0,
+                "p95_ns": 167
+              },
+              "send": {
+                "median_ns": 42.0,
+                "p95_ns": 84
+              },
+              "absolute_start": {
+                "median_ns": 1042.0,
+                "p95_ns": 1542
+              },
+              "callback": {
+                "median_ns": 816166.0,
+                "p95_ns": 891667
+              },
+              "before_return": 0,
+              "worker_counts": [
+                633,
+                572,
+                573,
+                574
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1185,
+                1,
+                1166,
+                0
+              ],
+              "worker": [
+                580,
+                556,
+                640,
+                576
+              ],
+              "region": [
+                558,
+                599,
+                631,
+                564
+              ],
+              "ties": 1,
+              "share02": 0.9995748299319728,
+              "unique_share02": 0.9995746490854955
+            },
+            "start": {
+              "position": [
+                1180,
+                1,
+                1171,
+                0
+              ],
+              "worker": [
+                580,
+                554,
+                642,
+                576
+              ],
+              "region": [
+                557,
+                597,
+                633,
+                565
+              ],
+              "ties": 0,
+              "share02": 0.9995748299319728,
+              "unique_share02": 0.9995748299319728
+            },
+            "finish": {
+              "position": [
+                906,
+                276,
+                902,
+                268
+              ],
+              "worker": [
+                578,
+                577,
+                639,
+                558
+              ],
+              "region": [
+                554,
+                626,
+                588,
+                584
+              ],
+              "ties": 2,
+              "share02": 0.7687074829931972,
+              "unique_share02": 0.7685106382978724
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 1,
+              "2431": 1,
+              "3412": 1,
+              "4123": 4,
+              "4213": 1166,
+              "4231": 1179
+            },
+            "tied_starts": 0,
+            "earliest": [
+              1,
+              1,
+              1,
+              2349
+            ],
+            "latest_delay_also_last": 1390
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16625.0,
+              "p95_ns": 18542
+            },
+            "latest_start": {
+              "median_ns": 17042.0,
+              "p95_ns": 19000
+            },
+            "spread": {
+              "median_ns": 16000.0,
+              "p95_ns": 17709
+            },
+            "dispatch": {
+              "median_ns": 838895.5,
+              "p95_ns": 946959
+            },
+            "tail": {
+              "median_ns": 1291.0,
+              "p95_ns": 2500
+            },
+            "contrast": {
+              "median_ns": 11229.5,
+              "p95_ns": 12417.0,
+              "mean_ns": 11181.455782312925
+            }
+          },
+          "four_workers": 2352
+        },
+        "S": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13416.5,
+                "p95_ns": 18583
+              },
+              "post_to_start": {
+                "median_ns": 12708.0,
+                "p95_ns": 17834
+              },
+              "send": {
+                "median_ns": 583.0,
+                "p95_ns": 1042
+              },
+              "absolute_start": {
+                "median_ns": 13458.5,
+                "p95_ns": 18625
+              },
+              "callback": {
+                "median_ns": 814167.0,
+                "p95_ns": 896708
+              },
+              "before_return": 0,
+              "worker_counts": [
+                619,
+                578,
+                581,
+                574
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5834.0,
+                "p95_ns": 6625
+              },
+              "post_to_start": {
+                "median_ns": 5750.0,
+                "p95_ns": 6542
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6500.0,
+                "p95_ns": 7500
+              },
+              "callback": {
+                "median_ns": 815125.0,
+                "p95_ns": 891916
+              },
+              "before_return": 0,
+              "worker_counts": [
+                550,
+                584,
+                590,
+                628
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12625.0,
+                "p95_ns": 17917
+              },
+              "post_to_start": {
+                "median_ns": 12542.0,
+                "p95_ns": 17875
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13666.5,
+                "p95_ns": 18834
+              },
+              "callback": {
+                "median_ns": 814208.0,
+                "p95_ns": 898459
+              },
+              "before_return": 0,
+              "worker_counts": [
+                602,
+                593,
+                587,
+                570
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 208.0,
+                "p95_ns": 292
+              },
+              "post_to_start": {
+                "median_ns": 166.0,
+                "p95_ns": 208
+              },
+              "send": {
+                "median_ns": 42.0,
+                "p95_ns": 84
+              },
+              "absolute_start": {
+                "median_ns": 1084.0,
+                "p95_ns": 1584
+              },
+              "callback": {
+                "median_ns": 816084.0,
+                "p95_ns": 894542
+              },
+              "before_return": 0,
+              "worker_counts": [
+                581,
+                597,
+                594,
+                580
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1166,
+                0,
+                1186,
+                0
+              ],
+              "worker": [
+                593,
+                586,
+                622,
+                551
+              ],
+              "region": [
+                584,
+                600,
+                578,
+                590
+              ],
+              "ties": 3,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1159,
+                0,
+                1193,
+                0
+              ],
+              "worker": [
+                594,
+                586,
+                620,
+                552
+              ],
+              "region": [
+                584,
+                599,
+                578,
+                591
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                880,
+                298,
+                877,
+                297
+              ],
+              "worker": [
+                561,
+                617,
+                592,
+                582
+              ],
+              "region": [
+                617,
+                590,
+                567,
+                578
+              ],
+              "ties": 4,
+              "share02": 0.7470238095238095,
+              "unique_share02": 0.7465928449744463
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 1,
+              "4123": 11,
+              "4213": 1181,
+              "4231": 1158,
+              "4321": 1
+            },
+            "tied_starts": 0,
+            "earliest": [
+              1,
+              0,
+              0,
+              2351
+            ],
+            "latest_delay_also_last": 1370
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16667.0,
+              "p95_ns": 21041
+            },
+            "latest_start": {
+              "median_ns": 17125.0,
+              "p95_ns": 21625
+            },
+            "spread": {
+              "median_ns": 16041.0,
+              "p95_ns": 20375
+            },
+            "dispatch": {
+              "median_ns": 842604.0,
+              "p95_ns": 998375
+            },
+            "tail": {
+              "median_ns": 1250.0,
+              "p95_ns": 2459
+            },
+            "contrast": {
+              "median_ns": 11229.75,
+              "p95_ns": 13583.5,
+              "mean_ns": 11262.53656462585
+            }
+          },
+          "four_workers": 2352
+        },
+        "D": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 14479.0,
+                "p95_ns": 18292
+              },
+              "post_to_start": {
+                "median_ns": 13604.5,
+                "p95_ns": 17583
+              },
+              "send": {
+                "median_ns": 583.0,
+                "p95_ns": 1000
+              },
+              "absolute_start": {
+                "median_ns": 14562.5,
+                "p95_ns": 18334
+              },
+              "callback": {
+                "median_ns": 813875.0,
+                "p95_ns": 886583
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5833.0,
+                "p95_ns": 6584
+              },
+              "post_to_start": {
+                "median_ns": 5750.0,
+                "p95_ns": 6500
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6500.0,
+                "p95_ns": 7458
+              },
+              "callback": {
+                "median_ns": 814875.0,
+                "p95_ns": 888208
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12667.0,
+                "p95_ns": 17375
+              },
+              "post_to_start": {
+                "median_ns": 12584.0,
+                "p95_ns": 17333
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13604.5,
+                "p95_ns": 18291
+              },
+              "callback": {
+                "median_ns": 813937.5,
+                "p95_ns": 886250
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 250.0,
+                "p95_ns": 292
+              },
+              "post_to_start": {
+                "median_ns": 167.0,
+                "p95_ns": 209
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 1125.0,
+                "p95_ns": 1583
+              },
+              "callback": {
+                "median_ns": 816084.0,
+                "p95_ns": 888875
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1209,
+                0,
+                1143,
+                0
+              ],
+              "worker": [
+                585,
+                590,
+                591,
+                586
+              ],
+              "region": [
+                625,
+                600,
+                570,
+                557
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1209,
+                0,
+                1143,
+                0
+              ],
+              "worker": [
+                585,
+                590,
+                591,
+                586
+              ],
+              "region": [
+                625,
+                600,
+                570,
+                557
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                940,
+                242,
+                890,
+                280
+              ],
+              "worker": [
+                589,
+                599,
+                585,
+                579
+              ],
+              "region": [
+                575,
+                615,
+                538,
+                624
+              ],
+              "ties": 4,
+              "share02": 0.7780612244897959,
+              "unique_share02": 0.7781090289608177
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "4123": 8,
+              "4213": 1135,
+              "4231": 1209
+            },
+            "tied_starts": 0,
+            "earliest": [
+              0,
+              0,
+              0,
+              2352
+            ],
+            "latest_delay_also_last": 1494
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16667.0,
+              "p95_ns": 18625
+            },
+            "latest_start": {
+              "median_ns": 17125.0,
+              "p95_ns": 18916
+            },
+            "spread": {
+              "median_ns": 15959.0,
+              "p95_ns": 17625
+            },
+            "dispatch": {
+              "median_ns": 835646.0,
+              "p95_ns": 921625
+            },
+            "tail": {
+              "median_ns": 1292.0,
+              "p95_ns": 2459
+            },
+            "contrast": {
+              "median_ns": 11229.5,
+              "p95_ns": 12396.0,
+              "mean_ns": 11330.154974489797
+            }
+          },
+          "four_workers": 2352
+        },
+        "P": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13750.0,
+                "p95_ns": 18209
+              },
+              "post_to_start": {
+                "median_ns": 12895.5,
+                "p95_ns": 17500
+              },
+              "send": {
+                "median_ns": 583.0,
+                "p95_ns": 1000
+              },
+              "absolute_start": {
+                "median_ns": 13812.5,
+                "p95_ns": 18292
+              },
+              "callback": {
+                "median_ns": 813959.0,
+                "p95_ns": 888500
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5792.0,
+                "p95_ns": 6542
+              },
+              "post_to_start": {
+                "median_ns": 5709.0,
+                "p95_ns": 6459
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6458.0,
+                "p95_ns": 7417
+              },
+              "callback": {
+                "median_ns": 815000.0,
+                "p95_ns": 884000
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12625.0,
+                "p95_ns": 17375
+              },
+              "post_to_start": {
+                "median_ns": 12583.0,
+                "p95_ns": 17333
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13604.5,
+                "p95_ns": 18292
+              },
+              "callback": {
+                "median_ns": 814083.0,
+                "p95_ns": 887875
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 208.0,
+                "p95_ns": 250
+              },
+              "post_to_start": {
+                "median_ns": 125.0,
+                "p95_ns": 167
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 1083.0,
+                "p95_ns": 1583
+              },
+              "callback": {
+                "median_ns": 815917.0,
+                "p95_ns": 888042
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1180,
+                0,
+                1172,
+                0
+              ],
+              "worker": [
+                584,
+                608,
+                592,
+                568
+              ],
+              "region": [
+                596,
+                589,
+                577,
+                590
+              ],
+              "ties": 1,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1177,
+                0,
+                1175,
+                0
+              ],
+              "worker": [
+                584,
+                607,
+                592,
+                569
+              ],
+              "region": [
+                596,
+                590,
+                577,
+                589
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                915,
+                269,
+                919,
+                249
+              ],
+              "worker": [
+                590,
+                591,
+                566,
+                605
+              ],
+              "region": [
+                558,
+                591,
+                570,
+                633
+              ],
+              "ties": 2,
+              "share02": 0.7797619047619048,
+              "unique_share02": 0.7804255319148936
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "4123": 7,
+              "4213": 1168,
+              "4231": 1177
+            },
+            "tied_starts": 0,
+            "earliest": [
+              0,
+              0,
+              0,
+              2352
+            ],
+            "latest_delay_also_last": 1390
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16666.0,
+              "p95_ns": 18542
+            },
+            "latest_start": {
+              "median_ns": 17084.0,
+              "p95_ns": 18959
+            },
+            "spread": {
+              "median_ns": 16000.0,
+              "p95_ns": 17625
+            },
+            "dispatch": {
+              "median_ns": 836937.5,
+              "p95_ns": 928792
+            },
+            "tail": {
+              "median_ns": 1209.0,
+              "p95_ns": 2458
+            },
+            "contrast": {
+              "median_ns": 11250.0,
+              "p95_ns": 12353.5,
+              "mean_ns": 11269.690051020409
+            }
+          },
+          "four_workers": 2352
+        }
+      },
+      "G2": {
+        "Q": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13333.5,
+                "p95_ns": 18417
+              },
+              "post_to_start": {
+                "median_ns": 12667.0,
+                "p95_ns": 17667
+              },
+              "send": {
+                "median_ns": 542.0,
+                "p95_ns": 1000
+              },
+              "absolute_start": {
+                "median_ns": 13396.0,
+                "p95_ns": 18458
+              },
+              "callback": {
+                "median_ns": 831354.0,
+                "p95_ns": 939417
+              },
+              "before_return": 0,
+              "worker_counts": [
+                596,
+                594,
+                592,
+                570
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5667.0,
+                "p95_ns": 6500
+              },
+              "post_to_start": {
+                "median_ns": 5583.0,
+                "p95_ns": 6417
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6292.0,
+                "p95_ns": 7291
+              },
+              "callback": {
+                "median_ns": 826271.0,
+                "p95_ns": 938083
+              },
+              "before_return": 0,
+              "worker_counts": [
+                593,
+                577,
+                602,
+                580
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12375.0,
+                "p95_ns": 17333
+              },
+              "post_to_start": {
+                "median_ns": 12333.0,
+                "p95_ns": 17291
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13292.0,
+                "p95_ns": 18166
+              },
+              "callback": {
+                "median_ns": 832667.0,
+                "p95_ns": 942375
+              },
+              "before_return": 0,
+              "worker_counts": [
+                572,
+                614,
+                552,
+                614
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 167.0,
+                "p95_ns": 250
+              },
+              "post_to_start": {
+                "median_ns": 125.0,
+                "p95_ns": 167
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 84
+              },
+              "absolute_start": {
+                "median_ns": 1042.0,
+                "p95_ns": 1541
+              },
+              "callback": {
+                "median_ns": 833708.0,
+                "p95_ns": 939250
+              },
+              "before_return": 0,
+              "worker_counts": [
+                591,
+                567,
+                606,
+                588
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1187,
+                0,
+                1165,
+                0
+              ],
+              "worker": [
+                583,
+                600,
+                577,
+                592
+              ],
+              "region": [
+                595,
+                597,
+                598,
+                562
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1187,
+                0,
+                1165,
+                0
+              ],
+              "worker": [
+                583,
+                600,
+                577,
+                592
+              ],
+              "region": [
+                595,
+                597,
+                598,
+                562
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                897,
+                262,
+                937,
+                256
+              ],
+              "worker": [
+                601,
+                553,
+                588,
+                610
+              ],
+              "region": [
+                586,
+                573,
+                617,
+                576
+              ],
+              "ties": 1,
+              "share02": 0.7797619047619048,
+              "unique_share02": 0.7796682262866865
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 1,
+              "4123": 8,
+              "4213": 1156,
+              "4231": 1187
+            },
+            "tied_starts": 0,
+            "earliest": [
+              1,
+              0,
+              0,
+              2351
+            ],
+            "latest_delay_also_last": 1439
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16292.0,
+              "p95_ns": 20042
+            },
+            "latest_start": {
+              "median_ns": 16708.0,
+              "p95_ns": 20583
+            },
+            "spread": {
+              "median_ns": 15666.0,
+              "p95_ns": 19375
+            },
+            "dispatch": {
+              "median_ns": 878521.0,
+              "p95_ns": 1045000
+            },
+            "tail": {
+              "median_ns": 1292.0,
+              "p95_ns": 2500
+            },
+            "contrast": {
+              "median_ns": 11020.5,
+              "p95_ns": 12875.5,
+              "mean_ns": 15465.84906462585
+            }
+          },
+          "four_workers": 2352
+        },
+        "S": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 14146.5,
+                "p95_ns": 18292
+              },
+              "post_to_start": {
+                "median_ns": 13271.0,
+                "p95_ns": 17583
+              },
+              "send": {
+                "median_ns": 542.0,
+                "p95_ns": 958
+              },
+              "absolute_start": {
+                "median_ns": 14187.5,
+                "p95_ns": 18334
+              },
+              "callback": {
+                "median_ns": 826166.5,
+                "p95_ns": 938417
+              },
+              "before_return": 0,
+              "worker_counts": [
+                574,
+                595,
+                576,
+                607
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5750.0,
+                "p95_ns": 6500
+              },
+              "post_to_start": {
+                "median_ns": 5666.0,
+                "p95_ns": 6416
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6375.0,
+                "p95_ns": 7291
+              },
+              "callback": {
+                "median_ns": 824875.0,
+                "p95_ns": 923417
+              },
+              "before_return": 0,
+              "worker_counts": [
+                562,
+                605,
+                568,
+                617
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12542.0,
+                "p95_ns": 17333
+              },
+              "post_to_start": {
+                "median_ns": 12479.5,
+                "p95_ns": 17250
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13520.5,
+                "p95_ns": 18167
+              },
+              "callback": {
+                "median_ns": 824729.5,
+                "p95_ns": 926875
+              },
+              "before_return": 0,
+              "worker_counts": [
+                576,
+                595,
+                616,
+                565
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 209.0,
+                "p95_ns": 292
+              },
+              "post_to_start": {
+                "median_ns": 166.0,
+                "p95_ns": 208
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 1083.0,
+                "p95_ns": 1500
+              },
+              "callback": {
+                "median_ns": 826437.5,
+                "p95_ns": 925292
+              },
+              "before_return": 0,
+              "worker_counts": [
+                640,
+                557,
+                592,
+                563
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1185,
+                0,
+                1167,
+                0
+              ],
+              "worker": [
+                570,
+                609,
+                596,
+                577
+              ],
+              "region": [
+                598,
+                570,
+                580,
+                604
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1185,
+                0,
+                1167,
+                0
+              ],
+              "worker": [
+                570,
+                609,
+                596,
+                577
+              ],
+              "region": [
+                598,
+                570,
+                580,
+                604
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                954,
+                260,
+                908,
+                230
+              ],
+              "worker": [
+                582,
+                589,
+                596,
+                585
+              ],
+              "region": [
+                624,
+                572,
+                607,
+                549
+              ],
+              "ties": 3,
+              "share02": 0.7916666666666666,
+              "unique_share02": 0.7914005959982972
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 1,
+              "4123": 3,
+              "4213": 1163,
+              "4231": 1185
+            },
+            "tied_starts": 0,
+            "earliest": [
+              1,
+              0,
+              0,
+              2351
+            ],
+            "latest_delay_also_last": 1503
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16459.0,
+              "p95_ns": 18958
+            },
+            "latest_start": {
+              "median_ns": 16917.0,
+              "p95_ns": 19375
+            },
+            "spread": {
+              "median_ns": 15792.0,
+              "p95_ns": 18083
+            },
+            "dispatch": {
+              "median_ns": 874062.5,
+              "p95_ns": 977083
+            },
+            "tail": {
+              "median_ns": 1417.0,
+              "p95_ns": 2541
+            },
+            "contrast": {
+              "median_ns": 11114.5,
+              "p95_ns": 12520.5,
+              "mean_ns": 11164.407525510203
+            }
+          },
+          "four_workers": 2352
+        },
+        "D": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13083.0,
+                "p95_ns": 18334
+              },
+              "post_to_start": {
+                "median_ns": 12375.0,
+                "p95_ns": 17708
+              },
+              "send": {
+                "median_ns": 542.0,
+                "p95_ns": 1000
+              },
+              "absolute_start": {
+                "median_ns": 13125.0,
+                "p95_ns": 18375
+              },
+              "callback": {
+                "median_ns": 830937.5,
+                "p95_ns": 947916
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5708.0,
+                "p95_ns": 6542
+              },
+              "post_to_start": {
+                "median_ns": 5625.0,
+                "p95_ns": 6458
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 167
+              },
+              "absolute_start": {
+                "median_ns": 6334.0,
+                "p95_ns": 7334
+              },
+              "callback": {
+                "median_ns": 827250.0,
+                "p95_ns": 934875
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12333.0,
+                "p95_ns": 17542
+              },
+              "post_to_start": {
+                "median_ns": 12291.0,
+                "p95_ns": 17459
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13250.0,
+                "p95_ns": 18584
+              },
+              "callback": {
+                "median_ns": 838812.5,
+                "p95_ns": 953959
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 250.0,
+                "p95_ns": 333
+              },
+              "post_to_start": {
+                "median_ns": 167.0,
+                "p95_ns": 209
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 1125.0,
+                "p95_ns": 1666
+              },
+              "callback": {
+                "median_ns": 833833.5,
+                "p95_ns": 941458
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1169,
+                0,
+                1183,
+                0
+              ],
+              "worker": [
+                591,
+                554,
+                585,
+                622
+              ],
+              "region": [
+                598,
+                571,
+                580,
+                603
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "start": {
+              "position": [
+                1168,
+                0,
+                1184,
+                0
+              ],
+              "worker": [
+                590,
+                554,
+                586,
+                622
+              ],
+              "region": [
+                598,
+                571,
+                579,
+                604
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                860,
+                283,
+                928,
+                281
+              ],
+              "worker": [
+                588,
+                586,
+                586,
+                592
+              ],
+              "region": [
+                598,
+                559,
+                569,
+                626
+              ],
+              "ties": 3,
+              "share02": 0.7602040816326531,
+              "unique_share02": 0.7598978288633461
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 4,
+              "4123": 9,
+              "4213": 1171,
+              "4231": 1168
+            },
+            "tied_starts": 0,
+            "earliest": [
+              4,
+              0,
+              0,
+              2348
+            ],
+            "latest_delay_also_last": 1407
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16375.0,
+              "p95_ns": 21042
+            },
+            "latest_start": {
+              "median_ns": 16709.0,
+              "p95_ns": 21375
+            },
+            "spread": {
+              "median_ns": 15625.0,
+              "p95_ns": 20125
+            },
+            "dispatch": {
+              "median_ns": 882458.0,
+              "p95_ns": 1031709
+            },
+            "tail": {
+              "median_ns": 1416.0,
+              "p95_ns": 2542
+            },
+            "contrast": {
+              "median_ns": 11000.0,
+              "p95_ns": 13166.0,
+              "mean_ns": 10953.93537414966
+            }
+          },
+          "four_workers": 2352
+        },
+        "P": {
+          "calls": 2352,
+          "positions": [
+            {
+              "pre_to_start": {
+                "median_ns": 13937.5,
+                "p95_ns": 18208
+              },
+              "post_to_start": {
+                "median_ns": 12979.0,
+                "p95_ns": 17500
+              },
+              "send": {
+                "median_ns": 542.0,
+                "p95_ns": 958
+              },
+              "absolute_start": {
+                "median_ns": 13979.5,
+                "p95_ns": 18250
+              },
+              "callback": {
+                "median_ns": 828854.5,
+                "p95_ns": 934875
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 5667.0,
+                "p95_ns": 6500
+              },
+              "post_to_start": {
+                "median_ns": 5584.0,
+                "p95_ns": 6417
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 6333.0,
+                "p95_ns": 7333
+              },
+              "callback": {
+                "median_ns": 825875.0,
+                "p95_ns": 927000
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 12417.0,
+                "p95_ns": 17334
+              },
+              "post_to_start": {
+                "median_ns": 12375.0,
+                "p95_ns": 17291
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 13333.0,
+                "p95_ns": 18250
+              },
+              "callback": {
+                "median_ns": 827354.0,
+                "p95_ns": 933375
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            },
+            {
+              "pre_to_start": {
+                "median_ns": 208.0,
+                "p95_ns": 250
+              },
+              "post_to_start": {
+                "median_ns": 125.0,
+                "p95_ns": 167
+              },
+              "send": {
+                "median_ns": 83.0,
+                "p95_ns": 125
+              },
+              "absolute_start": {
+                "median_ns": 1083.0,
+                "p95_ns": 1459
+              },
+              "callback": {
+                "median_ns": 835458.0,
+                "p95_ns": 938208
+              },
+              "before_return": 0,
+              "worker_counts": [
+                588,
+                588,
+                588,
+                588
+              ]
+            }
+          ],
+          "latest": {
+            "delay": {
+              "position": [
+                1204,
+                1,
+                1147,
+                0
+              ],
+              "worker": [
+                552,
+                548,
+                625,
+                627
+              ],
+              "region": [
+                626,
+                606,
+                569,
+                551
+              ],
+              "ties": 0,
+              "share02": 0.9995748299319728,
+              "unique_share02": 0.9995748299319728
+            },
+            "start": {
+              "position": [
+                1199,
+                0,
+                1153,
+                0
+              ],
+              "worker": [
+                551,
+                548,
+                625,
+                628
+              ],
+              "region": [
+                625,
+                605,
+                567,
+                555
+              ],
+              "ties": 0,
+              "share02": 1.0,
+              "unique_share02": 1.0
+            },
+            "finish": {
+              "position": [
+                929,
+                244,
+                887,
+                292
+              ],
+              "worker": [
+                562,
+                578,
+                564,
+                648
+              ],
+              "region": [
+                575,
+                612,
+                606,
+                559
+              ],
+              "ties": 1,
+              "share02": 0.7721088435374149,
+              "unique_share02": 0.7720119098256061
+            }
+          },
+          "descriptive": {
+            "order_one_based": {
+              "1423": 1,
+              "4123": 7,
+              "4213": 1145,
+              "4231": 1199
+            },
+            "tied_starts": 0,
+            "earliest": [
+              1,
+              0,
+              0,
+              2351
+            ],
+            "latest_delay_also_last": 1484
+          },
+          "timing": {
+            "latest_delay": {
+              "median_ns": 16458.0,
+              "p95_ns": 19417
+            },
+            "latest_start": {
+              "median_ns": 16875.0,
+              "p95_ns": 19750
+            },
+            "spread": {
+              "median_ns": 15750.0,
+              "p95_ns": 18583
+            },
+            "dispatch": {
+              "median_ns": 876542.0,
+              "p95_ns": 979708
+            },
+            "tail": {
+              "median_ns": 1333.0,
+              "p95_ns": 2500
+            },
+            "contrast": {
+              "median_ns": 11083.5,
+              "p95_ns": 12666.5,
+              "mean_ns": 11089.686862244898
+            }
+          },
+          "four_workers": 2352
+        }
+      }
+    },
+    "comparisons": {
+      "DS": {
+        "metrics": {
+          "latest_delay": {
+            "ratio": 1.0018572031604536,
+            "wins": 10,
+            "strata": {
+              "first": 1.009723767465836,
+              "second": 0.9897109371945901,
+              "before": 1.0011337203297006,
+              "after": 1.004035429430688
+            }
+          },
+          "latest_start": {
+            "ratio": 1.0008373941907693,
+            "wins": 11,
+            "strata": {
+              "first": 1.0082146189000605,
+              "second": 0.9915357160378673,
+              "before": 1.00046653917245,
+              "after": 1.001910919142349
+            }
+          },
+          "spread": {
+            "ratio": 0.9981247618252675,
+            "wins": 13,
+            "strata": {
+              "first": 1.008200086457825,
+              "second": 0.9894694309024699,
+              "before": 0.9972385789149965,
+              "after": 1.0024447789356195
+            }
+          },
+          "dispatch": {
+            "ratio": 1.0008464666894947,
+            "wins": 11,
+            "strata": {
+              "first": 0.9959804655059763,
+              "second": 1.002321507560939,
+              "before": 1.0008464666894947,
+              "after": 1.0008161353009002
+            }
+          }
+        }
+      },
+      "SQ": {
+        "metrics": {
+          "latest_delay": {
+            "ratio": 1.0068233546388,
+            "wins": 8,
+            "strata": {
+              "first": 1.024648519105082,
+              "second": 1.0048218529230581,
+              "before": 1.0010718650987624,
+              "after": 1.0199001455452592
+            }
+          },
+          "latest_start": {
+            "ratio": 1.0058417916682745,
+            "wins": 9,
+            "strata": {
+              "first": 1.0204728083267336,
+              "second": 1.0047041906987146,
+              "before": 1.000579688670583,
+              "after": 1.0148799796091323
+            }
+          },
+          "spread": {
+            "ratio": 1.0044994036293573,
+            "wins": 10,
+            "strata": {
+              "first": 1.0213173912669566,
+              "second": 1.0014438906619627,
+              "before": 0.99924469377216,
+              "after": 1.0137077492241588
+            }
+          },
+          "dispatch": {
+            "ratio": 0.9964221849600639,
+            "wins": 15,
+            "strata": {
+              "first": 1.0009695332432147,
+              "second": 0.9944769784528803,
+              "before": 0.9909804124654792,
+              "after": 1.0050088899402352
+            }
+          }
+        }
+      },
+      "DQ": {
+        "metrics": {
+          "latest_delay": {
+            "ratio": 0.9977178058622499,
+            "wins": 13,
+            "strata": {
+              "first": 1.0145925488299063,
+              "second": 0.9909403067494083,
+              "before": 0.9957249415153079,
+              "after": 1.0014186969562937
+            }
+          },
+          "latest_start": {
+            "ratio": 0.9996871676528072,
+            "wins": 12,
+            "strata": {
+              "first": 1.0097524902451764,
+              "second": 0.992751667040001,
+              "before": 0.9960282067258076,
+              "after": 1.000877250189655
+            }
+          },
+          "spread": {
+            "ratio": 0.9923966280437396,
+            "wins": 14,
+            "strata": {
+              "first": 1.009817537633439,
+              "second": 0.9888312153069487,
+              "before": 0.9914169150999845,
+              "after": 0.9951417897279067
+            }
+          },
+          "dispatch": {
+            "ratio": 0.9983977460743915,
+            "wins": 13,
+            "strata": {
+              "first": 0.9906598678260252,
+              "second": 1.0005077470668065,
+              "before": 0.9884630057865839,
+              "after": 1.0023964740750706
+            }
+          }
+        }
+      },
+      "PQ": {
+        "metrics": {
+          "latest_delay": {
+            "ratio": 1.0056048609763601,
+            "wins": 10,
+            "strata": {
+              "first": 1.0093134593522706,
+              "second": 1.0013035995831252,
+              "before": 1.0019130613443576,
+              "after": 1.0056048609763601
+            }
+          },
+          "latest_start": {
+            "ratio": 1.0058445109383325,
+            "wins": 10,
+            "strata": {
+              "first": 1.0079143866178446,
+              "second": 1.0026063955640383,
+              "before": 1.0042569116868814,
+              "after": 1.0058445109383325
+            }
+          },
+          "spread": {
+            "ratio": 1.0078091906210933,
+            "wins": 10,
+            "strata": {
+              "first": 1.008356854095923,
+              "second": 1.0023437176601444,
+              "before": 1.002891381134974,
+              "after": 1.0078091906210933
+            }
+          },
+          "dispatch": {
+            "ratio": 0.9900453785475718,
+            "wins": 17,
+            "strata": {
+              "first": 0.9875832100940892,
+              "second": 0.9918811051725309,
+              "before": 0.9922137045964947,
+              "after": 0.9872506106701255
+            }
+          }
+        }
+      }
+    },
+    "controls": [
+      {
+        "tag": "G1",
+        "arm": "Q",
+        "total_ratio": 1.0635009299527936
+      },
+      {
+        "tag": "G1",
+        "arm": "S",
+        "total_ratio": 0.9992143016417109
+      },
+      {
+        "tag": "G1",
+        "arm": "D",
+        "total_ratio": 1.0011453751040558
+      },
+      {
+        "tag": "G1",
+        "arm": "P",
+        "total_ratio": 0.9539122579178343
+      },
+      {
+        "tag": "G2",
+        "arm": "P",
+        "total_ratio": 0.9992346048794326
+      },
+      {
+        "tag": "G2",
+        "arm": "D",
+        "total_ratio": 0.97817544314076
+      },
+      {
+        "tag": "G2",
+        "arm": "S",
+        "total_ratio": 0.9873751041313036
+      },
+      {
+        "tag": "G2",
+        "arm": "Q",
+        "total_ratio": 0.9907974845069573
+      }
+    ]
+  },
+  "binaries": {
+    "G": "a6f761051e6637de52deadd35cf14f656da0e555310ded6a4416b1ed945c5675",
+    "T": "5074de4a1b31e3ae002fa54b51fe3377662e0a6a89d37667b981d3cc3684677a"
+  },
+  "journal": "384882f776842373856ca41cff13c1cfd1ac620b27bd38f2e50428cb728d8f73",
+  "sources": {
+    "protocol.md": "2d2b01657bf19b0adee1570ac15ef3503b7769ca15b6a509b91cf9d2625c6c00",
+    "build_channels.py": "e81c68282337a441f4a97527f580ac53eadea707891b3dd9d7e531cfb7804540",
+    "route.go.txt": "09ff487f85095034b5983c5a456adb5d5869801c1e7030ee5f8c02f8a32c6683",
+    "lag.go.txt": "eb7483e79a1a5b67fb05e3a17c2591fcca80f6396c2a4b472c9c8e811f6f4a2f",
+    "verify.go.txt": "bab4b39889473b7dc560d3deb8e4854832f8892690443afb64d8797ebd298652",
+    "notify.py": "7ac41a4f8572907c20b1eaa931095a733b1de246be0bce4794b252e28182a6df",
+    "score_channels.py": "b06f97ed403dbea01d9aaa1d88972023760f0a4d78a2c76e37cbb0564aeabf05",
+    "../panel.py": "e12ec6349d3f62ea2ff2d457514f704668478be86235a07f90c171dd2b9a09e7",
+    "../prepare.py": "a92a4f6dcb41dde3c34e2fa1f311912cdd5b09f0dc9be571c1c1e2019d5f6aca",
+    "../caller/paired.py": "e6d65b23378531a8e40e9bd88a303e700e827175036f65998eaf729107ead10b",
+    "../caller/evaluate.py": "897ca257e38826ede2fcbb5e98ccc84b6a15ea7c93395704cd56e72c68d501b5"
+  }
+}

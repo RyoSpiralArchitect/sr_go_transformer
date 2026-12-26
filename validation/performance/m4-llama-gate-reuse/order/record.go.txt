@@ -1,0 +1,39 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import "time"
+
+type delivery struct {
+	begin, end time.Time
+	cpu        int64
+	worker     int
+	region     int
+	_          [128]byte
+}
+
+type gateTrace [28][4][5]int64
+
+func (d *delivery) invoke(id int, job kernelJob) {
+	if job.lo < 0 || job.lo > 3 || job.hi != job.lo+1 {
+		panic("bad Gate/Up slice")
+	}
+	start := time.Now()
+	job.fn(job.lo, job.hi)
+	end := time.Now()
+	d.worker, d.region = id, job.lo
+	d.begin, d.end = start, end
+}
+
+func (e *kernelExecutor) collect(sent time.Time) {
+	for slot := range e.deliveries {
+		d := &e.deliveries[slot]
+		if d.begin.Before(sent) || d.region != int(e.plan[e.gateIndex][slot]) {
+			panic("missing or reordered range")
+		}
+		e.trace[e.gateIndex][slot] = [5]int64{
+			int64(d.region), int64(d.worker), d.cpu,
+			d.end.Sub(d.begin).Nanoseconds(), d.end.Sub(sent).Nanoseconds(),
+		}
+	}
+}

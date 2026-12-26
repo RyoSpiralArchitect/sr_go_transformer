@@ -1,0 +1,599 @@
+{
+  "trace": {
+    "sets": {
+      "first": {
+        "all": {
+          "steps": 84,
+          "median_ns": 82138479.0,
+          "concentrated": 1,
+          "worker_last": [
+            573,
+            596,
+            591,
+            592
+          ],
+          "range_last": [
+            786,
+            304,
+            987,
+            275
+          ],
+          "cpu_heaviest": [
+            599,
+            609,
+            560,
+            584
+          ],
+          "adjacent_pairs": 2268,
+          "same_worker": 580,
+          "same_range": 721,
+          "same_heaviest": 596,
+          "ranges": [
+            {
+              "cpu_per_job": 837101.0960884354,
+              "wall_per_job": 841270.3392857143,
+              "start_per_job": 13139.266156462585
+            },
+            {
+              "cpu_per_job": 834572.6607142857,
+              "wall_per_job": 838851.4791666666,
+              "start_per_job": 6775.46768707483
+            },
+            {
+              "cpu_per_job": 841369.6449829933,
+              "wall_per_job": 845388.3852040817,
+              "start_per_job": 13151.469387755102
+            },
+            {
+              "cpu_per_job": 835373.6105442176,
+              "wall_per_job": 839447.3805272109,
+              "start_per_job": 4335.227040816327
+            }
+          ],
+          "Gate": [
+            {
+              "jobs": 2352,
+              "last": 573,
+              "cpu_per_job": 836987.0871598639,
+              "wall_per_job": 841042.5739795918
+            },
+            {
+              "jobs": 2352,
+              "last": 596,
+              "cpu_per_job": 836229.0795068027,
+              "wall_per_job": 840371.4264455782
+            },
+            {
+              "jobs": 2352,
+              "last": 591,
+              "cpu_per_job": 838472.7334183673,
+              "wall_per_job": 842645.8915816327
+            },
+            {
+              "jobs": 2352,
+              "last": 592,
+              "cpu_per_job": 836728.112244898,
+              "wall_per_job": 840897.6921768708
+            }
+          ],
+          "Other": [
+            {
+              "jobs": 14196,
+              "last": 3521,
+              "cpu_per_job": 293978.30881938577,
+              "wall_per_job": 296146.3939842209
+            },
+            {
+              "jobs": 14196,
+              "last": 3555,
+              "cpu_per_job": 293644.318188222,
+              "wall_per_job": 295842.06727247115
+            },
+            {
+              "jobs": 14196,
+              "last": 3567,
+              "cpu_per_job": 293979.9490701606,
+              "wall_per_job": 296178.72379543533
+            },
+            {
+              "jobs": 14196,
+              "last": 3553,
+              "cpu_per_job": 294035.9024373063,
+              "wall_per_job": 296234.8453085376
+            }
+          ]
+        },
+        "slow": {
+          "steps": 0
+        },
+        "normal": {
+          "steps": 84,
+          "median_ns": 82138479.0,
+          "concentrated": 1,
+          "worker_last": [
+            573,
+            596,
+            591,
+            592
+          ],
+          "range_last": [
+            786,
+            304,
+            987,
+            275
+          ],
+          "cpu_heaviest": [
+            599,
+            609,
+            560,
+            584
+          ],
+          "adjacent_pairs": 2268,
+          "same_worker": 580,
+          "same_range": 721,
+          "same_heaviest": 596,
+          "ranges": [
+            {
+              "cpu_per_job": 837101.0960884354,
+              "wall_per_job": 841270.3392857143,
+              "start_per_job": 13139.266156462585
+            },
+            {
+              "cpu_per_job": 834572.6607142857,
+              "wall_per_job": 838851.4791666666,
+              "start_per_job": 6775.46768707483
+            },
+            {
+              "cpu_per_job": 841369.6449829933,
+              "wall_per_job": 845388.3852040817,
+              "start_per_job": 13151.469387755102
+            },
+            {
+              "cpu_per_job": 835373.6105442176,
+              "wall_per_job": 839447.3805272109,
+              "start_per_job": 4335.227040816327
+            }
+          ],
+          "Gate": [
+            {
+              "jobs": 2352,
+              "last": 573,
+              "cpu_per_job": 836987.0871598639,
+              "wall_per_job": 841042.5739795918
+            },
+            {
+              "jobs": 2352,
+              "last": 596,
+              "cpu_per_job": 836229.0795068027,
+              "wall_per_job": 840371.4264455782
+            },
+            {
+              "jobs": 2352,
+              "last": 591,
+              "cpu_per_job": 838472.7334183673,
+              "wall_per_job": 842645.8915816327
+            },
+            {
+              "jobs": 2352,
+              "last": 592,
+              "cpu_per_job": 836728.112244898,
+              "wall_per_job": 840897.6921768708
+            }
+          ],
+          "Other": [
+            {
+              "jobs": 14196,
+              "last": 3521,
+              "cpu_per_job": 293978.30881938577,
+              "wall_per_job": 296146.3939842209
+            },
+            {
+              "jobs": 14196,
+              "last": 3555,
+              "cpu_per_job": 293644.318188222,
+              "wall_per_job": 295842.06727247115
+            },
+            {
+              "jobs": 14196,
+              "last": 3567,
+              "cpu_per_job": 293979.9490701606,
+              "wall_per_job": 296178.72379543533
+            },
+            {
+              "jobs": 14196,
+              "last": 3553,
+              "cpu_per_job": 294035.9024373063,
+              "wall_per_job": 296234.8453085376
+            }
+          ]
+        }
+      },
+      "second": {
+        "all": {
+          "steps": 84,
+          "median_ns": 115712999.5,
+          "concentrated": 1,
+          "worker_last": [
+            585,
+            592,
+            640,
+            535
+          ],
+          "range_last": [
+            1006,
+            230,
+            973,
+            143
+          ],
+          "cpu_heaviest": [
+            589,
+            599,
+            621,
+            543
+          ],
+          "adjacent_pairs": 2268,
+          "same_worker": 599,
+          "same_range": 851,
+          "same_heaviest": 605,
+          "ranges": [
+            {
+              "cpu_per_job": 1091195.9931972788,
+              "wall_per_job": 1098777.7461734693,
+              "start_per_job": 18031.561649659863
+            },
+            {
+              "cpu_per_job": 953605.0531462585,
+              "wall_per_job": 960094.0293367347,
+              "start_per_job": 9159.617346938776
+            },
+            {
+              "cpu_per_job": 1088795.6730442178,
+              "wall_per_job": 1096396.1092687075,
+              "start_per_job": 18025.881802721087
+            },
+            {
+              "cpu_per_job": 909546.0216836735,
+              "wall_per_job": 915490.5807823129,
+              "start_per_job": 6194.941326530612
+            }
+          ],
+          "Gate": [
+            {
+              "jobs": 2352,
+              "last": 585,
+              "cpu_per_job": 1010065.2648809524,
+              "wall_per_job": 1017065.4579081633
+            },
+            {
+              "jobs": 2352,
+              "last": 592,
+              "cpu_per_job": 1013423.6067176871,
+              "wall_per_job": 1020537.7610544218
+            },
+            {
+              "jobs": 2352,
+              "last": 640,
+              "cpu_per_job": 1017128.8635204082,
+              "wall_per_job": 1023833.7508503401
+            },
+            {
+              "jobs": 2352,
+              "last": 535,
+              "cpu_per_job": 1002525.005952381,
+              "wall_per_job": 1009321.4957482993
+            }
+          ],
+          "Other": [
+            {
+              "jobs": 14196,
+              "last": 3504,
+              "cpu_per_job": 349336.09840800223,
+              "wall_per_job": 353456.96287686675
+            },
+            {
+              "jobs": 14196,
+              "last": 3519,
+              "cpu_per_job": 350548.6174274444,
+              "wall_per_job": 354746.8089602705
+            },
+            {
+              "jobs": 14196,
+              "last": 3558,
+              "cpu_per_job": 349998.193364328,
+              "wall_per_job": 354195.2521837137
+            },
+            {
+              "jobs": 14196,
+              "last": 3615,
+              "cpu_per_job": 350300.11193293886,
+              "wall_per_job": 354518.4539306847
+            }
+          ]
+        },
+        "slow": {
+          "steps": 84,
+          "median_ns": 115712999.5,
+          "concentrated": 1,
+          "worker_last": [
+            585,
+            592,
+            640,
+            535
+          ],
+          "range_last": [
+            1006,
+            230,
+            973,
+            143
+          ],
+          "cpu_heaviest": [
+            589,
+            599,
+            621,
+            543
+          ],
+          "adjacent_pairs": 2268,
+          "same_worker": 599,
+          "same_range": 851,
+          "same_heaviest": 605,
+          "ranges": [
+            {
+              "cpu_per_job": 1091195.9931972788,
+              "wall_per_job": 1098777.7461734693,
+              "start_per_job": 18031.561649659863
+            },
+            {
+              "cpu_per_job": 953605.0531462585,
+              "wall_per_job": 960094.0293367347,
+              "start_per_job": 9159.617346938776
+            },
+            {
+              "cpu_per_job": 1088795.6730442178,
+              "wall_per_job": 1096396.1092687075,
+              "start_per_job": 18025.881802721087
+            },
+            {
+              "cpu_per_job": 909546.0216836735,
+              "wall_per_job": 915490.5807823129,
+              "start_per_job": 6194.941326530612
+            }
+          ],
+          "Gate": [
+            {
+              "jobs": 2352,
+              "last": 585,
+              "cpu_per_job": 1010065.2648809524,
+              "wall_per_job": 1017065.4579081633
+            },
+            {
+              "jobs": 2352,
+              "last": 592,
+              "cpu_per_job": 1013423.6067176871,
+              "wall_per_job": 1020537.7610544218
+            },
+            {
+              "jobs": 2352,
+              "last": 640,
+              "cpu_per_job": 1017128.8635204082,
+              "wall_per_job": 1023833.7508503401
+            },
+            {
+              "jobs": 2352,
+              "last": 535,
+              "cpu_per_job": 1002525.005952381,
+              "wall_per_job": 1009321.4957482993
+            }
+          ],
+          "Other": [
+            {
+              "jobs": 14196,
+              "last": 3504,
+              "cpu_per_job": 349336.09840800223,
+              "wall_per_job": 353456.96287686675
+            },
+            {
+              "jobs": 14196,
+              "last": 3519,
+              "cpu_per_job": 350548.6174274444,
+              "wall_per_job": 354746.8089602705
+            },
+            {
+              "jobs": 14196,
+              "last": 3558,
+              "cpu_per_job": 349998.193364328,
+              "wall_per_job": 354195.2521837137
+            },
+            {
+              "jobs": 14196,
+              "last": 3615,
+              "cpu_per_job": 350300.11193293886,
+              "wall_per_job": 354518.4539306847
+            }
+          ]
+        },
+        "normal": {
+          "steps": 0
+        }
+      }
+    },
+    "environment": {
+      "power": "Now drawing from 'AC Power'",
+      "replays": 26,
+      "swapouts": 180696,
+      "minimum_free": 83,
+      "sha256": "baa088aea968f67952585825e7158f06ab31b1120746378e43b9ca619cd5d05d"
+    }
+  },
+  "trial": {
+    "arms": {
+      "B": {
+        "steps": 168,
+        "over100": 1,
+        "worst_ns": 141914667,
+        "median_of_maxima_ns": 84075958.5,
+        "median_of_medians_ns": 82864875.0,
+        "median_total_ns": 579851792.0
+      },
+      "E": {
+        "steps": 168,
+        "over100": 0,
+        "worst_ns": 99937083,
+        "median_of_maxima_ns": 85964416.5,
+        "median_of_medians_ns": 82988979.5,
+        "median_total_ns": 580882437.5
+      },
+      "U": {
+        "steps": 168,
+        "over100": 2,
+        "worst_ns": 108316292,
+        "median_of_maxima_ns": 85413875.0,
+        "median_of_medians_ns": 83216187.5,
+        "median_total_ns": 582295479.5
+      }
+    },
+    "comparisons": {
+      "B": {
+        "metrics": {
+          "typical": {
+            "ratio": 1.0046478158502468,
+            "wins": 6,
+            "passed": true,
+            "strata": {
+              "forward": 1.0036082826379802,
+              "reverse": 1.0055726217991148,
+              "U_before_reference": 1.0023278800692343,
+              "U_after_reference": 1.0053895069706043
+            }
+          },
+          "total": {
+            "ratio": 1.005003591199112,
+            "wins": 6,
+            "passed": true,
+            "strata": {
+              "forward": 1.0039945388775222,
+              "reverse": 1.0076218876669936,
+              "U_before_reference": 1.0040007918292795,
+              "U_after_reference": 1.0076218876669936
+            }
+          },
+          "maximum": {
+            "ratio": 1.0069204112893533,
+            "wins": 8,
+            "passed": false,
+            "strata": {
+              "forward": 1.0023077682193973,
+              "reverse": 1.014262999931999,
+              "U_before_reference": 1.0023077682193973,
+              "U_after_reference": 1.0177616878380926
+            }
+          }
+        },
+        "count_ok": false,
+        "passed": false
+      },
+      "E": {
+        "metrics": {
+          "typical": {
+            "ratio": 1.0033363867157366,
+            "wins": 6,
+            "passed": true,
+            "strata": {
+              "forward": 1.0033363867157366,
+              "reverse": 1.002271836371534,
+              "U_before_reference": 1.0010959218218596,
+              "U_after_reference": 1.0064949429741081
+            }
+          },
+          "total": {
+            "ratio": 1.0024837892065885,
+            "wins": 9,
+            "passed": true,
+            "strata": {
+              "forward": 1.0011268118282868,
+              "reverse": 1.0036290202920697,
+              "U_before_reference": 0.9979080459521753,
+              "U_after_reference": 1.0045588880870873
+            }
+          },
+          "maximum": {
+            "ratio": 1.0029666914113204,
+            "wins": 9,
+            "passed": false,
+            "strata": {
+              "forward": 0.9999456538801885,
+              "reverse": 1.0078230147064626,
+              "U_before_reference": 0.9935308853790019,
+              "U_after_reference": 1.0095395634902344
+            }
+          }
+        },
+        "count_ok": false,
+        "passed": false
+      }
+    },
+    "controls": [
+      {
+        "name": "forward",
+        "order": "BB",
+        "ratio": 1.0003308888373073
+      },
+      {
+        "name": "forward",
+        "order": "EE",
+        "ratio": 1.0086783149244103
+      },
+      {
+        "name": "forward",
+        "order": "UU",
+        "ratio": 1.1211203256241966
+      },
+      {
+        "name": "reverse",
+        "order": "BB",
+        "ratio": 1.0305346707680656
+      },
+      {
+        "name": "reverse",
+        "order": "EE",
+        "ratio": 1.0019722056897484
+      },
+      {
+        "name": "reverse",
+        "order": "UU",
+        "ratio": 1.0157672235220059
+      }
+    ],
+    "advance": false,
+    "timing_criteria_met": false
+  },
+  "trial_environment": {
+    "power": "Now drawing from 'Battery Power'",
+    "replays": 90,
+    "swapouts": 180696,
+    "minimum_free": 77,
+    "sha256": "84ec37c9b309dd993b3d81324fbd6afe3a43aadd118f320fcec4cd598eaf939a",
+    "stable_seconds": 30.632777416001773
+  },
+  "witness": {
+    "environment": {
+      "power": "Now drawing from 'Battery Power'",
+      "replays": 7,
+      "swapouts": 180696,
+      "minimum_free": 80,
+      "sha256": "21ab007c10f9f8886a591597f54c7b6278575b8a9101058ebfc0e871b293f8d0"
+    },
+    "calls": 1176,
+    "unequal": 716,
+    "active_steps": 41
+  },
+  "sources": {
+    "protocol.md": "9bb1c855da84130e126cd13b5c1bc8a80c7205c4b0c03e53349c31d48a8adcd0",
+    "split.md": "6c0213027fde28edeec191e5af7c7c1671e0664999a1cb7ea003863b4cebde28",
+    "recovery.md": "2f72f17e95975144b4c2374a624fef9db63b2a892e064ad531d425b16877936d",
+    "stable.md": "21151c521982379679a8700439b7be46c2386a46289c221dda4b4d223df77ccf",
+    "worker_panel.py": "8eb7716062de890e2eb7d2ab422ca6e50dba3302622610516a148ae6c0f43634",
+    "diagnostic.py": "98fbfc674f2096a443cf5d867003e7bcf39dd11d34aa0f2eb638a258cb7f140e",
+    "uneven.py": "4bbd2c8218bdc3f64aa6e54d28233f019c5581b2c262283daf2f046ae76906dd",
+    "plan.go.txt": "0beeec19fb7af157e55043ebf521063cf5cdd7a9bfb9593d9860be363ac52dfc"
+  }
+}

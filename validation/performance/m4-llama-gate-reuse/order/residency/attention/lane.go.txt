@@ -1,0 +1,73 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+const (
+	laneKVWidth = 2 * 128
+	laneQWidth  = 3 * laneKVWidth
+	pagePlane   = pageTokens * 1024
+)
+
+// Reuse the current layer's page layout for the tail only. Earlier pages
+// remain in the cache. An invalid FP16 row must leave both planes intact.
+func (w *decodeWorkspace) projectAndAttend(e *kernelExecutor, b *Block, l int, plan inferenceAttentionPlan) error {
+	if w.prefixFn == nil {
+		w.prefixFn = w.projectAndAttendRange
+		w.tailPage = make([]uint16, 2*pagePlane)
+	}
+	cache, pos := w.rowCaches[0], w.positions[0]
+	prior := (pos % pageTokens) * 1024
+	start := 2 * l * pagePlane
+	old := cache.Pages[pos/pageTokens].F16[start:]
+	copy(w.tailPage[:prior], old[:prior])
+	copy(w.tailPage[pagePlane:pagePlane+prior], old[pagePlane:pagePlane+prior])
+	w.badRow = [4]int{}
+	w.projectionBlock = b
+	w.attention = attentionKernel{w: w, dim: 3072, heads: 24, headDim: 128, group: 3, layer: l, rows: 1, plan: plan}
+	e.parallel(4, 3072*5120+plan.work, w.prefixFn)
+	w.projectionBlock = nil
+	w.attention = attentionKernel{}
+	for _, first := range w.badRow {
+		if first != 0 {
+			return fmt.Errorf("FP16 KV range exceeded at layer %d position %d element %d; use -kv-format f32", l, pos, first-1)
+		}
+	}
+	keys, values := cache.rowF16(l, pos)
+	copy(keys, w.tailPage[prior:prior+1024])
+	copy(values, w.tailPage[pagePlane+prior:pagePlane+prior+1024])
+	return nil
+}
+
+func (w *decodeWorkspace) projectAndAttendRange(lo, hi int) {
+	w.projectLlamaRange(lo, hi)
+	cache, pos := w.rowCaches[0], w.positions[0]
+	m := cache.Model
+	m.rope(w.Q[lo*laneQWidth:hi*laneQWidth], 1, 1, 6*(hi-lo), pos, false)
+	m.rope(w.K[lo*laneKVWidth:hi*laneKVWidth], 1, 1, 2*(hi-lo), pos, false)
+	current := cache.Pages[pos/pageTokens]
+	offset := 2 * w.attention.layer * pagePlane
+	row := (pos % pageTokens) * 1024
+	// Head h reads only its own slice of each token. Adjacent lanes may
+	// still be filling their disjoint slices of the staged row.
+	for i := lo * laneKVWidth; i < hi*laneKVWidth; i++ {
+		k, v := w.K[i], w.V[i]
+		if math.Float32bits(k)&0x7fffffff >= 0x477ff000 || math.Float32bits(v)&0x7fffffff >= 0x477ff000 {
+			w.badRow[lo] = i + 1
+			return
+		}
+		w.tailPage[row+i], w.tailPage[pagePlane+row+i] = toF16(k), toF16(v)
+	}
+	job := w.attention
+	job.layer = 0
+	attentionSharedKVRange(&job, lo, hi, func(p *kvPage) []uint16 {
+		if p == current {
+			return w.tailPage
+		}
+		return p.F16[offset : offset+2*pagePlane]
+	})
+}

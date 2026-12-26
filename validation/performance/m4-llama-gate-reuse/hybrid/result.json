@@ -1,0 +1,153 @@
+{
+  "arms": {
+    "B": {
+      "steps": 168,
+      "over100": 0,
+      "worst_ns": 99050709,
+      "median_of_maxima_ns": 79537229.5,
+      "median_of_medians_ns": 78939813.0,
+      "median_total_ns": 553250875.5
+    },
+    "C": {
+      "steps": 168,
+      "over100": 0,
+      "worst_ns": 96180917,
+      "median_of_maxima_ns": 79843208.5,
+      "median_of_medians_ns": 79450667.0,
+      "median_total_ns": 556634437.0
+    },
+    "H": {
+      "steps": 168,
+      "over100": 0,
+      "worst_ns": 91783000,
+      "median_of_maxima_ns": 79422458.5,
+      "median_of_medians_ns": 79145229.0,
+      "median_total_ns": 554195125.0
+    }
+  },
+  "comparisons": {
+    "B": {
+      "metrics": {
+        "typical": {
+          "ratio": 1.0025397627840404,
+          "wins": 5,
+          "passed": true,
+          "strata": {
+            "forward": 1.0018328682274507,
+            "reverse": 1.0028777285662522,
+            "H_before_reference": 1.0026908361434015,
+            "H_after_reference": 1.0019783738804482
+          }
+        },
+        "total": {
+          "ratio": 1.0025988953338165,
+          "wins": 5,
+          "passed": true,
+          "strata": {
+            "forward": 1.0014657962697386,
+            "reverse": 1.0028445067934144,
+            "H_before_reference": 1.0030756203696425,
+            "H_after_reference": 1.001734721589845
+          }
+        },
+        "maximum": {
+          "ratio": 1.0027266173231835,
+          "wins": 9,
+          "passed": false,
+          "strata": {
+            "forward": 0.9999670928665337,
+            "reverse": 1.0033280743726096,
+            "H_before_reference": 1.0045344739207616,
+            "H_after_reference": 0.9988725258960642
+          }
+        }
+      },
+      "count_ok": true,
+      "passed": false
+    },
+    "C": {
+      "metrics": {
+        "typical": {
+          "ratio": 0.9961224205715212,
+          "wins": 23,
+          "passed": true,
+          "strata": {
+            "forward": 0.9958295429754445,
+            "reverse": 0.9962512679137867,
+            "H_before_reference": 0.9963928961471663,
+            "H_after_reference": 0.9953741203301194
+          }
+        },
+        "total": {
+          "ratio": 0.9959326571240344,
+          "wins": 20,
+          "passed": true,
+          "strata": {
+            "forward": 0.9953695419159854,
+            "reverse": 0.9962710893829535,
+            "H_before_reference": 0.9963940327086231,
+            "H_after_reference": 0.9957737195452876
+          }
+        },
+        "maximum": {
+          "ratio": 0.9956682258179832,
+          "wins": 17,
+          "passed": false,
+          "strata": {
+            "forward": 0.9950540514295061,
+            "reverse": 0.9962938327535876,
+            "H_before_reference": 0.9961178212830417,
+            "H_after_reference": 0.9956682258179832
+          }
+        }
+      },
+      "count_ok": true,
+      "passed": false
+    }
+  },
+  "controls": [
+    {
+      "panel": "forward",
+      "order": "BB",
+      "total_ratio": 1.0004282588612659
+    },
+    {
+      "panel": "forward",
+      "order": "CC",
+      "total_ratio": 0.9939168317324995
+    },
+    {
+      "panel": "forward",
+      "order": "HH",
+      "total_ratio": 0.9875325739371488
+    },
+    {
+      "panel": "reverse",
+      "order": "BB",
+      "total_ratio": 0.9995621162707833
+    },
+    {
+      "panel": "reverse",
+      "order": "CC",
+      "total_ratio": 1.0002803447581015
+    },
+    {
+      "panel": "reverse",
+      "order": "HH",
+      "total_ratio": 0.9987061478772485
+    }
+  ],
+  "power": "Now drawing from 'Battery Power'",
+  "timing_criteria_met": false,
+  "advance": false,
+  "journals": {
+    "forward": "e45fbbb0c1b0d264c9be096d501cdd2d009912ac6b12e8859e9cb4015b2f7ad7",
+    "reverse": "ddb849ef35146450693fb8769d96d7f0d3dcb47310a23be3656563c5eddc5379"
+  },
+  "sources": {
+    "protocol.md": "3d47da8445c854ff0f143e308c2da27520e724824330e4711afd6316f6c38c0c",
+    "recovery.md": "e1e5ca8722e322e3be2375dde0d0feabc58d7a547404de59d606cbf6e19965a8",
+    "hybrid_panel.py": "7d25e6a49c5974fd14da27f75d64df18e4f6903cf209036e182ea5b490b4fc83",
+    "share.go.txt": "4b6070f682b2373f79377491a50baa4e0e90ab39114342974186103cfada8d42"
+  }
+}

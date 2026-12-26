@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="894" viewBox="0 0 1160 894">
+<title>Gate/Up delivery on Apple M4</title>
+<desc>Rows are send positions. Columns are physical output ranges. Each cell shows how often that job finishes last.</desc>
+<rect width="1160" height="894" fill="#0c1625"/>
+<g fill="#f3f6fa" font-family="Helvetica Neue,Arial,sans-serif">
+<text x="35" y="37" text-anchor="start" font-size="15" font-weight="600" fill="#75d7dc">APPLE M4    /    LLAMA 3.2 3B    /    GATE + UP    /    4 WORKERS</text>
+<text x="35" y="81" text-anchor="start" font-size="34" font-weight="700" fill="#ffffff">Which job finished last?</text>
+<text x="35" y="111" text-anchor="start" font-size="18" font-weight="400" fill="#bed0e5">All measured steps   ·   Each row fixes the send position. Each column fixes the output range.</text>
+<rect x="34" y="136" width="532" height="308" rx="14" fill="#142339"/>
+<text x="51" y="168" text-anchor="start" font-size="20" font-weight="600" fill="#ffffff">Locked threads   /   Pass 1</text>
+<text x="546" y="167" text-anchor="end" font-size="15" font-weight="400" fill="#bed0e5">168 steps</text>
+<text x="154" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R0</text>
+<text x="51" y="235" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 0</text>
+<text x="237" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R1</text>
+<text x="51" y="278" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 1</text>
+<text x="320" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R2</text>
+<text x="51" y="321" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 2</text>
+<text x="403" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R3</text>
+<text x="51" y="364" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 3</text>
+<text x="500" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<rect x="114" y="212" width="80" height="40" rx="4" fill="#483e43"><title>Position 0, range 0 · 355 of 1176</title></rect>
+<text x="154" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">30.2%</text>
+<rect x="197" y="212" width="80" height="40" rx="4" fill="#503f3f"><title>Position 0, range 1 · 372 of 1176</title></rect>
+<text x="237" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">31.6%</text>
+<rect x="280" y="212" width="80" height="40" rx="4" fill="#5b413b"><title>Position 0, range 2 · 395 of 1176</title></rect>
+<text x="320" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">33.6%</text>
+<rect x="363" y="212" width="80" height="40" rx="4" fill="#5d413a"><title>Position 0, range 3 · 398 of 1176</title></rect>
+<text x="403" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">33.8%</text>
+<text x="500" y="238" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">32.3%</text>
+<rect x="114" y="255" width="80" height="40" rx="4" fill="#244e71"><title>Position 1, range 0 · 188 of 1176</title></rect>
+<text x="154" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">16.0%</text>
+<rect x="197" y="255" width="80" height="40" rx="4" fill="#244c6d"><title>Position 1, range 1 · 199 of 1176</title></rect>
+<text x="237" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">16.9%</text>
+<rect x="280" y="255" width="80" height="40" rx="4" fill="#244c6d"><title>Position 1, range 2 · 199 of 1176</title></rect>
+<text x="320" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">16.9%</text>
+<rect x="363" y="255" width="80" height="40" rx="4" fill="#254969"><title>Position 1, range 3 · 212 of 1176</title></rect>
+<text x="403" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">18.0%</text>
+<text x="500" y="281" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">17.0%</text>
+<rect x="114" y="298" width="80" height="40" rx="4" fill="#604139"><title>Position 2, range 0 · 405 of 1176</title></rect>
+<text x="154" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">34.4%</text>
+<rect x="197" y="298" width="80" height="40" rx="4" fill="#57403d"><title>Position 2, range 1 · 386 of 1176</title></rect>
+<text x="237" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">32.8%</text>
+<rect x="280" y="298" width="80" height="40" rx="4" fill="#644237"><title>Position 2, range 2 · 413 of 1176</title></rect>
+<text x="320" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">35.1%</text>
+<rect x="363" y="298" width="80" height="40" rx="4" fill="#56403d"><title>Position 2, range 3 · 384 of 1176</title></rect>
+<text x="403" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">32.7%</text>
+<text x="500" y="324" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">33.8%</text>
+<rect x="114" y="341" width="80" height="40" rx="4" fill="#244d6f"><title>Position 3, range 0 · 195 of 1176</title></rect>
+<text x="154" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">16.6%</text>
+<rect x="197" y="341" width="80" height="40" rx="4" fill="#234f72"><title>Position 3, range 1 · 184 of 1176</title></rect>
+<text x="237" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.6%</text>
+<rect x="280" y="341" width="80" height="40" rx="4" fill="#244b6c"><title>Position 3, range 2 · 204 of 1176</title></rect>
+<text x="320" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">17.3%</text>
+<rect x="363" y="341" width="80" height="40" rx="4" fill="#254968"><title>Position 3, range 3 · 215 of 1176</title></rect>
+<text x="403" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">18.3%</text>
+<text x="500" y="367" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">17.0%</text>
+<text x="51" y="411" text-anchor="start" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<text x="154" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.3%</text>
+<text x="237" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.3%</text>
+<text x="320" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.7%</text>
+<text x="403" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.7%</text>
+<text x="500" y="411" text-anchor="middle" font-size="13" font-weight="400" fill="#bed0e5">1,176/cell</text>
+<rect x="594" y="136" width="532" height="308" rx="14" fill="#142339"/>
+<text x="611" y="168" text-anchor="start" font-size="20" font-weight="600" fill="#ffffff">Locked threads   /   Pass 2</text>
+<text x="1106" y="167" text-anchor="end" font-size="15" font-weight="400" fill="#bed0e5">168 steps</text>
+<text x="714" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R0</text>
+<text x="611" y="235" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 0</text>
+<text x="797" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R1</text>
+<text x="611" y="278" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 1</text>
+<text x="880" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R2</text>
+<text x="611" y="321" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 2</text>
+<text x="963" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R3</text>
+<text x="611" y="364" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 3</text>
+<text x="1060" y="203" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<rect x="674" y="212" width="80" height="40" rx="4" fill="#3f3c46"><title>Position 0, range 0 · 337 of 1176</title></rect>
+<text x="714" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">28.7%</text>
+<rect x="757" y="212" width="80" height="40" rx="4" fill="#684336"><title>Position 0, range 1 · 421 of 1176</title></rect>
+<text x="797" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">35.8%</text>
+<rect x="840" y="212" width="80" height="40" rx="4" fill="#704432"><title>Position 0, range 2 · 437 of 1176</title></rect>
+<text x="880" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">37.2%</text>
+<rect x="923" y="212" width="80" height="40" rx="4" fill="#694335"><title>Position 0, range 3 · 423 of 1176</title></rect>
+<text x="963" y="238" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.0%</text>
+<text x="1060" y="238" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">34.4%</text>
+<rect x="674" y="255" width="80" height="40" rx="4" fill="#235175"><title>Position 1, range 0 · 176 of 1176</title></rect>
+<text x="714" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.0%</text>
+<rect x="757" y="255" width="80" height="40" rx="4" fill="#235074"><title>Position 1, range 1 · 178 of 1176</title></rect>
+<text x="797" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.1%</text>
+<rect x="840" y="255" width="80" height="40" rx="4" fill="#235073"><title>Position 1, range 2 · 180 of 1176</title></rect>
+<text x="880" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.3%</text>
+<rect x="923" y="255" width="80" height="40" rx="4" fill="#225277"><title>Position 1, range 3 · 168 of 1176</title></rect>
+<text x="963" y="281" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.3%</text>
+<text x="1060" y="281" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">14.9%</text>
+<rect x="674" y="298" width="80" height="40" rx="4" fill="#533f3e"><title>Position 2, range 0 · 378 of 1176</title></rect>
+<text x="714" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">32.1%</text>
+<rect x="757" y="298" width="80" height="40" rx="4" fill="#6d4334"><title>Position 2, range 1 · 431 of 1176</title></rect>
+<text x="797" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.6%</text>
+<rect x="840" y="298" width="80" height="40" rx="4" fill="#744430"><title>Position 2, range 2 · 446 of 1176</title></rect>
+<text x="880" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">37.9%</text>
+<rect x="923" y="298" width="80" height="40" rx="4" fill="#684236"><title>Position 2, range 3 · 420 of 1176</title></rect>
+<text x="963" y="324" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">35.7%</text>
+<text x="1060" y="324" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">35.6%</text>
+<rect x="674" y="341" width="80" height="40" rx="4" fill="#235073"><title>Position 3, range 0 · 181 of 1176</title></rect>
+<text x="714" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.4%</text>
+<rect x="757" y="341" width="80" height="40" rx="4" fill="#234f72"><title>Position 3, range 1 · 184 of 1176</title></rect>
+<text x="797" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.6%</text>
+<rect x="840" y="341" width="80" height="40" rx="4" fill="#234f72"><title>Position 3, range 2 · 186 of 1176</title></rect>
+<text x="880" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.8%</text>
+<rect x="923" y="341" width="80" height="40" rx="4" fill="#22547a"><title>Position 3, range 3 · 158 of 1176</title></rect>
+<text x="963" y="367" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.4%</text>
+<text x="1060" y="367" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">15.1%</text>
+<text x="611" y="411" text-anchor="start" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<text x="714" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">22.8%</text>
+<text x="797" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.8%</text>
+<text x="880" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">26.6%</text>
+<text x="963" y="411" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.9%</text>
+<text x="1060" y="411" text-anchor="middle" font-size="13" font-weight="400" fill="#bed0e5">1,176/cell</text>
+<rect x="34" y="463" width="532" height="308" rx="14" fill="#142339"/>
+<text x="51" y="495" text-anchor="start" font-size="20" font-weight="600" fill="#ffffff">Go scheduling   /   Pass 1</text>
+<text x="546" y="494" text-anchor="end" font-size="15" font-weight="400" fill="#bed0e5">168 steps</text>
+<text x="154" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R0</text>
+<text x="51" y="562" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 0</text>
+<text x="237" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R1</text>
+<text x="51" y="605" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 1</text>
+<text x="320" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R2</text>
+<text x="51" y="648" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 2</text>
+<text x="403" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R3</text>
+<text x="51" y="691" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 3</text>
+<text x="500" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<rect x="114" y="539" width="80" height="40" rx="4" fill="#6b4335"><title>Position 0, range 0 · 426 of 1176</title></rect>
+<text x="154" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.2%</text>
+<rect x="197" y="539" width="80" height="40" rx="4" fill="#754530"><title>Position 0, range 1 · 448 of 1176</title></rect>
+<text x="237" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">38.1%</text>
+<rect x="280" y="539" width="80" height="40" rx="4" fill="#79452f"><title>Position 0, range 2 · 455 of 1176</title></rect>
+<text x="320" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">38.7%</text>
+<rect x="363" y="539" width="80" height="40" rx="4" fill="#644237"><title>Position 0, range 3 · 413 of 1176</title></rect>
+<text x="403" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">35.1%</text>
+<text x="500" y="565" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">37.0%</text>
+<rect x="114" y="582" width="80" height="40" rx="4" fill="#21557c"><title>Position 1, range 0 · 154 of 1176</title></rect>
+<text x="154" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.1%</text>
+<rect x="197" y="582" width="80" height="40" rx="4" fill="#235175"><title>Position 1, range 1 · 174 of 1176</title></rect>
+<text x="237" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.8%</text>
+<rect x="280" y="582" width="80" height="40" rx="4" fill="#225379"><title>Position 1, range 2 · 162 of 1176</title></rect>
+<text x="320" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.8%</text>
+<rect x="363" y="582" width="80" height="40" rx="4" fill="#225277"><title>Position 1, range 3 · 169 of 1176</title></rect>
+<text x="403" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.4%</text>
+<text x="500" y="608" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">14.0%</text>
+<rect x="114" y="625" width="80" height="40" rx="4" fill="#5a403b"><title>Position 2, range 0 · 392 of 1176</title></rect>
+<text x="154" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">33.3%</text>
+<rect x="197" y="625" width="80" height="40" rx="4" fill="#6a4335"><title>Position 2, range 1 · 425 of 1176</title></rect>
+<text x="237" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.1%</text>
+<rect x="280" y="625" width="80" height="40" rx="4" fill="#714432"><title>Position 2, range 2 · 439 of 1176</title></rect>
+<text x="320" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">37.3%</text>
+<rect x="363" y="625" width="80" height="40" rx="4" fill="#6e4333"><title>Position 2, range 3 · 433 of 1176</title></rect>
+<text x="403" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.8%</text>
+<text x="500" y="651" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">35.9%</text>
+<rect x="114" y="668" width="80" height="40" rx="4" fill="#21567e"><title>Position 3, range 0 · 147 of 1176</title></rect>
+<text x="154" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">12.5%</text>
+<rect x="197" y="668" width="80" height="40" rx="4" fill="#21557c"><title>Position 3, range 1 · 153 of 1176</title></rect>
+<text x="237" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.0%</text>
+<rect x="280" y="668" width="80" height="40" rx="4" fill="#225277"><title>Position 3, range 2 · 169 of 1176</title></rect>
+<text x="320" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.4%</text>
+<rect x="363" y="668" width="80" height="40" rx="4" fill="#21577f"><title>Position 3, range 3 · 145 of 1176</title></rect>
+<text x="403" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">12.3%</text>
+<text x="500" y="694" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">13.1%</text>
+<text x="51" y="738" text-anchor="start" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<text x="154" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">23.8%</text>
+<text x="237" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.5%</text>
+<text x="320" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">26.0%</text>
+<text x="403" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.7%</text>
+<text x="500" y="738" text-anchor="middle" font-size="13" font-weight="400" fill="#bed0e5">1,176/cell</text>
+<rect x="594" y="463" width="532" height="308" rx="14" fill="#142339"/>
+<text x="611" y="495" text-anchor="start" font-size="20" font-weight="600" fill="#ffffff">Go scheduling   /   Pass 2</text>
+<text x="1106" y="494" text-anchor="end" font-size="15" font-weight="400" fill="#bed0e5">168 steps</text>
+<text x="714" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R0</text>
+<text x="611" y="562" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 0</text>
+<text x="797" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R1</text>
+<text x="611" y="605" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 1</text>
+<text x="880" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R2</text>
+<text x="611" y="648" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 2</text>
+<text x="963" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">R3</text>
+<text x="611" y="691" text-anchor="start" font-size="15" font-weight="400" fill="#bed0e5">Send 3</text>
+<text x="1060" y="530" text-anchor="middle" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<rect x="674" y="539" width="80" height="40" rx="4" fill="#694335"><title>Position 0, range 0 · 423 of 1176</title></rect>
+<text x="714" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.0%</text>
+<rect x="757" y="539" width="80" height="40" rx="4" fill="#674236"><title>Position 0, range 1 · 418 of 1176</title></rect>
+<text x="797" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">35.5%</text>
+<rect x="840" y="539" width="80" height="40" rx="4" fill="#724431"><title>Position 0, range 2 · 442 of 1176</title></rect>
+<text x="880" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">37.6%</text>
+<rect x="923" y="539" width="80" height="40" rx="4" fill="#6f4333"><title>Position 0, range 3 · 434 of 1176</title></rect>
+<text x="963" y="565" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.9%</text>
+<text x="1060" y="565" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">36.5%</text>
+<rect x="674" y="582" width="80" height="40" rx="4" fill="#235176"><title>Position 1, range 0 · 173 of 1176</title></rect>
+<text x="714" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.7%</text>
+<rect x="757" y="582" width="80" height="40" rx="4" fill="#21567d"><title>Position 1, range 1 · 150 of 1176</title></rect>
+<text x="797" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">12.8%</text>
+<rect x="840" y="582" width="80" height="40" rx="4" fill="#22547b"><title>Position 1, range 2 · 157 of 1176</title></rect>
+<text x="880" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.4%</text>
+<rect x="923" y="582" width="80" height="40" rx="4" fill="#225278"><title>Position 1, range 3 · 167 of 1176</title></rect>
+<text x="963" y="608" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.2%</text>
+<text x="1060" y="608" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">13.8%</text>
+<rect x="674" y="625" width="80" height="40" rx="4" fill="#5e413a"><title>Position 2, range 0 · 401 of 1176</title></rect>
+<text x="714" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">34.1%</text>
+<rect x="757" y="625" width="80" height="40" rx="4" fill="#6b4335"><title>Position 2, range 1 · 426 of 1176</title></rect>
+<text x="797" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">36.2%</text>
+<rect x="840" y="625" width="80" height="40" rx="4" fill="#624238"><title>Position 2, range 2 · 408 of 1176</title></rect>
+<text x="880" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">34.7%</text>
+<rect x="923" y="625" width="80" height="40" rx="4" fill="#724432"><title>Position 2, range 3 · 441 of 1176</title></rect>
+<text x="963" y="651" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">37.5%</text>
+<text x="1060" y="651" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">35.6%</text>
+<rect x="674" y="668" width="80" height="40" rx="4" fill="#22547a"><title>Position 3, range 0 · 159 of 1176</title></rect>
+<text x="714" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.5%</text>
+<rect x="757" y="668" width="80" height="40" rx="4" fill="#234f72"><title>Position 3, range 1 · 183 of 1176</title></rect>
+<text x="797" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">15.6%</text>
+<rect x="840" y="668" width="80" height="40" rx="4" fill="#21557c"><title>Position 3, range 2 · 153 of 1176</title></rect>
+<text x="880" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">13.0%</text>
+<rect x="923" y="668" width="80" height="40" rx="4" fill="#225277"><title>Position 3, range 3 · 169 of 1176</title></rect>
+<text x="963" y="694" text-anchor="middle" font-size="17" font-weight="600" fill="#ffffff">14.4%</text>
+<text x="1060" y="694" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">14.1%</text>
+<text x="611" y="738" text-anchor="start" font-size="15" font-weight="600" fill="#bed0e5">Total</text>
+<text x="714" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.6%</text>
+<text x="797" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.0%</text>
+<text x="880" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">24.7%</text>
+<text x="963" y="738" text-anchor="middle" font-size="16" font-weight="400" fill="#bed0e5">25.7%</text>
+<text x="1060" y="738" text-anchor="middle" font-size="13" font-weight="400" fill="#bed0e5">1,176/cell</text>
+<rect x="35" y="806" width="79" height="34" rx="4" fill="#1f5c87"/>
+<text x="74" y="829" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">10%</text>
+<rect x="122" y="806" width="79" height="34" rx="4" fill="#2a394f"/>
+<text x="161" y="829" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">25%</text>
+<rect x="209" y="806" width="79" height="34" rx="4" fill="#80462c"/>
+<text x="248" y="829" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">40%</text>
+<text x="313" y="829" text-anchor="start" font-size="17" font-weight="400" fill="#ffffff">Share finishing last. Equal shares would be 25% per job.</text>
+<text x="35" y="869" text-anchor="start" font-size="16" font-weight="400" fill="#bed0e5">Each range covers 2,048 rows. Send 0 enters the queue first. Passes use fresh processes and opposite order schedules.</text>
+</g></svg>

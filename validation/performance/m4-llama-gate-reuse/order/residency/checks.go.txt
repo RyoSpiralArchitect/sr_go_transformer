@@ -1,0 +1,112 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+func TestResidenceBounds(t *testing.T) {
+	queue := make(chan kernelJob, 1)
+	queue <- kernelJob{lo: 7}
+	if got, ok := nextWithinWindow(queue); !ok || got.lo != 7 {
+		t.Fatal("buffered job lost")
+	}
+	close(queue)
+	if _, ok := nextWithinWindow(queue); ok {
+		t.Fatal("missed close")
+	}
+
+	for _, arm := range []string{"A", "W", "C", "B"} {
+		e := newResidencyExecutor(4, arm)
+		if cap(e.jobs) != 4 || cap(e.completed) != 4 || e.chain != (arm == "C" || arm == "B") {
+			t.Fatal("invalid route", arm)
+		}
+		for _, n := range []int{1, 2, 3, 4, 17, 256, 4008} {
+			values := make([]int, n)
+			fn := func(lo, hi int) {
+				for i := lo; i < hi; i++ {
+					values[i]++
+				}
+			}
+			for round := 1; round <= 10; round++ {
+				e.parallel(n, 200000, fn)
+				for _, count := range values {
+					if count != round {
+						t.Fatal("missing or duplicate job", arm, n)
+					}
+				}
+			}
+		}
+		e.close()
+	}
+}
+
+func TestResidenceBitwise(t *testing.T) {
+	const d, k = 3072, 1024
+	weight := func(rows, seed int) *Param {
+		q := &q4Weights{Values: make([]byte, rows*d/2), Scales: make([]float32, rows*d/q8Block)}
+		for i := range q.Values {
+			q.Values[i] = byte((i*seed+i/31)%15 | ((i/7+seed)%15)<<4)
+		}
+		for i := range q.Scales {
+			q.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		return &Param{Rows: rows, Cols: d, Q4: q}
+	}
+	b := Block{Q: weight(d, 3), K: weight(k, 7), V: weight(k, 11)}
+	selectNativeQ4(true, b.Q, b.K, b.V)
+	work := decodeWorkspace{N: make([]float32, d), Q: make([]float32, d), K: make([]float32, k), V: make([]float32, k)}
+	for i := range work.N {
+		work.N[i] = float32(i%47-23) / 32
+	}
+	if !chainableQKV(&b, work.N) {
+		t.Fatal("missed native shape")
+	}
+	old := work.N[1]
+	for _, bad := range []float32{float32(math.Inf(1)), float32(math.NaN()), math.MaxFloat32} {
+		work.N[1] = bad
+		if chainableQKV(&b, work.N) {
+			t.Fatal("unsafe input accepted")
+		}
+	}
+	work.N[1] = old
+	b.V.q4Native = false
+	if chainableQKV(&b, work.N) {
+		t.Fatal("non-native input accepted")
+	}
+	b.V.q4Native = true
+	b.K.Rows--
+	if chainableQKV(&b, work.N) {
+		t.Fatal("wrong shape accepted")
+	}
+	b.K.Rows++
+	b.QNorm = b.Q
+	if chainableQKV(&b, work.N) {
+		t.Fatal("normalization accepted")
+	}
+	b.QNorm = nil
+	ref := newKernelExecutor(4)
+	defer ref.close()
+	for _, arm := range []string{"C", "B"} {
+		e := newResidencyExecutor(4, arm)
+		for pass := 0; pass < 2; pass++ {
+			work.N[2] = float32(pass) * 0.875
+			b.K, b.V = b.V, b.K
+			clear(work.Q)
+			clear(work.K)
+			clear(work.V)
+			work.projectLlamaQKV(e, &b)
+			if work.projectionBlock != nil {
+				t.Fatal("block retained")
+			}
+			for i, p := range []*Param{b.Q, b.K, b.V} {
+				want := make([]float32, p.Rows)
+				linearQ4Into(ref, want, work.N, p, 1)
+				exactWorkerFloats(t, want, [][]float32{work.Q, work.K, work.V}[i])
+			}
+		}
+		e.close()
+	}
+}

@@ -1,0 +1,27 @@
+
+func TestSlotPlan(t *testing.T) {
+ for slow:=0; slow<4; slow++ {
+  for fast:=0; fast<4; fast++ {
+   if slow==fast {continue}
+   var p slotPlan
+   p.cost=[4]int64{104,104,104,104}
+   p.cost[slow],p.cost[fast]=108,100
+   p.begin(true)
+   if p.cuts!=[5]int{0,64,128,192,256} { t.Fatal("threshold") }
+   p.cost[slow]=109
+   p.begin(true)
+   for i:=0;i<4;i++ {
+    want:=64
+    if i==slow {want=60}
+    if i==fast {want=68}
+    if p.cuts[i+1]-p.cuts[i]!=want { t.Fatal("coverage",p.cuts) }
+    p.elapsed[i]=int64(want)*p.cost[i]
+   }
+   saved:=p.cost
+   p.observe()
+   if saved!=p.cost { t.Fatal("normalization") }
+   p.begin(false)
+   if p.cuts!=[5]int{0,64,128,192,256} { t.Fatal("control") }
+  }
+ }
+}

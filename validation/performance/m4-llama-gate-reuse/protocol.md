@@ -1,0 +1,5 @@
+# Llama 3.2 3B one-row Gate/Up reuse
+
+The #117 closure trial missed its two-length criterion. This new candidate reuses the workspace callback and limits dispatch to singleton FP16 decode with an attention length of 1,024–2,047. Test separate ordinary binaries at four workers on Apple M4 using the local snapshot pinned in #117. Use independent, immutable page-aligned KV exports with their original logits. Compare seven greedy forwards, including projection checks and worker joins, and verify every logit hash, all token IDs, final positions and KV. Check against the #117 token and KV witnesses as well.
+
+Use one warmup per binary and cell. Run the target eight mixed pairs in both orders plus two same-arm pairs. Require a median paired time ratio at most 0.98, six wins, and both order medians below one. Use 128-token singleton and 1,024-token two-session controls with four mixed pairs each, requiring ratios at most 1.05. Preserve failures. Only a passing screen warrants ordinary end-to-end confirmation before adoption.
