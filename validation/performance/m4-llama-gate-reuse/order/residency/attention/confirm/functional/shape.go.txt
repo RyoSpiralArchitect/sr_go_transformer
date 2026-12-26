@@ -46,7 +46,7 @@ func shapeModel() (*Model, *hfTokenizer) {
 		selectNativeQ4(true, p)
 		return p
 	}
-	table := packed(v+1, d, 256, 1.0/128)
+	table := packed(v+1, d, 256, 1.0/4)
 	head := func(off int) *Param {
 		p := *table
 		p.Rows = v

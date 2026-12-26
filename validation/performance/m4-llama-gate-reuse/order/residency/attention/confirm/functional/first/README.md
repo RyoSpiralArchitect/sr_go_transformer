@@ -1,0 +1,5 @@
+# Repeated-token fixture
+
+The [initial run](main.txt) on M produced 1,024 prompt tokens and a length stop at 64 generated tokens. All 64 had one ID. The fixture failed its diversity requirement before F ran. The source at [9865c43](https://github.com/RyoSpiralArchitect/sr_go_transformer/tree/9865c43ed724b0a09bd2da9ff12cb5bf8e85ad0a/validation/performance/m4-llama-gate-reuse/order/residency/attention/confirm/functional) had SHA-256 `4d3e5a1c1dca759f8d9bbce3f46fd99331637ff20690d7fc9ef6ece66b07b077` for shape.go.txt. The M executable digest was `ab28c8244ff764516ccbb010aa6c11889f99507d3083b0f070d111affb37a189`.
+
+The synthetic model repeats one block 28 times. The embedding and head table was scaled by 1/128. Increase that single scale to 1/4 to give the input token a stronger contribution through the residual path. Keep the two displaced views of the table, weights in every block, prompt, routing checks, sampling, diversity criterion and exact comparison unchanged. Measure neither speed nor quality. Run both arms from the beginning with the revised fixture.
