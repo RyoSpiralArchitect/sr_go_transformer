@@ -67,8 +67,9 @@ def control_ratio(groups, pair):
 
 def summarize(rows, target):
     samples = {a: [] for a in panel.ARMS}
-    groups, controls = [], []
+    groups, controls, passes = [], [], {}
     for batch in (1, 2):
+        current = {a: [] for a in panel.ARMS}
         for index in range(1, 13 if target else 5):
             g = {}
             ctrl = []
@@ -81,12 +82,20 @@ def summarize(rows, target):
                 elif r["kind"] == "mixed":
                     g[a] = parent.quantities(s, "T")
                     samples[a].append(s)
+                    current[a].append(s)
             if ctrl:
                 (a, x), (b, y) = ctrl
                 require(a == b, "control drift")
                 controls.append(dict(batch=batch, arm=a, total=y / x))
             require(set(g) == set(panel.ARMS), "missing arm")
             groups.append((batch, g))
+        passes["T" + str(batch)] = {}
+        for arm, series in current.items():
+            stats = parent.by_arm(series, "T")
+            passes["T" + str(batch)][arm] = {
+                name: stats[name]
+                for name in ("steps", "over100", "forwards_per_second", "wall_ns", "cpu_ns", "busy_cores")
+            }
     if target:
         require(sorted(tuple(g) for _, g in groups) == sorted(permutations(panel.ARMS)), "order drift")
         require(Counter(c["arm"] for c in controls) == dict.fromkeys(panel.ARMS, 2), "same-arm drift")
@@ -98,6 +107,7 @@ def summarize(rows, target):
     require(len(workspace) == 1, "float workspace drift")
     return dict(
         arms={a: parent.by_arm(v, "T") for a, v in samples.items()},
+        passes=passes,
         controls=controls,
         comparisons=comparisons,
         workspace_bytes=workspace.pop(),

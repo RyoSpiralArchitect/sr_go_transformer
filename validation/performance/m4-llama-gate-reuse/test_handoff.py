@@ -102,6 +102,9 @@ class HandoffTest(unittest.TestCase):
             self.assertEqual(v["staged_bytes"], 131072 if cell == "target" else 0)
             for a in panel.ARMS:
                 self.assertEqual(v["arms"][a]["steps"], 168 if cell == "target" else 56)
+                self.assertEqual(list(v["passes"]), ["T1", "T2"])
+                for metric in ("steps", "over100", "wall_ns", "cpu_ns"):
+                    self.assertEqual(sum(p[a][metric] for p in v["passes"].values()), v["arms"][a][metric])
         for a, s in r["runtime"]["arms"].items():
             self.assertEqual(s["jobs"], 14 * 4 * panel.COUNTS[a])
             self.assertEqual(s["wakes"], sum(s["by_pass"]))
