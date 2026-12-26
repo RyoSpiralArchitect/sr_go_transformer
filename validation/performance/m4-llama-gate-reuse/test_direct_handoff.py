@@ -31,6 +31,19 @@ class DirectHandoff(unittest.TestCase):
         self.assertFalse(headroom.ready(samples[1:]))
         self.assertEqual(audit.stopped()["replays"], 0)
 
+    def test_expired_private_preflight(self):
+        private = audit.HERE / "private"
+        rows = [json.loads(line) for line in (private / "settle.jsonl").read_text().splitlines()]
+        self.assertEqual(len(rows), 119)
+        self.assertTrue(595_000_000_000 <= rows[-1]["elapsed_ns"] < 600_000_000_000)
+        self.assertTrue(all(b["elapsed_ns"] > a["elapsed_ns"] for a, b in zip(rows, rows[1:])))
+        self.assertTrue(all(r["power"] == run.panel.collect.settle.AC and r["low_power"] == 0 for r in rows))
+        self.assertEqual({r["memory"]["swapouts"] for r in rows}, {69776})
+        free = [r["memory"]["free_percent"] for r in rows]
+        self.assertEqual((min(free), max(free)), (44, 59))
+        self.assertFalse(any(headroom.ready(rows[i - 12 : i + 1]) for i in range(12, len(rows))))
+        self.assertFalse((private / "journal.jsonl").exists())
+
     def test_orders(self):
         for cell, n in (("short", 2), ("dual", 2), ("target", 6)):
             first = list(run.schedule(1, cell))
