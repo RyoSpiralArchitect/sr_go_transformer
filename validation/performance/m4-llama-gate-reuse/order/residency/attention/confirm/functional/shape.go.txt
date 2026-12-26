@@ -1,0 +1,154 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"strings"
+	"testing"
+)
+
+// Use one immutable block and two displaced views of a sparse head table.
+// Only the first 256 embedded tokens have nonzero weights.
+func shapeModel() (*Model, *hfTokenizer) {
+	const d, h, k, v = 3072, 8192, 1024, 128256
+	c := Config{Dim: d, Hidden: h, Layers: 28, Vocab: v, Heads: 24, KVHeads: 8, Context: 2048, NormEps: 1e-5, RopeTheta: 500000}
+	m := &Model{Config: c, kvFormat: "f16", hf: &hfConfig{BOS: 128000, EOS: 128001}}
+	tok := &hfTokenizer{pieces: make([][]byte, v), llama3: true, bos: m.hf.BOS, eos: m.hf.EOS}
+	for i := range tok.bytes {
+		tok.bytes[i] = i
+		tok.pieces[i] = []byte{byte(i)}
+	}
+	var state uint32 = 0x85732d7b
+	nibble := func() byte {
+		state ^= state << 13
+		state ^= state >> 17
+		state ^= state << 5
+		return byte(int(state%15)-7) & 15
+	}
+	packed := func(rows, cols, active int, scale float32) *Param {
+		q := &q4Weights{Values: make([]byte, rows*cols/2), Scales: make([]float32, rows*cols/q8Block)}
+		for i := 0; i < active*cols/2; i++ {
+			q.Values[i] = nibble() | nibble()<<4
+		}
+		for i := 0; i < active*cols/q8Block; i++ {
+			q.Scales[i] = scale
+		}
+		p := &Param{Rows: rows, Cols: cols, Q4: q}
+		selectNativeQ4(true, p)
+		return p
+	}
+	table := packed(v+1, d, 256, 1.0/128)
+	head := func(off int) *Param {
+		p := *table
+		p.Rows = v
+		p.Q4 = &q4Weights{Values: table.Q4.Values[off*d/2 : (off+v)*d/2], Scales: table.Q4.Scales[off*d/q8Block : (off+v)*d/q8Block]}
+		return &p
+	}
+	m.Emb, m.output = head(0), head(1)
+	norm := &Param{Rows: 1, Cols: d, Data: make([]float32, d)}
+	for i := range norm.Data {
+		norm.Data[i] = 1
+	}
+	b := Block{N1: norm, N2: norm,
+		Q: packed(d, d, d, 1.0/256), K: packed(k, d, k, 1.0/256), V: packed(k, d, k, 1.0/256), O: packed(d, d, d, 1.0/4096),
+		Gate: packed(h, d, h, 1.0/256), Up: packed(h, d, h, 1.0/256), Down: packed(d, h, d, 1.0/8192)}
+	for i := 0; i < c.Layers; i++ {
+		m.Blocks = append(m.Blocks, b)
+	}
+	m.Final = norm
+	m.Cos, m.Sin = make([]float32, c.Context*64), make([]float32, c.Context*64)
+	for i := range m.Cos {
+		angle := float64(i/64) / math.Pow(c.RopeTheta, float64(i%64)/64)
+		m.Cos[i], m.Sin[i] = float32(math.Cos(angle)), float32(math.Sin(angle))
+	}
+	return m, tok
+}
+
+func checkLength(t *testing.T, m *Model, length, workers, rows int) {
+	t.Helper()
+	cache := m.NewCache()
+	defer cache.Close()
+	cache.Pos = length - rows
+	cache.ensurePages(cache.Pos)
+	for layer := range m.Blocks {
+		ks, vs := cache.rowF16(layer, cache.Pos-1)
+		for j := range ks {
+			ks[j] = toF16(float32(j%31-15) / 16)
+			vs[j] = toF16(float32((j+layer)%17-8) / 8)
+		}
+	}
+	e := newKernelExecutor(workers)
+	defer e.close()
+	w := &decodeWorkspace{}
+	logits, err := m.prefillBorrowed(context.Background(), []*KVCache{cache}, [][]int{[]int{117, 115}[:rows]}, e, w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cache.Pos != length || len(logits) != m.Config.Vocab {
+		t.Fatal("position or vocabulary")
+	}
+	scratch := 0
+	page := reflect.ValueOf(w).Elem().FieldByName("tailPage")
+	if page.IsValid() {
+		scratch = page.Len() * 2
+	}
+	ldig, kdig := sha256.New(), sha256.New()
+	for _, v := range logits {
+		if !finite(float64(v)) {
+			t.Fatal("nonfinite logit")
+		}
+	}
+	if err := binary.Write(ldig, binary.LittleEndian, logits); err != nil {
+		t.Fatal(err)
+	}
+	for i := length - rows; i < length; i++ {
+		for layer := range m.Blocks {
+			ks, vs := cache.rowF16(layer, i)
+			for _, plane := range [][]uint16{ks, vs} {
+				if err := binary.Write(kdig, binary.LittleEndian, plane); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	fmt.Printf("shape %d %d %d %d %x %x\n", length, workers, rows, scratch, ldig.Sum(nil), kdig.Sum(nil))
+}
+
+func TestHandoffShape(t *testing.T) {
+	if !q4AutoProjections || q4NativeQuadDot == nil || runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("requires native automatic Q4 and four workers")
+	}
+	m, tok := shapeModel()
+	for _, x := range [][3]int{{1023, 4, 1}, {1024, 4, 1}, {2047, 4, 1}, {2048, 4, 1}, {1024, 2, 1}, {1024, 4, 2}} {
+		checkLength(t, m, x[0], x[1], x[2])
+		debug.FreeOSMemory()
+	}
+	prompt := strings.Repeat("abc", 341)
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 64
+	out, err := Generate(context.Background(), m, tok, prompt, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := make(map[int]bool)
+	for _, tok := range out.TokenIDs {
+		seen[tok] = true
+	}
+	if out.PromptTokens != 1024 || out.CompletionTokens != 64 || len(out.TokenIDs) != 64 || len(seen) < 2 || out.FinishReason != "length" {
+		t.Fatal("unexpected completion", out.PromptTokens, out.CompletionTokens, len(seen), out.FinishReason)
+	}
+	data, err := json.Marshal(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("response %d %d %d %x\n", out.PromptTokens, out.CompletionTokens, len(seen), sha256.Sum256(data))
+}
