@@ -17,7 +17,7 @@ from order.panel import probe, require
 HERE = sequence.HERE
 
 
-def read(rows, initial):
+def read(rows, initial, *, allow_stop=False):
     reader = parent.GuardedJournal(rows)
     require(reader.initial == initial, "preflight changed")
     builds = audit.originals()
@@ -31,6 +31,18 @@ def read(rows, initial):
             r = reader.take("memory", **meta)
         launch = reader.take("load", **meta, binary=builds[arm]["binary_sha256"])
         require(launch["offset"] - first["offset"] < 60_000_000_000, "headroom timeout")
+        if allow_stop and launch["memory"]["free_percent"] < 43:
+            require(
+                meta == dict(batch=2, pair=5, arm="F")
+                and replays == 64
+                and r["memory"]["free_percent"] == 43
+                and launch["memory"] == dict(free_percent=42, swapouts=71556),
+                "unexpected interruption",
+            )
+            # The load record was written immediately before checking headroom.
+            # No child was started at this point and no trailing rows are valid.
+            env = reader.finish()
+            return cells, dict(env, replays=replays, blocked_before_launch=meta)
         require(launch["memory"]["free_percent"] >= 43, "load pressure")
         reader.take("loaded", **meta)
         for cell in sequence.panel.cells(meta["batch"]):
@@ -52,17 +64,24 @@ def read(rows, initial):
     return cells, dict(env, replays=replays)
 
 
-def summarize(groups):
-    require(len(groups) == 16, "process count")
+def process_pairs(groups):
+    require(len(groups) in (8, 16), "process count")
     pairs = []
     arms = {"F": [], "M": []}
-    for i, order in enumerate(sequence.ORDERS):
+    for i, order in enumerate(sequence.ORDERS[: len(groups) // 2]):
         processes = {}
         for arm, samples in zip(order, groups[2 * i : 2 * i + 2]):
             arms[arm].extend(samples)
             metrics = [parent.quantities(s, "T") for s in samples]
             processes[arm] = {k: median(m[k] for m in metrics) for k in metrics[0]}
         pairs.append(processes)
+    return dict(pairs=pairs, arms={a: parent.by_arm(s, "T") for a, s in arms.items()})
+
+
+def summarize(groups):
+    require(len(groups) == 16, "incomplete comparison")
+    summary = process_pairs(groups)
+    pairs = summary["pairs"]
     ratios = {}
     for key in pairs[0]["M"]:
         values = [Fraction(p["F"][key], p["M"][key]) for p in pairs]
@@ -75,7 +94,7 @@ def summarize(groups):
             wins=sum(v < 1 for v in values),
             strata={k: float(median(s)) for k, s in strata.items()},
         )
-    return dict(pairs=pairs, ratios=ratios, arms={a: parent.by_arm(s, "T") for a, s in arms.items()})
+    return dict(summary, ratios=ratios)
 
 
 def decision(cells):
@@ -98,8 +117,10 @@ def decision(cells):
 def score(folder=HERE):
     path, opener = parent.evaluate.journal(folder)
     with opener(path, "rb") as stream:
-        samples, env = read(map(json.loads, stream), sequence.preflight(folder))
-    cells = {c: summarize(groups) for c, groups in samples.items()}
+        samples, env = read(map(json.loads, stream), sequence.preflight(folder), allow_stop=True)
+    complete = "blocked_before_launch" not in env
+    summarize_cell = summarize if complete else process_pairs
+    cells = {c: summarize_cell(groups) for c, groups in samples.items()}
     files = (
         "sequence.py",
         "results.py",
@@ -115,9 +136,9 @@ def score(folder=HERE):
     )
     return dict(
         environment=env,
-        orders=list(sequence.ORDERS),
+        orders=list(sequence.ORDERS[: len(cells["target"]["pairs"])]),
         cells=cells,
-        screen=decision(cells),
+        screen=decision(cells) if complete else None,
         journal=probe.sha(path),
         preflight=probe.sha(folder / "settle.jsonl"),
         sources={k: probe.sha(HERE / k) for k in files},

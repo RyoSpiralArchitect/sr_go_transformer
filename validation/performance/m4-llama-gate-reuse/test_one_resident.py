@@ -54,6 +54,14 @@ class ProcessPairs(unittest.TestCase):
         with gzip.open(sequence.HERE / "journal.jsonl.gz") as f:
             rows = list(map(json.loads, f))
         initial = sequence.preflight(sequence.HERE)
+        with self.assertRaisesRegex(ValueError, "load pressure"):
+            results.read(rows, initial)
+        groups, env = results.read(rows, initial, allow_stop=True)
+        self.assertEqual(env["blocked_before_launch"], dict(batch=2, pair=5, arm="F"))
+        with self.assertRaisesRegex(ValueError, "incomplete comparison"):
+            results.summarize(groups["target"])
+        with self.assertRaisesRegex(ValueError, "trailing records"):
+            results.read(rows + rows[-1:], initial, allow_stop=True)
         sample = next(r for r in rows if r["event"] == "sample")
         load = next(r for r in rows if r["event"] == "load")
         stop = next(r for r in rows if r["event"] == "stopped")
@@ -68,13 +76,15 @@ class ProcessPairs(unittest.TestCase):
             (stop, dict(low_power=1)),
         ):
             with patch.dict(obj, change), self.assertRaises(ValueError):
-                results.read(rows, initial)
+                results.read(rows, initial, allow_stop=True)
         with self.assertRaises(ValueError):
-            results.read(rows[:-1], initial)
+            results.read(rows[:-1], initial, allow_stop=True)
 
     def test_score(self):
         score = results.score()
         self.assertEqual(score, json.loads((sequence.HERE / "result.json").read_text()))
-        self.assertEqual(score["environment"]["replays"], 128)
-        self.assertEqual(len(score["cells"]["target"]["pairs"]), 8)
-        self.assertEqual(score["cells"]["short"]["arms"]["M"]["steps"], 56)
+        self.assertIsNone(score["screen"])
+        self.assertEqual(score["environment"]["replays"], 64)
+        self.assertNotIn("ratios", score["cells"]["target"])
+        self.assertEqual(len(score["cells"]["target"]["pairs"]), 4)
+        self.assertEqual(score["cells"]["short"]["arms"]["M"]["steps"], 28)
