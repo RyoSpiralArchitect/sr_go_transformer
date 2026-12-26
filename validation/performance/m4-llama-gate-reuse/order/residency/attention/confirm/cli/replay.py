@@ -1,0 +1,115 @@
+# Copyright 2026 RyoSpiralArchitect
+# SPDX-License-Identifier: Apache-2.0
+"""Validate the complete CLI sequences and report cold elapsed ratios separately."""
+
+from pathlib import Path
+import json
+import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
+from order.residency.attention.confirm.cli import generate, prepare
+from order.residency import score as parent
+from order.panel import require, probe, load
+
+HERE = generate.HERE
+
+
+def read(rows, batch):
+    records = list(rows)
+    require(
+        records and records[0]["batch"] == batch and records[0]["config"] == probe.sha(HERE / "config.json"),
+        "wrong invocation",
+    )
+    reader = parent.GuardedJournal(records)
+    observations = {}
+    signature = None
+    for arm in generate.ORDERS[batch - 1]:
+        start = reader.take("start", arm=arm)
+        # Each arm occurs once per pair. Require every in-flight observation
+        # for that process to appear between its start and exit.
+        running = sum(r["event"] == "running" and r["arm"] == arm for r in records)
+        for _ in range(running):
+            reader.take("running", arm=arm)
+        end = reader.take("exit", arm=arm)
+        usage = end["usage"]
+        require(
+            type(usage["ns"]) is int and 0 < usage["ns"] <= end["offset"] - start["offset"],
+            "impossible elapsed time",
+        )
+        require(
+            running > 0
+            and usage["exit"] == 0
+            and usage["peak_rss_bytes"] > 0
+            and usage["user_s"] > 0
+            and min(usage["major_faults"], usage["block_inputs"], usage["system_s"]) >= 0,
+            "incomplete CLI",
+        )
+        r = reader.take("completion", arm=arm, prompt=1024)
+        require(
+            2 <= r["completion"] <= 64
+            and (r["finish"] == "eos" or (r["finish"] == "length" and r["completion"] == 64)),
+            "completion size",
+        )
+        require(all(re.fullmatch(r"[a-f0-9]{64}", r[k]) for k in ("raw", "text", "ids")), "invalid digest")
+        sig = {k: r[k] for k in ("raw", "ids", "text", "prompt", "completion", "finish")}
+        if signature is not None:
+            require(sig == signature, "CLI output drift")
+        signature = sig
+        observations[arm] = usage
+    reader.take("after")
+    env = reader.finish()
+    require(env["initial_swapouts"] == env["final_swapouts"], "swap drift")
+    return dict(
+        order=generate.ORDERS[batch - 1],
+        runs=observations,
+        signature=signature,
+        environment=env,
+        ratio=observations["F"]["ns"] / observations["M"]["ns"],
+    )
+
+
+def score(root=HERE):
+    builds = prepare.run.manifests()
+    config = load(HERE, "config.json")
+    require(
+        config["flags"] == prepare.FLAGS
+        and config["prompt_tokens"] == 1024
+        and config["corpus_sha256"] == probe.sha(prepare.prior.CORPUS),
+        "CLI input",
+    )
+    for a, v in builds.items():
+        require(config["builds"][a]["runtime"] == v["diagnostic"]["runtime"], "unmatched runtime")
+    require(config["builds"]["M"]["binary"] != config["builds"]["F"]["binary"], "duplicate CLI")
+    pairs = []
+    for batch in (1, 2):
+        folder = root / str(batch)
+        generate.collect.stable(folder)
+        with (folder / "journal.jsonl").open() as f:
+            pairs.append(read(map(json.loads, f), batch))
+    require(pairs[0]["signature"] == pairs[1]["signature"], "CLI output changed across passes")
+    return dict(
+        pairs=pairs,
+        inputs={
+            f"{n}/{p}": probe.sha(root / str(n) / p)
+            for n in (1, 2)
+            for p in ("journal.jsonl", "settle.jsonl")
+        },
+        sources={
+            p: probe.sha(HERE / p)
+            for p in (
+                "prepare.py",
+                "generate.py",
+                "protocol.md",
+                "config.json",
+                "replay.py",
+                "../direct.py",
+                "../run.py",
+                "../../../score.py",
+            )
+        },
+    )
+
+
+if __name__ == "__main__":
+    print(json.dumps(score(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE), indent=2))
