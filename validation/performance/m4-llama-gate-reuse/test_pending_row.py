@@ -26,6 +26,26 @@ with patch.object(sys, "path", sys.path.copy()):
 
 
 class PendingRows(unittest.TestCase):
+    def test_workspace_class(self):
+        root = report.HERE
+        references = panel.load(root.parent / "confirm" / "cli", "config.json")["builds"]
+        for folder in (root, root / "static"):
+            references.update({a: v["build"] for a, v in panel.load(folder, "bounds.json").items()})
+        sizes = dict(M=18808, F=18872, R=18872, B=18848, D=18848, Z=18848)
+        rows = list(map(json.loads, (root / "layout.jsonl").read_text().splitlines()))
+        self.assertEqual([r["arm"] for r in rows], list(sizes))
+        for row in rows:
+            arm = row["arm"]
+            self.assertEqual(row["runtime"], references[arm]["runtime"])
+            self.assertEqual(row["probe"], panel.probe.sha(root / "workspace_class.go.txt"))
+            sample = row["observed"]
+            self.assertEqual(sample["Version"], "go1.27.1")
+            self.assertEqual(sample["ObjectSize"], sizes[arm])
+            self.assertEqual(len(sample["Rounds"]), 10)
+            for i, reading in enumerate(sample["Rounds"]):
+                n = 128 if i % 2 else 0
+                self.assertEqual(reading, dict(Objects=n, Mallocs=n, Bytes=n * 19072))
+
     def test_reversal_stop(self):
         root = report.HERE / "reversal" / "interrupted"
         data = load_order.stopped(root)

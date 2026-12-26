@@ -36,6 +36,12 @@ payload per replay. This counts source bytes from the loop bounds.
 It does not measure DRAM traffic. Workspace capacity, initial
 allocations and process peak memory are separate quantities.
 
+The [empty workspace check](layout.md) found 19,072 heap bytes
+per new object in all six direct builds, including pinned main.
+The Z struct is 40 bytes larger than main and 24 bytes smaller
+than F. The 128 KiB saving applies to F's additional backing.
+Main does not allocate that shadow page.
+
 The [initial run](interrupted/result.json) includes four fresh target
 workspaces. All four held 652,400 bytes of ordinary float buffers.
 The first seven forwards in F allocated 4,460,000 bytes in 24
