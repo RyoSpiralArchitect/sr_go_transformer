@@ -75,7 +75,7 @@ def race(src):
                 "-count=1",
                 "-timeout=180s",
                 "-run",
-                "^Test(PrefixLane|KernelExecutor.*|SharedKVAttentionExactAcrossPagesAndLanes|F16RangeRejectionIsAtomic|F16PrefillOverflowKeepsPositionsAndCanRecover|(Qwen|Llama).*GroupedProjection)$",
+                "^Test(BindPacked|PrefixLane|KernelExecutor.*|SharedKVAttentionExactAcrossPagesAndLanes|F16RangeRejectionIsAtomic|F16PrefillOverflowKeepsPositionsAndCanRecover|(Qwen|Llama).*GroupedProjection)$",
                 "./cmd/monolith",
             ],
             cwd=src,
@@ -97,18 +97,29 @@ def stage(src, arm):
         subprocess.run(["gofmt", "-w", main], check=True)
     file = root / "fixed_resident_test.go"
     cpu = root / "residency_cpu_test.go"
-    cpu.write_text(trial.fragment("cpu"))
+    mapped = root / "mapped_weights_test.go"
+    mapped.write_bytes((HERE / "mapped.go.txt").read_bytes())
+    clocks = trial.fragment("cpu").replace("[2]int64", "[4]int64")
+    cpu.write_text(replace(clocks, "u.Stime.Nano()", "u.Stime.Nano(),u.Majflt,u.Inblock"))
     f = replace(file.read_text(), "import (", 'import (\n "runtime/debug"')
     f = replace(
         f, 'reply(map[string]any{"ready": true', 'debug.FreeOSMemory()\n reply(map[string]any{"ready": true'
     )
-    f = replace(f, "type trialSample struct {", "type trialSample struct {\n CPU [7][2]int64")
+    f = replace(
+        f,
+        "tok, err := loadHFTokenizer",
+        "defer mapResident(t,m)()\n debug.FreeOSMemory()\n tok, err := loadHFTokenizer",
+    )
+    f = replace(f, "type trialSample struct {", "type trialSample struct {\n CPU,IO [7][2]int64")
     f = replace(f, "start := time.Now()", "cpuStart:=residentCPU()\n start := time.Now()")
     f = replace(
         f,
         "runtime.ReadMemStats(&after)",
         """cpuEnd:=residentCPU()
-        for j:=range cpuEnd { sample.CPU[step][j]=cpuEnd[j]-cpuStart[j] }
+        for j:=0;j<2;j++ {
+            sample.CPU[step][j]=cpuEnd[j]-cpuStart[j]
+            sample.IO[step][j]=cpuEnd[j+2]-cpuStart[j+2]
+        }
         runtime.ReadMemStats(&after)""",
     )
     file.write_text(f)
@@ -123,7 +134,12 @@ def stage(src, arm):
         ),
         "experimental hook",
     )
-    return dict(runtime=probe.sha(main), cpu=probe.sha(cpu), race=race(src) if arm == "F" else None)
+    return dict(
+        runtime=probe.sha(main),
+        cpu=probe.sha(cpu),
+        mapping=probe.sha(mapped),
+        race=race(src) if arm == "F" else None,
+    )
 
 
 if __name__ == "__main__":

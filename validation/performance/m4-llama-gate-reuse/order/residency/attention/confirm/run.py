@@ -38,6 +38,9 @@ def manifests():
         )
         unchanged = m["diagnostic"]["runtime"] == m["sources"]["cmd/monolith/monolith.go"]
         require(unchanged == (a == "M") and bool(m["diagnostic"]["race"]) == (a == "F"), "wrong source")
+        previous = load(HERE / "interrupted", a + ".json")
+        require(m["diagnostic"]["runtime"] == previous["diagnostic"]["runtime"], "runtime changed")
+        require(m["diagnostic"]["mapping"] == probe.sha(HERE / "mapped.go.txt"), "storage drift")
         builds[a] = m
     m, f = builds.values()
     require(m["binary_sha256"] != f["binary_sha256"], "same executable")
@@ -51,12 +54,16 @@ def manifests():
 def validate(s, expected):
     require(s["signature"] == expected, "output mismatch")
     require(
-        set(s) == {"signature", "CPU", "ns", "allocations", "bytes", "workspace_bytes"},
+        set(s) == {"signature", "CPU", "IO", "ns", "allocations", "bytes", "workspace_bytes"},
         "unexpected instrumentation",
     )
     require(len(s["ns"]) == len(s["CPU"]) == 7 and all(type(t) is int and t > 0 for t in s["ns"]), "elapsed")
     for cpu in s["CPU"]:
         require(len(cpu) == 2 and all(type(t) is int and t >= 0 for t in cpu) and cpu[0] > 0, "CPU clocks")
+    require(
+        len(s["IO"]) == 7 and all(len(v) == 2 and all(type(t) is int and t >= 0 for t in v) for v in s["IO"]),
+        "invalid IO readings",
+    )
     for key in ("bytes", "workspace_bytes", "allocations"):
         require(type(s[key]) is int and s[key] >= 0, "memory accounting")
 
@@ -94,12 +101,21 @@ def run(folder, model):
 
         hold(save("before", initial=initial), 30)
         with ExitStack() as stack:
+            private = folder / ".shared-q4"
+            private.mkdir(mode=0o700)
+            path = private / "values.bin"
+            stack.callback(private.rmdir)
+            stack.callback(path.unlink, missing_ok=True)
             residents = {}
             for arm, m in builds.items():
                 print("loading", arm, flush=True)
                 save("load", arm=arm, binary=m["binary_sha256"])
                 residents[arm] = stack.enter_context(worker(folder, model, arm, "main-" + arm))
-                hold(save("loaded", arm=arm), 10)
+                size = path.stat().st_size
+                require(size == 1344 << 20, "mapped storage size")
+                if arm == "F":
+                    path.unlink()
+                hold(save("loaded", arm=arm, packed_bytes=size), 10)
             for batch in (1, 2):
                 for cell in panel.cells(batch):
                     n, p = panel.CELLS[cell]

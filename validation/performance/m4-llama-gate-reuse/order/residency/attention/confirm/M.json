@@ -124,12 +124,13 @@
   },
   "diagnostic": {
     "runtime": "19a00896a5dfde157d5e593415f5ddc79a1df85980fba1dfb4547404ee7f5afd",
-    "cpu": "2a8b01901e5a66cfb9beb34115480fc31666821aa3ecbfd3f45bdd87581fa74d",
+    "cpu": "d023f769d5258b557b02814ab30ba4706b0935a7f6d6fed6d2fe761f0022f1ef",
+    "mapping": "090a630916a0e4871bd32ab791dc9380f4b3fb298248d62331b8df006405dbb4",
     "race": null
   },
   "fixture_files": {
-    "fixed_resident_test.go": "c9f4e402f8cf35ed3f6273ea3e2476a311113615cebf53aef46ddfcdddbd8fe5",
+    "fixed_resident_test.go": "ad4731b6b15c11cf47212ad15e98b07013e5033642949a84004f9ad3136fd78a",
     "fixed_comparison_test.go": "314df6787dbee8db94784b10de3cb7ffe08af97cd97aa0388b1138f11736c05c"
   },
-  "binary_sha256": "7f0a358b963011e573d715ae20d45c085e405ad6848d5b8172c159df4a586672"
+  "binary_sha256": "fdfe0feb4181632bcdbb27a07059a025d980594309b1b071eae2bd82a84e73b0"
 }

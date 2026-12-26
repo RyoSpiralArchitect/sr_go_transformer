@@ -124,12 +124,13 @@
   },
   "diagnostic": {
     "runtime": "9783bde6c26af78a155d87b67947ed8013ca58ccb5b91b97a309028a4d18de3c",
-    "cpu": "2a8b01901e5a66cfb9beb34115480fc31666821aa3ecbfd3f45bdd87581fa74d",
+    "cpu": "d023f769d5258b557b02814ab30ba4706b0935a7f6d6fed6d2fe761f0022f1ef",
+    "mapping": "090a630916a0e4871bd32ab791dc9380f4b3fb298248d62331b8df006405dbb4",
     "race": "0032ab5975ecd78b4d182830acad2bd201eda7398b42bd12f45b8474a122c8f9"
   },
   "fixture_files": {
-    "fixed_resident_test.go": "c9f4e402f8cf35ed3f6273ea3e2476a311113615cebf53aef46ddfcdddbd8fe5",
+    "fixed_resident_test.go": "ad4731b6b15c11cf47212ad15e98b07013e5033642949a84004f9ad3136fd78a",
     "fixed_comparison_test.go": "314df6787dbee8db94784b10de3cb7ffe08af97cd97aa0388b1138f11736c05c"
   },
-  "binary_sha256": "9884a7ed92f4d4bf00b5ce58d01d14826b454d55a56c53ae5dd631ed7f01a9fa"
+  "binary_sha256": "d2bda03f84fbd5a4f554a156298bec38c36174e1ffae5412f9a59e9266b10eb3"
 }
