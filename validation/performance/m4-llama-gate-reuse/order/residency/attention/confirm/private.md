@@ -1,0 +1,5 @@
+# Independent heap follow-up
+
+When we prepared the mapped-weight experiment, free memory recovered to about 61%. If the mapped comparison completes, check whether a fresh stable 60 s window at 60% or more is available for a direct, private-heap replication. Do this regardless of the mapped result. Spend at most ten minutes on this initial check. Require AC, normal power, no swap-out increase during the window and no swap-out increase through model loads and every replay. Retain the first failed attempt and do not retry an interrupted replication.
+
+Use the original two pinned [M](interrupted/M.json) and [F](interrupted/F.json) binaries, fixture, [protocol](protocol.md), order, metrics and criteria from before the [memory stop](memory.md). The original test fixture lacks the mapped diagnostic's I/O counters. Use the same guards and exact-output witnesses. Analyze separately with no pooling. Different start times and loads preclude causal comparison of storage types. A positive timing claim for the default allocation layout requires the private-heap confirmation itself to pass.
