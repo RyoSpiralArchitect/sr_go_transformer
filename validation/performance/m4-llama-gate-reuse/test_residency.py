@@ -157,6 +157,11 @@ class WakeEvidence(unittest.TestCase):
         self.assertEqual(row["waits"], [2, 1, 1, 1])
         self.assertEqual(row["closed"], [1] * 4)
         score.validate_events(row)
+        inlined = [
+            (*event[:-1], event[-1].replace("runtime.closechan ", ".(*kernelExecutor).close "))
+            for event in self.events()
+        ]
+        self.assertEqual(runtime.reduce_events(inlined, [(1, "W")]), [row])
         with patch.dict(row, closed=[0] * 4):
             with self.assertRaisesRegex(ValueError, "unmatched"):
                 score.validate_events(row)

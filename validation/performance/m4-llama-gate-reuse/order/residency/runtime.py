@@ -102,6 +102,9 @@ def reduce_events(events, sequence):
         if not cohort:  # Loader pool, before the first replay.
             continue
         row = rows[cohort - 1]
+        # Go 1.27 may omit the runtime frame for close(e.jobs). The owner
+        # closes exactly one channel in this method after all dispatches join.
+        closing = "(*kernelExecutor).close " in stack or "runtime.closechan " in stack
         if change == "Running->Waiting" and reason == "chan receive":
             require(target not in waiting and target not in pending, "overlapping waits")
             waiting.add(target)
@@ -109,7 +112,8 @@ def reduce_events(events, sequence):
         elif change == "Waiting->Runnable" and target in waiting:
             waiting.remove(target)
             require(g == owner and target not in pending, "unidentified sender")
-            if "runtime.closechan " in stack:
+            if closing:
+                require("(*kernelExecutor).parallel " not in stack, "ambiguous shutdown")
                 row["closed"][slot] += 1
                 continue
             require(
@@ -122,9 +126,7 @@ def reduce_events(events, sequence):
             elif ".projectLlamaQKV " in stack or ".projectAndAttend " in stack:
                 phase = "chain"
             pending[target] = (ns, p, phase)
-        elif change == "Waiting->Runnable" and (
-            "(*kernelExecutor).parallel " in stack or "runtime.closechan " in stack
-        ):
+        elif change == "Waiting->Runnable" and ("(*kernelExecutor).parallel " in stack or closing):
             raise ValueError("unmatched queue wakeup")
         elif change == "Runnable->Running" and target in pending:
             ready, issuer, phase = pending.pop(target)

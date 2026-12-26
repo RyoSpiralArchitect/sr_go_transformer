@@ -87,3 +87,5 @@ python3 -B -S "$D/settle.py" "$OUT"
 python3 -B -S "$D/notify.py" "$OUT" "$LLAMA_SNAPSHOT"
 python3 -B -S "$D/score_channels.py" "$OUT"
 ~~~
+
+The [next experiment](../residency/README.md) keeps the shared channel and tests how often a worker has to wake up between kernels.

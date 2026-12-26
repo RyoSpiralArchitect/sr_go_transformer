@@ -59,3 +59,5 @@ The [worker study](workers/README.md) visualizes CPU time by executor worker and
 The [send-order crossover](order/README.md) separates physical output ranges from queue positions and tests both direct caller participation and a fixed one-tile adjustment.
 
 The [channel study](order/channels/README.md) compares shared and per-worker delivery at fixed work and checks the start delays against Go scheduler events.
+
+The [wakeup study](order/residency/README.md) compares brief polling with QKV in one dispatch. The [attention follow-up](order/residency/attention/README.md) carries those jobs through attention and checks short and two-session controls.
