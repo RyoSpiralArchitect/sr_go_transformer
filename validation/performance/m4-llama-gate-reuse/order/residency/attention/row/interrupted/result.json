@@ -1,0 +1,35 @@
+{
+  "first_target": {
+    "F": {
+      "bytes": 4460000,
+      "allocations": 24,
+      "workspace_bytes": 652400,
+      "StagedBytes": 131072
+    },
+    "R": {
+      "bytes": 4333024,
+      "allocations": 24,
+      "workspace_bytes": 652400,
+      "StagedBytes": 4096
+    },
+    "B": {
+      "bytes": 4328928,
+      "allocations": 23,
+      "workspace_bytes": 652400,
+      "StagedBytes": 0
+    },
+    "D": {
+      "bytes": 4328928,
+      "allocations": 23,
+      "workspace_bytes": 652400,
+      "StagedBytes": 0
+    }
+  },
+  "verified_before_stop": 34,
+  "last_match": true,
+  "before": 346312,
+  "stopped": {
+    "free_percent": 35,
+    "swapouts": 349824
+  }
+}
