@@ -1,0 +1,9 @@
+# Cold-process generation check
+
+The [mapped process comparison](../README.md) qualified for an ordinary generation check. Keep its evidence separate from the optional private-heap fixed-KV repeat. Build the actual CLI with Go 1.27.1 for M and F. M uses the unmodified pinned main package. F stages the exact same candidate source as the [direct comparison](../direct.py). Neither CLI includes a test fixture, mapping code, runtime arm flags, custom loader, trace or job counters. Use the same normal private heap and native instruction defaults for both.
+
+Use the local Llama 3.2 3B directory and `infer local generate` with Q4-mixed weights, 1,152 context, FP16 KV, four threads, greedy sampling, repeat penalty one, seed one and up to 64 completion tokens. Use an original text prompt made from the repository's evaluation corpus. Before generation, verify that both CLI tokenizers encode the exact same 1,024 tokens. Freeze the prompt hash, token digest and both executable hashes before launching. Require identical output JSON including full text, token IDs, counts and finish reason. An immediate EOS cannot exercise the candidate. Keep full completions private and publish their digests.
+
+Run M, F, F, M sequentially. Every invocation is a fresh process. Include local loading, tokenization, the entire prefill, generation and shutdown in elapsed time. Record process user and system CPU time and peak resident memory. Require the existing stable 60 s AC preflight with at least 43% free memory before each pair, AC throughout with normal power mode, at least 30% free and no swap-out increase within a pair. Retain all attempts. No other test or generation workloads from this study may run concurrently.
+
+This checks the real invocation path and parity. Report both order ratios and all four times. Two pairs cannot establish a full-request speedup or a change to the default. Do not infer standalone decode throughput from the cold start clock.
