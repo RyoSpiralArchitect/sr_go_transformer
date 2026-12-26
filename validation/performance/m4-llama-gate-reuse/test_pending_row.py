@@ -11,10 +11,48 @@ import unittest
 from unittest.mock import patch
 
 with patch.object(sys, "path", sys.path.copy()):
-    from order.residency.attention.row import build, panel, report, bounds, parity, edges, pair, dual
+    from order.residency.attention.row import build, panel, report, bounds, parity, edges, pair, dual, machine
 
 
 class PendingRows(unittest.TestCase):
+    def test_static_specialization(self):
+        root = report.HERE / "static"
+        builds = pair.manifests("Z")
+        self.assertEqual(list(builds), ["Z", "F"])
+        self.assertEqual(list(pair.manifests()), ["F", "B"])
+        self.assertEqual(builds["F"], pair.manifests()["F"])
+        route = panel.load(root, "bounds.json")["Z"]
+        bounds.verify("Z", route["cases"])
+        self.assertEqual(route["build"]["runtime"], builds["Z"]["diagnostic"]["runtime"])
+        receipt = panel.load(root, "machine.json")
+        self.assertEqual(receipt["binaries"], {a: m["binary_sha256"] for a, m in builds.items()})
+        sizes = {
+            "FP16_3": 3776,
+            "FP16_4": 4192,
+            "FP32_3": 2816,
+            "FP32_4": 3232,
+            "FP16_range": 2080,
+            "FP32_range": 2080,
+        }
+        self.assertEqual(set(receipt["symbols"]), set(sizes))
+        for key, entry in receipt["symbols"].items():
+            self.assertTrue(entry["same_counts"])
+            self.assertFalse(entry["same_words"])
+            self.assertEqual(entry["F"]["mnemonic_sha256"] == entry["Z"]["mnemonic_sha256"], key != "FP32_3")
+            for arm in "FZ":
+                stats = entry[arm]
+                self.assertEqual(stats["symbol_bytes"], sizes[key])
+                self.assertEqual(sum(stats[k] for k in ("zeros", "nops", "mnemonics")) * 4, sizes[key])
+        self.assertIsNone(
+            machine.parse("TEXT test.attendSharedKV[go.shape.[1]test.pendingKVHead[go.shape.float32]](SB)")
+        )
+        with self.assertRaises(ValueError):
+            machine.parse("TEXT test.attentionSharedKVRange[go.shape.uint16](SB)\n f:1 0x1234 ffffffff ?")
+        for cell in panel.previous.CELLS:
+            for batch in (1, 2):
+                want = [(i, "Z" if a == "B" else a) for i, a in pair.schedule(batch, cell)]
+                self.assertEqual(list(pair.schedule(batch, cell, "Z")), want)
+
     def test_fresh_workspaces(self):
         complete = panel.load(report.HERE, "result.json")["first_target"]
         direct = panel.load(report.HERE / "pair", "result.json")["first_target"]

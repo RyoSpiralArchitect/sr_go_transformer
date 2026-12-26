@@ -1,6 +1,6 @@
 # Copyright 2026 RyoSpiralArchitect
 # SPDX-License-Identifier: Apache-2.0
-"""Repeat the direct binary crossover with F as reference and B as candidate."""
+"""Repeat the direct binary crossover with F as reference and B or Z as candidate."""
 
 from contextlib import ExitStack
 import json
@@ -30,31 +30,54 @@ def stage(src):
     return record
 
 
-def manifests():
+def stage_static(src):
+    from order.residency.attention.row import specialize
+
+    record = stage(src)
+    record.update(
+        runtime=specialize.apply(src), patch=probe.sha(specialize.DELTA), design=probe.sha(HERE / "static.md")
+    )
+    return record
+
+
+def protocol(candidate):
+    require(candidate in ("B", "Z"), "unknown candidate")
+    return probe.sha(HERE / ("static.md" if candidate == "Z" else "pair.md"))
+
+
+def manifests(candidate="B"):
+    protocol(candidate)
     require(load(HERE, "result.json")["decision"]["preferred"] == "B", "different selection")
     f = original.manifests()["F"]
-    gate = load(HERE, "B.json")
+    folder = HERE / "static" if candidate == "Z" else HERE
+    gate = load(folder, candidate + ".json")
+    if candidate == "Z":
+        require(
+            gate["diagnostic"]["design"] == protocol(candidate)
+            and gate["diagnostic"]["patch"] == probe.sha(HERE / "pending-head.patch"),
+            "specialization drift",
+        )
     require(
         all(gate[k] == f[k] for k in ("revision", "go", "sources", "fixture_sha256", "fixture_files")),
         "different build or fixture",
     )
     require(all(gate["diagnostic"][k] == f["diagnostic"][k] for k in ("cpu", "mapping")), "different clocks")
-    ref = load(HERE, "bounds.json")["B"]["build"]
+    ref = load(folder, "bounds.json")[candidate]["build"]
     require(gate["diagnostic"]["runtime"] == ref["runtime"] != f["diagnostic"]["runtime"], "wrong runtime")
-    return {"F": f, "B": gate}
+    return {"F": f, "B": gate} if candidate == "B" else {"Z": gate, "F": f}
 
 
-def schedule(batch, cell):
+def schedule(batch, cell, candidate="B"):
     for i, arm in original.schedule(batch, cell):
-        yield i, {"M": "F", "F": "B"}[arm]
+        yield i, {"M": "F", "F": candidate}[arm]
 
 
-def run(folder, model):
+def run(folder, model, candidate="B"):
     initial = panel.stable(folder)
     require(probe.command("/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string") == "Apple M4", "CPU")
     require(shutil.disk_usage(folder).free >= 4 << 30, "insufficient space")
     require(all(probe.sha(model / n) == h for n, h in FILES.items()), "wrong model")
-    builds = manifests()
+    builds = manifests(candidate)
     for arm, m in builds.items():
         require(
             load(folder, arm + ".json") == m and probe.sha(folder / arm) == m["binary_sha256"],
@@ -80,7 +103,7 @@ def run(folder, model):
                 if save("hold") - offset >= seconds * 1_000_000_000:
                     break
 
-        hold(save("before", initial=initial, protocol=probe.sha(HERE / "pair.md")), 30)
+        hold(save("before", initial=initial, protocol=protocol(candidate)), 30)
         with ExitStack() as stack:
             private = folder / ".shared-q4"
             private.mkdir(mode=0o700)
@@ -94,7 +117,7 @@ def run(folder, model):
                 residents[arm] = stack.enter_context(worker(folder, model, arm, "direct-" + arm))
                 size = path.stat().st_size
                 require(size == 1344 << 20, "packed size")
-                if arm == "B":
+                if len(residents) == 2:
                     path.unlink()
                 hold(save("loaded", arm=arm, packed_bytes=size), 10)
             for batch in (1, 2):
@@ -102,15 +125,17 @@ def run(folder, model):
                     n, p = panel.previous.CELLS[cell]
                     endpoint, sig = panel.previous.fixture(cell)
                     meta = dict(batch=batch, cell=cell)
-                    for arm, child in residents.items():
+                    for arm in ("F", candidate):
+                        child = residents[arm]
                         value = child.request("load", sessions=n, prefix=p, ids=sig["ids"])
                         save("parent", **meta, arm=arm, loaded=value)
                         require(value == endpoint, "wrong KV")
-                    for i, arm in schedule(batch, cell):
+                    for i, arm in schedule(batch, cell, candidate):
                         sample = residents[arm].request("decode")
                         save("sample", **meta, arm=arm, pair=i, sample=sample)
                         original.validate(sample, sig)
-                    for arm, child in residents.items():
+                    for arm in ("F", candidate):
+                        child = residents[arm]
                         value = child.request("verify")
                         save("verified", **meta, arm=arm, parent=value)
                         require(value == endpoint["endpoint"], "changed KV")
@@ -118,32 +143,32 @@ def run(folder, model):
         save("after")
 
 
-def score(folder):
+def score(folder, candidate="B"):
     initial = panel.stable(folder)
     path, opener = parent.evaluate.journal(folder)
     with opener(path, "rb") as f:
-        return read(list(map(json.loads, f)), initial)
+        return read(list(map(json.loads, f)), initial, candidate)
 
 
-def read(rows, initial):
+def read(rows, initial, candidate="B"):
     reader = parent.GuardedJournal(rows)
-    require(reader.initial == initial and rows[0]["protocol"] == probe.sha(HERE / "pair.md"), "preflight")
+    require(reader.initial == initial and rows[0]["protocol"] == protocol(candidate), "preflight")
     reader.hold(30)
-    for arm, m in manifests().items():
+    for arm, m in manifests(candidate).items():
         reader.take("load", arm=arm, binary=m["binary_sha256"])
         reader.take("loaded", arm=arm, packed_bytes=1344 << 20)
         reader.hold(10)
     cells = {name: [] for name in panel.previous.CELLS}
-    io = {"F": [0, 0], "B": [0, 0]}
+    io = {"F": [0, 0], candidate: [0, 0]}
     events = []
     fresh = {"1": {}, "2": {}}
     for batch in (1, 2):
         for cell in panel.previous.cells(batch):
             expected, sig = panel.previous.fixture(cell)
             meta = dict(batch=batch, cell=cell)
-            for arm in "FB":
+            for arm in ("F", candidate):
                 reader.take("parent", **meta, arm=arm, loaded=expected)
-            for i, arm in schedule(batch, cell):
+            for i, arm in schedule(batch, cell, candidate):
                 row = reader.take("sample", **meta, arm=arm, pair=i)
                 original.validate(row["sample"], sig)
                 if cell == "target" and i == 0:
@@ -158,8 +183,8 @@ def read(rows, initial):
                     for k, n in enumerate(counters):
                         io[arm][k] += n
                 # The previous summarizer calls its reference M and candidate F.
-                cells[cell].append(dict(row, arm={"F": "M", "B": "F"}[arm]))
-            for arm in "FB":
+                cells[cell].append(dict(row, arm={"F": "M", candidate: "F"}[arm]))
+            for arm in ("F", candidate):
                 reader.take("verified", **meta, arm=arm, parent=expected["endpoint"])
     reader.take("after")
     env = reader.finish()
@@ -169,10 +194,10 @@ def read(rows, initial):
     fast = audit.decision(summaries)
     for cell in summaries.values():
         for series in (cell["arms"], *cell["passes"].values()):
-            series["B"] = series.pop("F")
+            series[candidate] = series.pop("F")
             series["F"] = series.pop("M")
         for control in cell["controls"]:
-            control["arm"] = {"M": "F", "F": "B"}[control["arm"]]
+            control["arm"] = {"M": "F", "F": candidate}[control["arm"]]
     ratios = summaries["target"]["ratios"]
     tests = {k: ratios[k]["ratio"] <= 1.02 for k in ("total", "typical", "cpu")}
     tests.update(
@@ -196,11 +221,14 @@ def read(rows, initial):
 
 if __name__ == "__main__":
     action, folder = sys.argv[1], Path(sys.argv[2]).resolve()
+    extra = sys.argv[4:] if action == "run" else sys.argv[3:]
+    require(extra in ([], ["Z"]), "optional last argument must be Z")
+    candidate = "Z" if extra else "B"
     if action == "build":
-        build(b.trial.REV, folder, "B", instrument=stage)
+        build(b.trial.REV, folder, candidate, instrument=stage_static if candidate == "Z" else stage)
     elif action == "run":
-        run(folder, Path(sys.argv[3]).resolve())
+        run(folder, Path(sys.argv[3]).resolve(), candidate)
     elif action == "score":
-        print(json.dumps(score(folder), indent=2))
+        print(json.dumps(score(folder, candidate), indent=2))
     else:
         raise SystemExit("use build OUT, run OUT MODEL or score OUT")

@@ -25,12 +25,16 @@ def config():
 
 
 def package(arm, folder, model):
-    require(arm in ("R", "B", "D"), "invalid row arm")
+    require(arm in ("R", "B", "D", "Z"), "invalid row arm")
+    if arm == "Z":
+        from order.residency.attention.row import specialize as builder
+    else:
+        builder = export
     source = folder / "src"
     require(not source.exists() and not (folder / arm).exists(), "use an empty directory")
     source.mkdir()
     with (folder / "pending.patch").open("x") as f:
-        f.write(export.patch(arm))
+        f.write(builder.patch(arm))
     subprocess.run(
         [
             "git",
@@ -52,7 +56,7 @@ def package(arm, folder, model):
     require(prepare.prior.all_digests(source) == load(main.HERE.parent, "M.json")["sources"], "main drift")
     for option in (["--check"], []):
         subprocess.run(["git", "apply", *option, folder / "pending.patch"], cwd=source, check=True)
-    for name, value in export.standalone(arm).items():
+    for name, value in builder.standalone(arm).items():
         require((source / name).read_text() == value, "patched source mismatch")
     env = probe.isolated_go_environment()
     require(
@@ -97,7 +101,7 @@ def run(folder, model, reference):
     require(generate.output(base) == main.expected(), "wrong main output")
     build = load(folder, "build.json")
     arm = build["arm"]
-    require(arm in ("R", "B", "D") and probe.sha(folder / arm) == build["binary"], "executable drift")
+    require(arm in ("R", "B", "D", "Z") and probe.sha(folder / arm) == build["binary"], "executable drift")
     require(
         probe.sha(folder / "prompt.txt") == config()["prompt_sha256"]
         and probe.sha(main.HERE / "config.json") == build["config"],
@@ -136,7 +140,7 @@ def verify(folder):
     require(reader.initial == initial and rows[0]["memory"]["free_percent"] >= 50, "wrong preflight")
     build = rows[0]["build"]
     arm = build["arm"]
-    require(arm in ("R", "B", "D") and len(rows) > 4, "wrong direct candidate")
+    require(arm in ("R", "B", "D", "Z") and len(rows) > 4, "wrong direct candidate")
     require(
         build["config"] == probe.sha(main.HERE / "config.json")
         and build["protocol"] == probe.sha(HERE / "parity.md"),

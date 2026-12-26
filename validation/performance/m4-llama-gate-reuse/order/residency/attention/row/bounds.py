@@ -42,19 +42,19 @@ def verify(arm, lines):
     require(len(lines) == len(ref) == len(check.CASES), "boundary drift")
     for case, line, want in zip(check.CASES, lines, ref):
         marker, used, n, threads, rows, size, logits, kv = line.split()
-        require(marker == "route" and arm in ("R","B","D"), "incorrect probe")
+        require(marker == "route" and arm in ("R", "B", "D", "Z"), "incorrect probe")
         require(case == tuple(map(int, (n, threads, rows))) == tuple(want["config"]), "wrong boundary")
         active = case in (check.CASES[1], check.CASES[2])
         require(used == str(active).lower(), "incorrect dispatch")
-        require(int(size) == (build.SCRATCH[arm] if active else 0), "unexpected scratch")
+        require(int(size) == (build.SCRATCH[arm] if active and arm != "Z" else 0), "unexpected scratch")
         require(logits == want["logits"] and kv == want["kv"], "changed logits or KV")
 
 
-def run(folder):
+def run(folder, arms="RBD"):
     env = dict(probe.isolated_go_environment(), GOMEMLIMIT="1GiB")
     code = fixture()
     result = {}
-    for arm in "RBD":
+    for arm in arms:
         root = folder / arm
         record = load(root, "build.json")
         src = root / "src"
@@ -88,4 +88,5 @@ def run(folder):
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(Path(sys.argv[1]).resolve()), indent=2))
+    require(sys.argv[2:] in ([], ["Z"]), "use OUT or OUT Z")
+    print(json.dumps(run(Path(sys.argv[1]).resolve(), "Z" if sys.argv[2:] else "RBD"), indent=2))
