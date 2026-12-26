@@ -94,7 +94,7 @@ def execute(folder):
         with path.open("xb") as log:
             proc = subprocess.Popen(
                 [exe, "-test.run=^TestHandoffShape$", "-test.timeout=20m"],
-                cwd=folder,
+                cwd=HERE.parents[7],  # TestMain walks up to go.mod before running tests.
                 env=env,
                 stdout=log,
                 stderr=subprocess.STDOUT,
