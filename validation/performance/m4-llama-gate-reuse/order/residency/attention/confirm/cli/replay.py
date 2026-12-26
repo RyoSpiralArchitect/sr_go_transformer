@@ -98,6 +98,24 @@ def interrupted():
     return {name: probe.sha(folder / name) for name in ("settle.jsonl", "journal.jsonl")}
 
 
+def expired(rows):
+    require(len(rows) == 121 and rows[0]["batch"] == 1, "wrong restart")
+    require(rows[0]["config"] == probe.sha(HERE / "config.json"), "CLI changed")
+    reader = parent.GuardedJournal(rows)
+    window = []
+    for _ in range(120):
+        window.append(reader.take("recovery", arm="M"))
+        require(not generate.recovered(window), "restart was ready")
+    require(595_000_000_000 <= reader.last < 600_000_000_000, "wrong preflight duration")
+    environment = reader.finish()
+    return dict(
+        readings=len(window),
+        last_ns=reader.last,
+        peak_free=max(r["memory"]["free_percent"] for r in window),
+        environment=environment,
+    )
+
+
 def score(root=HERE):
     builds = prepare.run.manifests()
     config = load(HERE, "config.json")
@@ -111,19 +129,25 @@ def score(root=HERE):
         require(config["builds"][a]["runtime"] == v["diagnostic"]["runtime"], "unmatched runtime")
     require(config["builds"]["M"]["binary"] != config["builds"]["F"]["binary"], "duplicate CLI")
     pairs = []
-    for batch in (1, 2):
-        folder = root / str(batch)
+    archive = root == HERE
+    names = ("expired",) if archive else ("1", "2")
+    timeout = None
+    for name in names:
+        folder = root / name
         generate.collect.stable(folder)
         with (folder / "journal.jsonl").open() as f:
-            pairs.append(read(map(json.loads, f), batch))
-    require(pairs[0]["signature"] == pairs[1]["signature"], "CLI output changed across passes")
+            if archive:
+                timeout = expired(list(map(json.loads, f)))
+            else:
+                pairs.append(read(map(json.loads, f), int(name)))
+    if not archive:
+        require(pairs[0]["signature"] == pairs[1]["signature"], "CLI output changed across passes")
     return dict(
         pairs=pairs,
         interrupted=interrupted(),
+        recovery_timeout=timeout,
         inputs={
-            f"{n}/{p}": probe.sha(root / str(n) / p)
-            for n in (1, 2)
-            for p in ("journal.jsonl", "settle.jsonl")
+            f"{n}/{p}": probe.sha(root / n / p) for n in names for p in ("journal.jsonl", "settle.jsonl")
         },
         sources={
             p: probe.sha(HERE / p)

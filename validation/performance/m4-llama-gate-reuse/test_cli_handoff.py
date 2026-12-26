@@ -41,12 +41,70 @@ class GenerationReceipts(unittest.TestCase):
             with patch.dict(v, wrong), self.assertRaises(ValueError):
                 generate.output(json.dumps(v).encode())
 
-    def test_sequences(self):
+    def test_expired_before_launch(self):
+        rows = [json.loads(r) for r in (replay.HERE / "expired/journal.jsonl").read_text().splitlines()]
+        self.assertEqual(replay.expired(rows)["readings"], 120)
+        with patch.dict(rows[1], dict(event="start")), self.assertRaises(ValueError):
+            replay.expired(rows)
+        with self.assertRaises(ValueError):
+            replay.expired(rows[:-1])
+        for r in rows[1:14]:
+            r["memory"]["free_percent"] = 50
+        with self.assertRaises(ValueError):
+            replay.expired(rows)
+
+    def test_synthetic_sequences(self):
+        # Exercise the success parser in memory. The recorded restart never launched a process.
         for batch in (1, 2):
-            rows = [
-                json.loads(line)
-                for line in (replay.HERE / str(batch) / "journal.jsonl").read_text().splitlines()
-            ]
+            rows = []
+
+            def save(event, **fields):
+                rows.append(
+                    dict(
+                        event=event,
+                        power=generate.collect.settle.AC,
+                        low_power=0,
+                        offset=len(rows) * 5_000_000_000,
+                        memory=dict(free_percent=50, swapouts=1),
+                        **fields,
+                    )
+                )
+
+            save(
+                "before",
+                initial=dict(free_percent=50, swapouts=1),
+                batch=batch,
+                config=replay.probe.sha(replay.HERE / "config.json"),
+            )
+            for arm in "MF" if batch == 1 else "FM":
+                for _ in range(13):
+                    save("recovery", arm=arm)
+                save("start", arm=arm)
+                save("running", arm=arm)
+                save(
+                    "exit",
+                    arm=arm,
+                    usage=dict(
+                        exit=0,
+                        ns=8_000_000_000,
+                        user_s=1,
+                        system_s=0,
+                        peak_rss_bytes=1,
+                        major_faults=0,
+                        block_inputs=0,
+                    ),
+                )
+                save(
+                    "completion",
+                    arm=arm,
+                    prompt=1024,
+                    completion=64,
+                    finish="length",
+                    raw=generate.initial_response(),
+                    text="2" * 64,
+                    ids="3" * 64,
+                )
+            save("after")
             result = replay.read(rows, batch)
             self.assertEqual(result["order"], "MF" if batch == 1 else "FM")
             start = next(r for r in rows if r["event"] == "start")
@@ -73,5 +131,5 @@ class GenerationReceipts(unittest.TestCase):
     def test_score(self):
         r = replay.score()
         self.assertEqual(r, json.loads((replay.HERE / "result.json").read_text()))
-        self.assertEqual([x["order"] for x in r["pairs"]], ["MF", "FM"])
-        self.assertEqual(r["pairs"][0]["signature"], r["pairs"][1]["signature"])
+        self.assertEqual(r["pairs"], [])
+        self.assertEqual(r["recovery_timeout"]["peak_free"], 50)

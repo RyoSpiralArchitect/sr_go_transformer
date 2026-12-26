@@ -1,0 +1,5 @@
+# Check output agreement without a timing comparison
+
+The [ordinary CLI restart](restart.md) expired before launching M. Preserve the absence of a comparable pair. Make one independent correctness check after the single-resident attempt, regardless of its speed outcome. Compare F against the private bytes produced by M in the [original interrupted pair](interrupted/journal.jsonl). Recheck both the pinned main response digest and the candidate executable digest. Keep the same prompt, flags, model, environment and output schema. Require exact agreement on all JSON bytes. Keep raw completions private. Do not compute a time ratio or use this as a completed pair.
+
+Allow at most one F invocation. Wait for 60 seconds with at least 50% free memory, normal AC power and unchanged swap-outs. Bound this separate readiness check to 30 minutes. Use the existing power, memory and swap guards during execution. Preserve incomplete records. Neither a launch nor a matching output changes the outcome of the timed protocol.
