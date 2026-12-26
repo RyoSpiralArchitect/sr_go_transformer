@@ -30,7 +30,7 @@ The completed run stayed on AC with a minimum 43% free memory and 69,776 swap-ou
 
 The [private heap preflight](private/settle.jsonl) expired after the [ten-minute limit](private.md). Its 119 readings showed 44–59% free memory on AC with no further swap-outs. No 60-second window met the 60% minimum. The private pair did not run, so a fixed-KV timing claim for two ordinary private heaps remains unconfirmed.
 
-For the unmodified command line and ordinary heap, see the [cold-process generation check](cli/README.md).
+In a [separate single-resident experiment](solo/README.md) each invocation loaded a complete private model. Only the first four process pairs ran. F took less elapsed time in three and more CPU time in all four. The ninth process was blocked on memory headroom. There is no complete private-heap timing verdict. For the ordinary command line, see the [cold-process generation check](cli/README.md).
 
 ## Reproduce
 

@@ -71,7 +71,7 @@ def run(root, model, reference):
         save("after")
 
 
-def verify(folder):
+def verify(folder, *, allow_stop=False):
     generate.collect.stable(folder)
     settle = [json.loads(v) for v in (folder / "settle.jsonl").read_text().splitlines()]
     require(restart.ready(settle[-13:]) and settle[-1]["elapsed_ns"] < 1_800_000_000_000, "preflight")
@@ -82,17 +82,31 @@ def verify(folder):
     )
     require(rows[0]["config"] == probe.sha(HERE / "config.json"), "run settings")
     require(len(rows) > 4, "missing power checks")
+    files = dict(
+        records={n: probe.sha(folder / n) for n in ("journal.jsonl", "settle.jsonl")},
+        sources={n: probe.sha(HERE / n) for n in ("parity.py", "parity.md", "generate.py", "config.json")},
+    )
+    if allow_stop and rows[-1]["event"] == "running":
+        for _ in rows[1:-1]:
+            reader.take("running", arm="F")
+        require(
+            reader.initial["swapouts"] == 71556
+            and rows[-1]["memory"] == dict(free_percent=34, swapouts=85512),
+            "unexpected guard",
+        )
+        try:
+            reader.take("running", arm="F")
+        except ValueError as exc:
+            require(str(exc) == "memory guard" and not list(reader.stream), "unexpected stop")
+        else:
+            raise ValueError("unobserved memory stop")
+        return dict(signature=None, initial=reader.initial, stopped=rows[-1], **files)
     for _ in range(len(rows) - 4):
         reader.take("running", arm="F")
     reader.take("exit", code=0)
     reader.take("completion", arm="F", equal=True, **expected())
     reader.take("after")
-    return dict(
-        signature=expected(),
-        environment=reader.finish(),
-        records={n: probe.sha(folder / n) for n in ("journal.jsonl", "settle.jsonl")},
-        sources={n: probe.sha(HERE / n) for n in ("parity.py", "parity.md", "generate.py", "config.json")},
-    )
+    return dict(signature=expected(), environment=reader.finish(), **files)
 
 
 if __name__ == "__main__":
@@ -100,6 +114,6 @@ if __name__ == "__main__":
         run(*(Path(s).resolve() for s in sys.argv[1:]))
     elif len(sys.argv) in (1, 2):
         folder = Path(sys.argv[1]).resolve() if len(sys.argv) == 2 else HERE / "parity"
-        print(json.dumps(verify(folder), indent=2))
+        print(json.dumps(verify(folder, allow_stop=len(sys.argv) == 1), indent=2))
     else:
         raise SystemExit("use parity.py [RECEIPTS] or parity.py BUILD_DIR SNAPSHOT ORIGINAL_MAIN_OUTPUT")

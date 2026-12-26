@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 with patch.object(sys, "path", sys.path.copy()):
-    from order.residency.attention.confirm.cli import generate, replay
+    from order.residency.attention.confirm.cli import generate, parity, replay
 
 
 class GenerationReceipts(unittest.TestCase):
@@ -40,6 +40,16 @@ class GenerationReceipts(unittest.TestCase):
         ):
             with patch.dict(v, wrong), self.assertRaises(ValueError):
                 generate.output(json.dumps(v).encode())
+
+    def test_stopped_output_check(self):
+        folder = replay.HERE / "parity"
+        with self.assertRaises(ValueError):
+            parity.verify(folder)
+        result = parity.verify(folder, allow_stop=True)
+        self.assertEqual(result, json.loads((folder / "result.json").read_text()))
+        self.assertIsNone(result["signature"])
+        self.assertEqual(result["stopped"]["memory"]["swapouts"], 85512)
+        self.assertEqual(parity.expected()["raw"], generate.initial_response())
 
     def test_expired_before_launch(self):
         rows = [json.loads(r) for r in (replay.HERE / "expired/journal.jsonl").read_text().splitlines()]

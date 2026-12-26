@@ -61,3 +61,5 @@ The [send-order crossover](order/README.md) separates physical output ranges fro
 The [channel study](order/channels/README.md) compares shared and per-worker delivery at fixed work and checks the start delays against Go scheduler events.
 
 The [wakeup study](order/residency/README.md) compares brief polling with QKV in one dispatch. The [attention follow-up](order/residency/attention/README.md) carries those jobs through attention and checks short and two-session controls.
+
+The [direct comparison](order/residency/attention/confirm/README.md) passed the fixed-KV screen using a read-only mapping for packed Q4 bytes. The [single-resident comparison](order/residency/attention/confirm/solo/README.md) and [ordinary CLI timing](order/residency/attention/confirm/cli/README.md) stopped on memory guards. The handoff remains an experiment.

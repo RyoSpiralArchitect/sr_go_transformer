@@ -1,0 +1,28 @@
+{
+  "signature": null,
+  "initial": {
+    "free_percent": 50,
+    "swapouts": 71556
+  },
+  "stopped": {
+    "event": "running",
+    "offset": 18073557666,
+    "power": "Now drawing from 'AC Power'",
+    "low_power": 0,
+    "memory": {
+      "free_percent": 34,
+      "swapouts": 85512
+    },
+    "arm": "F"
+  },
+  "records": {
+    "journal.jsonl": "68ef86aa36a5c333b13fb3b57a84a6253ca2e7a094c34031ee22ece86cb84636",
+    "settle.jsonl": "5a88d0a3b628356c78a3edae91b8a8d3575340e40cefa27dfb176250dff43769"
+  },
+  "sources": {
+    "parity.py": "2844627071228de53727e3c126348dc32430bd79ede261dc44de78903919ff5a",
+    "parity.md": "c156e7d5622ddb099085c3ae6887bc730e225d4505cfdec6bfa2184dfdfed6c9",
+    "generate.py": "a768bcaa21c95c42568d0360bed262f27425c61231004c638ce1c017fae28c75",
+    "config.json": "149c1e949a119910844bba71b8529a6361e44cce43d78b0b9af5863f1581745f"
+  }
+}
