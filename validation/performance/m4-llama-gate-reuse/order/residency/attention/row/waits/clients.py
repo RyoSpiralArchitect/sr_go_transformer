@@ -7,6 +7,7 @@
 from itertools import groupby
 import gzip
 import json
+from operator import truediv
 from pathlib import Path
 from statistics import median
 import sys
@@ -17,13 +18,13 @@ from order.residency.attention.row.waits import service
 from order.panel import load, require
 
 
-def influence(pairs):
+def influence(pairs, *, ratio=truediv):
     """Report the full symmetric range, without selecting a deletion."""
     require(len(pairs) > 2 and all(z > 0 and s > 0 for z, s in pairs), "missing duration")
 
     def calc(block):
         return dict(
-            median=median(s / z for z, s in block),
+            median=float(median(ratio(s, z) for z, s in block)),
             total=sum(s for z, s in block) / sum(z for z, s in block),
         )
 

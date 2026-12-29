@@ -84,13 +84,13 @@ def schedule(block):
         yield "mixed", order
 
 
-def verify(order, result, seen):
+def verify(order, result, seen, *, tokens=8):
     n = len(order)
     require(
         result["input"] == result["released"] == len(result["streams"]) == n
         and result["prefix"] == n * 1023
         and result["prefix_bytes"] == 112 << 20
-        and 8 <= result["ticks"] <= 8 * n
+        and tokens <= result["ticks"] <= tokens * n
         and result["workspace"] > 0
         and result["kv"] > 0,
         "invalid pulse",
@@ -103,7 +103,7 @@ def verify(order, result, seen):
         ns = r["Received"]
         require(
             not r["Error"]
-            and len(ns) == 8
+            and len(ns) == tokens
             and all(type(v) is int and v > 0 for v in ns)
             and ns == sorted(ns)
             and ns[-1] <= result["ns"],
@@ -142,11 +142,11 @@ def run(folder, model, block):
     print("verified", block, arm, flush=True)
 
 
-def summary(samples):
+def summary(samples, *, tokens=8):
     replies = [r for s in samples for r in s["streams"]]
     timestamps = [r["Received"] for r in replies]
     gaps = [b - a for v in timestamps for a, b in zip(v, v[1:])]
-    paired = sum(len(s["streams"]) * 8 - s["ticks"] for s in samples)
+    paired = sum(len(s["streams"]) * tokens - s["ticks"] for s in samples)
     elapsed = sum(s["ns"] for s in samples)
     cpu_io = list(map(sum, zip(*(r["cpu_io"] for r in samples))))
     return dict(

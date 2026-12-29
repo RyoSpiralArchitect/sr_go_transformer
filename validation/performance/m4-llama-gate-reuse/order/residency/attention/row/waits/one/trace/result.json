@@ -1,0 +1,989 @@
+{
+  "environment": {
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 78,
+    "initial_swapouts": 0,
+    "final_swapouts": 0,
+    "trace": "efd94749caddfb31e9d509b834f9c192701368b6ad4dcf5fbed16ab8078ac7a8",
+    "archive": "b5308c6d9e19697bb788ec090677de699c22ff0e357dfc3134ac072d63b336c9",
+    "binary": "b142cd255e1a5ce66fcc09c6bc428dd9e228f8f64c1c6df2f4940528c24dcb16",
+    "one_minute_load": [
+      3.83154296875,
+      4.287353515625,
+      4.76513671875
+    ],
+    "all_replays": 20
+  },
+  "cells": {
+    "dual": {
+      "Z": {
+        "scheduler": {
+          "steps": 28,
+          "owner_mean_ns": {
+            "wall": 146267008.7857143,
+            "completion_wait": 141512205.10714287,
+            "runnable": 929851.6428571428,
+            "preempted": 0,
+            "other": 3824952.035714286
+          },
+          "dispatches_per_step": 225,
+          "worker": {
+            "events": 25200,
+            "per_step": 900.0,
+            "mean_sum_ns_per_step": 8377890.25,
+            "median_ns": 6080.0,
+            "p95_ns": 22656,
+            "max_ns": 255808,
+            "over100us": 22
+          },
+          "same_p": 6306,
+          "activated_p": 18818,
+          "by_resume_p": {
+            "other": {
+              "events": 76,
+              "per_step": 2.7142857142857144,
+              "mean_sum_ns_per_step": 41026.28571428572,
+              "median_ns": 7744.0,
+              "p95_ns": 42624,
+              "max_ns": 255808,
+              "over100us": 2
+            },
+            "same": {
+              "events": 6306,
+              "per_step": 225.21428571428572,
+              "mean_sum_ns_per_step": 66306.28571428571,
+              "median_ns": 192.0,
+              "p95_ns": 320,
+              "max_ns": 77440,
+              "over100us": 0
+            },
+            "activated": {
+              "events": 18818,
+              "per_step": 672.0714285714286,
+              "mean_sum_ns_per_step": 8270557.678571428,
+              "median_ns": 11648.0,
+              "p95_ns": 23616,
+              "max_ns": 217024,
+              "over100us": 20
+            }
+          },
+          "by_worker": [
+            {
+              "events": 6300,
+              "per_step": 225.0,
+              "mean_sum_ns_per_step": 2085524.5714285714,
+              "median_ns": 6016.0,
+              "p95_ns": 22592,
+              "max_ns": 137088,
+              "over100us": 6
+            },
+            {
+              "events": 6300,
+              "per_step": 225.0,
+              "mean_sum_ns_per_step": 2076351.9285714286,
+              "median_ns": 6016.0,
+              "p95_ns": 22720,
+              "max_ns": 191936,
+              "over100us": 4
+            },
+            {
+              "events": 6300,
+              "per_step": 225.0,
+              "mean_sum_ns_per_step": 2068521.0714285714,
+              "median_ns": 6080.0,
+              "p95_ns": 22656,
+              "max_ns": 150080,
+              "over100us": 2
+            },
+            {
+              "events": 6300,
+              "per_step": 225.0,
+              "mean_sum_ns_per_step": 2147492.6785714286,
+              "median_ns": 6272.0,
+              "p95_ns": 22720,
+              "max_ns": 255808,
+              "over100us": 10
+            }
+          ],
+          "owner": {
+            "events": 24448,
+            "per_step": 873.1428571428571,
+            "mean_sum_ns_per_step": 929851.6428571428,
+            "median_ns": 1088.0,
+            "p95_ns": 2112,
+            "max_ns": 32256,
+            "over100us": 0
+          },
+          "owner_park": {
+            "events": 24448,
+            "per_step": 873.1428571428571,
+            "mean_sum_ns_per_step": 141512205.10714287,
+            "median_ns": 51520.0,
+            "p95_ns": 590400,
+            "max_ns": 10438208,
+            "over100us": 9234
+          },
+          "preempt_worker": {
+            "events": 9,
+            "per_step": 0.32142857142857145,
+            "mean_sum_ns_per_step": 1074.2857142857142,
+            "median_ns": 2368,
+            "p95_ns": 10816,
+            "max_ns": 10816,
+            "over100us": 0
+          },
+          "preempt_owner": {
+            "events": 0
+          }
+        },
+        "workers": {
+          "delay_ns": [
+            58394688,
+            58137854,
+            57918590,
+            60129795
+          ],
+          "share": [
+            0.2489319517438858,
+            0.2478370886478763,
+            0.2469023835002579,
+            0.25632857610798
+          ],
+          "median_max_share": 0.26457187689767714,
+          "worst_max_share": 0.29545716758004037,
+          "most_affected": [
+            8,
+            3,
+            7,
+            10
+          ]
+        },
+        "layer": {
+          "counts": {
+            "local_count": 6278,
+            "other_count": 84,
+            "idle_count": 18726
+          },
+          "mean_ns": {
+            "layer": 135920482.2857143,
+            "wait": 131257942.21428572,
+            "owner_ready": 919847.1071428572,
+            "wake_sum": 8332884.535714285,
+            "wake_union": 4615284.392857143,
+            "wake_and_wait": 4412178.321428572,
+            "wake_and_wait_idle": 4161476.5714285714,
+            "wake_with_one": 957355.5714285715,
+            "wake_with_two": 1577741.5714285714,
+            "wake_with_three": 1858278.857142857,
+            "no_worker": 19577.178571428572,
+            "no_worker_wake": 18802.321428571428,
+            "no_worker_wake_idle": 18802.321428571428,
+            "no_worker_preempt": 774.8571428571429,
+            "one": 34719924.678571425,
+            "two": 9706685.142857144,
+            "three": 5073446.642857143,
+            "four": 81738308.57142857,
+            "local_delay": 66073.14285714286,
+            "other_delay": 41826.32142857143,
+            "until_active": 7275840.035714285,
+            "after_active": 949145.0357142857
+          },
+          "median_ns": {
+            "layer": 135428960.0,
+            "wait": 130780803.0,
+            "owner_ready": 903899.0,
+            "wake_sum": 8380576.0,
+            "wake_union": 4510335.5,
+            "wake_and_wait": 4318816.0,
+            "wake_and_wait_idle": 4142112.0,
+            "wake_with_one": 1027936.0,
+            "wake_with_two": 1559615.5,
+            "wake_with_three": 1734528.0,
+            "no_worker": 17952.0,
+            "no_worker_wake": 17888.0,
+            "no_worker_wake_idle": 17888.0,
+            "no_worker_preempt": 0.0,
+            "one": 36910784.0,
+            "two": 8275905.5,
+            "three": 4486370.0,
+            "four": 81430336.0,
+            "local_delay": 45248.0,
+            "other_delay": 18272.0,
+            "until_active": 7434848.5,
+            "after_active": 943545.0
+          }
+        },
+        "quarters": {
+          "count": 7,
+          "fast": {
+            "means_ns": {
+              "wall": 142939130.85714287,
+              "cpu": 438038000,
+              "completion_wait": 138167758.2857143,
+              "runnable": 941654.4285714285,
+              "preempted": 0,
+              "other": 3829718.1428571427,
+              "all_wakes": 7348114.285714285,
+              "after_preemption": 0
+            },
+            "cpu_per_wall": 3.064507230268433
+          },
+          "slow": {
+            "means_ns": {
+              "wall": 150910553.42857143,
+              "cpu": 448649571.4285714,
+              "completion_wait": 146083048.42857143,
+              "runnable": 968187.4285714285,
+              "preempted": 0,
+              "other": 3859317.5714285714,
+              "all_wakes": 9364370.57142857,
+              "after_preemption": 2020.5714285714287
+            },
+            "cpu_per_wall": 2.9729502757467854
+          },
+          "all": {
+            "means_ns": {
+              "wall": 146267008.7857143,
+              "cpu": 439313285.71428573,
+              "completion_wait": 141512205.10714287,
+              "runnable": 929851.6428571428,
+              "preempted": 0,
+              "other": 3824952.035714286,
+              "all_wakes": 8377890.25,
+              "after_preemption": 1074.2857142857142
+            },
+            "cpu_per_wall": 3.0035022207768898
+          }
+        }
+      },
+      "N": {
+        "scheduler": {
+          "steps": 28,
+          "owner_mean_ns": {
+            "wall": 140162864.64285713,
+            "completion_wait": 137705204.7142857,
+            "runnable": 585092.3214285715,
+            "preempted": 0,
+            "other": 1872567.607142857
+          },
+          "dispatches_per_step": 141,
+          "worker": {
+            "events": 15791,
+            "per_step": 563.9642857142857,
+            "mean_sum_ns_per_step": 5615460.535714285,
+            "median_ns": 7168,
+            "p95_ns": 23872,
+            "max_ns": 578432,
+            "over100us": 4
+          },
+          "same_p": 3949,
+          "activated_p": 11816,
+          "by_resume_p": {
+            "other": {
+              "events": 26,
+              "per_step": 0.9285714285714286,
+              "mean_sum_ns_per_step": 24416.0,
+              "median_ns": 7360.0,
+              "p95_ns": 199744,
+              "max_ns": 215360,
+              "over100us": 2
+            },
+            "same": {
+              "events": 3949,
+              "per_step": 141.03571428571428,
+              "mean_sum_ns_per_step": 49245.71428571428,
+              "median_ns": 192,
+              "p95_ns": 320,
+              "max_ns": 578432,
+              "over100us": 1
+            },
+            "activated": {
+              "events": 11816,
+              "per_step": 422.0,
+              "mean_sum_ns_per_step": 5541798.821428572,
+              "median_ns": 12288.0,
+              "p95_ns": 24768,
+              "max_ns": 235904,
+              "over100us": 1
+            }
+          },
+          "by_worker": [
+            {
+              "events": 3947,
+              "per_step": 140.96428571428572,
+              "mean_sum_ns_per_step": 1415225.142857143,
+              "median_ns": 8576,
+              "p95_ns": 23872,
+              "max_ns": 235904,
+              "over100us": 1
+            },
+            {
+              "events": 3948,
+              "per_step": 141.0,
+              "mean_sum_ns_per_step": 1406836.5357142857,
+              "median_ns": 6528.0,
+              "p95_ns": 23808,
+              "max_ns": 578432,
+              "over100us": 2
+            },
+            {
+              "events": 3948,
+              "per_step": 141.0,
+              "mean_sum_ns_per_step": 1406128.0,
+              "median_ns": 6528.0,
+              "p95_ns": 24128,
+              "max_ns": 215360,
+              "over100us": 1
+            },
+            {
+              "events": 3948,
+              "per_step": 141.0,
+              "mean_sum_ns_per_step": 1387270.857142857,
+              "median_ns": 7776.0,
+              "p95_ns": 23744,
+              "max_ns": 82176,
+              "over100us": 0
+            }
+          ],
+          "owner": {
+            "events": 15312,
+            "per_step": 546.8571428571429,
+            "mean_sum_ns_per_step": 585092.3214285715,
+            "median_ns": 1088.0,
+            "p95_ns": 2048,
+            "max_ns": 19136,
+            "over100us": 0
+          },
+          "owner_park": {
+            "events": 15312,
+            "per_step": 546.8571428571429,
+            "mean_sum_ns_per_step": 137705204.7142857,
+            "median_ns": 114976.0,
+            "p95_ns": 1104448,
+            "max_ns": 9515904,
+            "over100us": 7869
+          },
+          "preempt_worker": {
+            "events": 16,
+            "per_step": 0.5714285714285714,
+            "mean_sum_ns_per_step": 37472.0,
+            "median_ns": 7168.0,
+            "p95_ns": 573376,
+            "max_ns": 573376,
+            "over100us": 3
+          },
+          "preempt_owner": {
+            "events": 0
+          }
+        },
+        "workers": {
+          "delay_ns": [
+            39626304,
+            39391423,
+            39371584,
+            38843584
+          ],
+          "share": [
+            0.25202298793773403,
+            0.2505291465885685,
+            0.2504029707015189,
+            0.24704489477217856
+          ],
+          "median_max_share": 0.26057256763532044,
+          "worst_max_share": 0.30804703712243486,
+          "most_affected": [
+            8,
+            7,
+            7,
+            6
+          ]
+        },
+        "layer": {
+          "counts": {
+            "local_count": 3921,
+            "other_count": 26,
+            "idle_count": 11732
+          },
+          "mean_ns": {
+            "layer": 130128832.03571428,
+            "wait": 127762493.85714285,
+            "owner_ready": 574383.75,
+            "wake_sum": 5572500.535714285,
+            "wake_union": 3113999.964285714,
+            "wake_and_wait": 2968717.714285714,
+            "wake_and_wait_idle": 2751988.5714285714,
+            "wake_with_one": 666502.8571428572,
+            "wake_with_two": 990217.1428571428,
+            "wake_with_three": 1300752,
+            "no_worker": 11428.57142857143,
+            "no_worker_wake": 11245.714285714286,
+            "no_worker_wake_idle": 11243.42857142857,
+            "no_worker_preempt": 182.85714285714286,
+            "one": 33659152.03571428,
+            "two": 7561724.142857143,
+            "three": 3526045.1071428573,
+            "four": 83004144,
+            "local_delay": 49003.42857142857,
+            "other_delay": 24416,
+            "until_active": 4870377.321428572,
+            "after_active": 628703.7857142857
+          },
+          "median_ns": {
+            "layer": 129352544.0,
+            "wait": 126987329.5,
+            "owner_ready": 565339.5,
+            "wake_sum": 5636192.0,
+            "wake_union": 3191072.0,
+            "wake_and_wait": 3045536.0,
+            "wake_and_wait_idle": 2786592.0,
+            "wake_with_one": 671744.0,
+            "wake_with_two": 988128.0,
+            "wake_with_three": 1375456.0,
+            "no_worker": 11392.0,
+            "no_worker_wake": 11136.0,
+            "no_worker_wake_idle": 11136.0,
+            "no_worker_preempt": 0.0,
+            "one": 33806847.0,
+            "two": 7176321.5,
+            "three": 3316097.0,
+            "four": 82887680.0,
+            "local_delay": 28288.0,
+            "other_delay": 3392.0,
+            "until_active": 4966880.0,
+            "after_active": 636032.0
+          }
+        },
+        "quarters": {
+          "count": 7,
+          "fast": {
+            "means_ns": {
+              "wall": 137611744.14285713,
+              "cpu": 426604571.4285714,
+              "completion_wait": 135203878.14285713,
+              "runnable": 577131.2857142857,
+              "preempted": 0,
+              "other": 1830734.7142857143,
+              "all_wakes": 5464822.857142857,
+              "after_preemption": 48722.28571428572
+            },
+            "cpu_per_wall": 3.100059330588135
+          },
+          "slow": {
+            "means_ns": {
+              "wall": 142646428.2857143,
+              "cpu": 435617142.85714287,
+              "completion_wait": 140160678.2857143,
+              "runnable": 598964.2857142857,
+              "preempted": 0,
+              "other": 1886785.7142857143,
+              "all_wakes": 5818752,
+              "after_preemption": 100105.14285714286
+            },
+            "cpu_per_wall": 3.0538243970933614
+          },
+          "all": {
+            "means_ns": {
+              "wall": 140162864.64285713,
+              "cpu": 430991071.4285714,
+              "completion_wait": 137705204.7142857,
+              "runnable": 585092.3214285715,
+              "preempted": 0,
+              "other": 1872567.607142857,
+              "all_wakes": 5615460.535714285,
+              "after_preemption": 37472
+            },
+            "cpu_per_wall": 3.0749305283304595
+          }
+        }
+      }
+    },
+    "target": {
+      "Z": {
+        "scheduler": {
+          "steps": 28,
+          "owner_mean_ns": {
+            "wall": 92048988.14285715,
+            "completion_wait": 89783699.39285715,
+            "runnable": 392265.9285714286,
+            "preempted": 457.14285714285717,
+            "other": 1872565.6785714286
+          },
+          "dispatches_per_step": 113,
+          "worker": {
+            "events": 12654,
+            "per_step": 451.92857142857144,
+            "mean_sum_ns_per_step": 4190937.3928571427,
+            "median_ns": 7296.0,
+            "p95_ns": 22528,
+            "max_ns": 247872,
+            "over100us": 3
+          },
+          "same_p": 3164,
+          "activated_p": 9368,
+          "by_resume_p": {
+            "other": {
+              "events": 122,
+              "per_step": 4.357142857142857,
+              "mean_sum_ns_per_step": 40322.28571428572,
+              "median_ns": 5024.0,
+              "p95_ns": 10496,
+              "max_ns": 247872,
+              "over100us": 2
+            },
+            "same": {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 23056.035714285714,
+              "median_ns": 192.0,
+              "p95_ns": 320,
+              "max_ns": 3264,
+              "over100us": 0
+            },
+            "activated": {
+              "events": 9368,
+              "per_step": 334.57142857142856,
+              "mean_sum_ns_per_step": 4127559.0714285714,
+              "median_ns": 12096.0,
+              "p95_ns": 23616,
+              "max_ns": 160256,
+              "over100us": 1
+            }
+          },
+          "by_worker": [
+            {
+              "events": 3163,
+              "per_step": 112.96428571428571,
+              "mean_sum_ns_per_step": 1046660.5714285715,
+              "median_ns": 7552,
+              "p95_ns": 22400,
+              "max_ns": 226176,
+              "over100us": 1
+            },
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1030775.1785714285,
+              "median_ns": 6784.0,
+              "p95_ns": 22912,
+              "max_ns": 54976,
+              "over100us": 0
+            },
+            {
+              "events": 3163,
+              "per_step": 112.96428571428571,
+              "mean_sum_ns_per_step": 1050674.2857142857,
+              "median_ns": 7168,
+              "p95_ns": 22208,
+              "max_ns": 247872,
+              "over100us": 1
+            },
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1062827.357142857,
+              "median_ns": 8128.0,
+              "p95_ns": 22912,
+              "max_ns": 160256,
+              "over100us": 1
+            }
+          ],
+          "owner": {
+            "events": 11759,
+            "per_step": 419.9642857142857,
+            "mean_sum_ns_per_step": 392265.9285714286,
+            "median_ns": 896,
+            "p95_ns": 1920,
+            "max_ns": 66240,
+            "over100us": 0
+          },
+          "owner_park": {
+            "events": 11759,
+            "per_step": 419.9642857142857,
+            "mean_sum_ns_per_step": 89783699.39285715,
+            "median_ns": 26176,
+            "p95_ns": 816064,
+            "max_ns": 12972672,
+            "over100us": 4542
+          },
+          "preempt_worker": {
+            "events": 11,
+            "per_step": 0.39285714285714285,
+            "mean_sum_ns_per_step": 708.5714285714286,
+            "median_ns": 1728,
+            "p95_ns": 2688,
+            "max_ns": 2688,
+            "over100us": 0
+          },
+          "preempt_owner": {
+            "events": 1,
+            "per_step": 0.03571428571428571,
+            "mean_sum_ns_per_step": 457.14285714285717,
+            "median_ns": 12800,
+            "p95_ns": 12800,
+            "max_ns": 12800,
+            "over100us": 0
+          }
+        },
+        "workers": {
+          "delay_ns": [
+            29306496,
+            28861705,
+            29418880,
+            29759166
+          ],
+          "share": [
+            0.24974378601132424,
+            0.24595337079676693,
+            0.2507014987876008,
+            0.25360134440430804
+          ],
+          "median_max_share": 0.2636504262516459,
+          "worst_max_share": 0.31413070564972345,
+          "most_affected": [
+            7,
+            6,
+            7,
+            8
+          ]
+        },
+        "layer": {
+          "counts": {
+            "local_count": 3136,
+            "other_count": 168,
+            "idle_count": 9238
+          },
+          "mean_ns": {
+            "layer": 78758962.5,
+            "wait": 76554901.71428572,
+            "owner_ready": 382291.0714285714,
+            "wake_sum": 4152082.535714286,
+            "wake_union": 2224859.25,
+            "wake_and_wait": 2112617.1428571427,
+            "wake_and_wait_idle": 1971652.892857143,
+            "wake_with_one": 550187.7857142857,
+            "wake_with_two": 722203.0357142857,
+            "wake_with_three": 831389.7142857143,
+            "no_worker": 8900.607142857143,
+            "no_worker_wake": 8836.607142857143,
+            "no_worker_wake_idle": 8836.607142857143,
+            "no_worker_preempt": 64,
+            "one": 15507131.67857143,
+            "two": 2061561.4285714286,
+            "three": 2019390.2857142857,
+            "four": 56957917.71428572,
+            "local_delay": 22797.75,
+            "other_delay": 46619.42857142857,
+            "until_active": 3660117.3214285714,
+            "after_active": 422548.03571428574
+          },
+          "median_ns": {
+            "layer": 78043968.0,
+            "wait": 75821887.0,
+            "owner_ready": 382073.5,
+            "wake_sum": 4199298.0,
+            "wake_union": 2290240.0,
+            "wake_and_wait": 2154176.0,
+            "wake_and_wait_idle": 2009856.0,
+            "wake_with_one": 550528.5,
+            "wake_with_two": 720640.0,
+            "wake_with_three": 861824.0,
+            "no_worker": 8800.0,
+            "no_worker_wake": 8800.0,
+            "no_worker_wake_idle": 8800.0,
+            "no_worker_preempt": 0.0,
+            "one": 14788769.5,
+            "two": 1952256.5,
+            "three": 2080929.5,
+            "four": 56964928.0,
+            "local_delay": 23360.0,
+            "other_delay": 29600.0,
+            "until_active": 3681728.5,
+            "after_active": 443229.0
+          }
+        },
+        "quarters": {
+          "count": 7,
+          "fast": {
+            "means_ns": {
+              "wall": 76892107.14285715,
+              "cpu": 292203142.85714287,
+              "completion_wait": 74716751.28571428,
+              "runnable": 348199.4285714286,
+              "preempted": 0,
+              "other": 1827156.4285714286,
+              "all_wakes": 3930780,
+              "after_preemption": 0
+            },
+            "cpu_per_wall": 3.800170833064326
+          },
+          "slow": {
+            "means_ns": {
+              "wall": 106971017.71428572,
+              "cpu": 324592857.14285713,
+              "completion_wait": 104608011.42857143,
+              "runnable": 429436.71428571426,
+              "preempted": 0,
+              "other": 1933569.5714285714,
+              "all_wakes": 4451099.285714285,
+              "after_preemption": 0
+            },
+            "cpu_per_wall": 3.034400009260719
+          },
+          "all": {
+            "means_ns": {
+              "wall": 92048988.14285715,
+              "cpu": 308599214.28571427,
+              "completion_wait": 89783699.39285715,
+              "runnable": 392265.9285714286,
+              "preempted": 457.14285714285717,
+              "other": 1872565.6785714286,
+              "all_wakes": 4190937.3928571427,
+              "after_preemption": 708.5714285714286
+            },
+            "cpu_per_wall": 3.3525541183220606
+          }
+        }
+      },
+      "N": {
+        "scheduler": {
+          "steps": 28,
+          "owner_mean_ns": {
+            "wall": 99786886.78571428,
+            "completion_wait": 97486421.07142857,
+            "runnable": 419235.60714285716,
+            "preempted": 0,
+            "other": 1881230.107142857
+          },
+          "dispatches_per_step": 113,
+          "worker": {
+            "events": 12656,
+            "per_step": 452.0,
+            "mean_sum_ns_per_step": 4321910.785714285,
+            "median_ns": 7040.0,
+            "p95_ns": 23680,
+            "max_ns": 175616,
+            "over100us": 2
+          },
+          "same_p": 3165,
+          "activated_p": 9429,
+          "by_resume_p": {
+            "other": {
+              "events": 62,
+              "per_step": 2.2142857142857144,
+              "mean_sum_ns_per_step": 18267.428571428572,
+              "median_ns": 5952.0,
+              "p95_ns": 11520,
+              "max_ns": 105088,
+              "over100us": 1
+            },
+            "same": {
+              "events": 3165,
+              "per_step": 113.03571428571429,
+              "mean_sum_ns_per_step": 29321.14285714286,
+              "median_ns": 192,
+              "p95_ns": 320,
+              "max_ns": 175616,
+              "over100us": 1
+            },
+            "activated": {
+              "events": 9429,
+              "per_step": 336.75,
+              "mean_sum_ns_per_step": 4274322.214285715,
+              "median_ns": 12160,
+              "p95_ns": 24448,
+              "max_ns": 77440,
+              "over100us": 0
+            }
+          },
+          "by_worker": [
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1066384.0357142857,
+              "median_ns": 6720.0,
+              "p95_ns": 23808,
+              "max_ns": 77440,
+              "over100us": 0
+            },
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1093933.7142857143,
+              "median_ns": 7840.0,
+              "p95_ns": 23872,
+              "max_ns": 105088,
+              "over100us": 1
+            },
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1078671.9642857143,
+              "median_ns": 7168.0,
+              "p95_ns": 23296,
+              "max_ns": 175616,
+              "over100us": 1
+            },
+            {
+              "events": 3164,
+              "per_step": 113.0,
+              "mean_sum_ns_per_step": 1082921.0714285714,
+              "median_ns": 6912.0,
+              "p95_ns": 23680,
+              "max_ns": 62592,
+              "over100us": 0
+            }
+          ],
+          "owner": {
+            "events": 11910,
+            "per_step": 425.35714285714283,
+            "mean_sum_ns_per_step": 419235.60714285716,
+            "median_ns": 1024.0,
+            "p95_ns": 1984,
+            "max_ns": 23744,
+            "over100us": 0
+          },
+          "owner_park": {
+            "events": 11910,
+            "per_step": 425.35714285714283,
+            "mean_sum_ns_per_step": 97486421.07142857,
+            "median_ns": 51552.0,
+            "p95_ns": 816064,
+            "max_ns": 13005440,
+            "over100us": 5281
+          },
+          "preempt_worker": {
+            "events": 16,
+            "per_step": 0.5714285714285714,
+            "mean_sum_ns_per_step": 1979.4285714285713,
+            "median_ns": 1568.0,
+            "p95_ns": 16768,
+            "max_ns": 16768,
+            "over100us": 0
+          },
+          "preempt_owner": {
+            "events": 0
+          }
+        },
+        "workers": {
+          "delay_ns": [
+            29858753,
+            30630144,
+            30202815,
+            30321790
+          ],
+          "share": [
+            0.24673902090693978,
+            0.2531134418372588,
+            0.24958219125003092,
+            0.2505653460057705
+          ],
+          "median_max_share": 0.2635482097972862,
+          "worst_max_share": 0.2822927983782722,
+          "most_affected": [
+            3,
+            12,
+            5,
+            8
+          ]
+        },
+        "layer": {
+          "counts": {
+            "local_count": 3137,
+            "other_count": 80,
+            "idle_count": 9327
+          },
+          "mean_ns": {
+            "layer": 85838861.89285715,
+            "wait": 83598869.03571428,
+            "owner_ready": 411347.64285714284,
+            "wake_sum": 4280761.071428572,
+            "wake_union": 2329492.4285714286,
+            "wake_and_wait": 2220710.8571428573,
+            "wake_and_wait_idle": 2050470.857142857,
+            "wake_with_one": 546825.1785714285,
+            "wake_with_two": 752143.9642857143,
+            "wake_with_three": 912589.7142857143,
+            "no_worker": 9421.714285714286,
+            "no_worker_wake": 9152,
+            "no_worker_wake_idle": 9152,
+            "no_worker_preempt": 269.7142857142857,
+            "one": 20489711.64285714,
+            "two": 3407884.285714286,
+            "three": 2604420.535714286,
+            "four": 57087430.85714286,
+            "local_delay": 29024,
+            "other_delay": 20448,
+            "until_active": 3736407.1785714286,
+            "after_active": 494881.89285714284
+          },
+          "median_ns": {
+            "layer": 91884640.0,
+            "wait": 89612736.5,
+            "owner_ready": 419454.5,
+            "wake_sum": 4387583.5,
+            "wake_union": 2393792.0,
+            "wake_and_wait": 2290688.0,
+            "wake_and_wait_idle": 2095584.0,
+            "wake_with_one": 550976.0,
+            "wake_with_two": 752096.0,
+            "wake_with_three": 965088.0,
+            "no_worker": 8896.0,
+            "no_worker_wake": 8896.0,
+            "no_worker_wake_idle": 8896.0,
+            "no_worker_preempt": 0.0,
+            "one": 25733375.5,
+            "two": 2772802.5,
+            "three": 2451363.0,
+            "four": 57078016.0,
+            "local_delay": 22656.0,
+            "other_delay": 8192.0,
+            "until_active": 3788416.0,
+            "after_active": 550751.5
+          }
+        },
+        "quarters": {
+          "count": 7,
+          "fast": {
+            "means_ns": {
+              "wall": 79888422.57142857,
+              "cpu": 295869428.5714286,
+              "completion_wait": 77695474.85714285,
+              "runnable": 349609,
+              "preempted": 0,
+              "other": 1843338.7142857143,
+              "all_wakes": 3929481,
+              "after_preemption": 1764.5714285714287
+            },
+            "cpu_per_wall": 3.703533241088726
+          },
+          "slow": {
+            "means_ns": {
+              "wall": 110022220.14285715,
+              "cpu": 333198142.85714287,
+              "completion_wait": 107614155,
+              "runnable": 466950.5714285714,
+              "preempted": 0,
+              "other": 1941114.5714285714,
+              "all_wakes": 4539419.142857143,
+              "after_preemption": 1536
+            },
+            "cpu_per_wall": 3.0284622726618804
+          },
+          "all": {
+            "means_ns": {
+              "wall": 99786886.78571428,
+              "cpu": 319432857.14285713,
+              "completion_wait": 97486421.07142857,
+              "runnable": 419235.60714285716,
+              "preempted": 0,
+              "other": 1881230.107142857,
+              "all_wakes": 4321910.785714285,
+              "after_preemption": 1979.4285714285713
+            },
+            "cpu_per_wall": 3.201150646465382
+          }
+        }
+      }
+    }
+  }
+}

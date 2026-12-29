@@ -200,31 +200,55 @@ enable Go tracing. Each invocation closes its resident.
 set -e
 root="$run/one"
 mkdir "$root"
-python3 -B -S "$j/shared.py" "$root"
+mkdir "$root/bin"
+python3 -B -S "$j/shared.py" "$root/bin"
 for mode in ZN NZ trace clocks
 do
   d="$root/$mode"
   mkdir "$d"
   exe=shared
   if [ "$mode" = clocks ]; then exe=clocks; fi
-  ln -s "$root/$exe" "$d/$exe"
-  ln -s "$root/$exe.json" "$d/$exe.json"
+  ln -s "$root/bin/$exe" "$d/$exe"
+  ln -s "$root/bin/$exe.json" "$d/$exe.json"
   ln -s "$snapshots" "$d/snapshots"
-  if [ "$mode" = trace ]; then ln -s "$root/shared" "$d/T"; fi
+  if [ "$mode" = trace ]; then ln -s "$root/bin/shared" "$d/T"; fi
   python3 -B -S "$j/headroom.py" "$d" 6 60
-  python3 -B -S "$j/one.py" "$d" "$mode" "$model" > "$d/result.json"
+  python3 -B -S "$j/one.py" "$d" "$mode" "$model" > "$d/launch.log"
+  python3 -B -S "$j/one.py" "$d" "$mode" > "$d/result.json"
 done
 python3 -B -S "$j/one.py" "$root" > "$root/result.json"
 python3 -B -S "$j/impact.py" "$root" > "$root/impact.json"
+python3 -B -S "$j/occupancy.py" "$root" > "$root/occupancy.json"
 
 mkdir "$run/command-n"
 python3 -B -S "$j/command.py" build "$run/command-n" N
 mkdir "$run/command-n/cli"
 python3 -B -S "$j/headroom.py" "$run/command-n/cli" 6 60
 python3 -B -S "$j/command.py" generate "$run/command-n" "$model" "$reference"
+
+# Separate 64-token Engine.Stream comparison in one actor
+mkdir "$run/long"
+python3 -B -S "$j/long_stream.py" build "$run/long"
+python3 -B -S "$j/headroom.py" "$run/long" 6 60
+python3 -B -S "$j/long_stream.py" run "$run/long" "$model"
+python3 -B -S "$j/long_stream.py" score "$run/long" > "$run/long/result.json"
 ```
 
 The [synthetic switch test](switch.go.txt) also runs without a
 checkpoint. Its test-only fixture uses one block repeatedly and
 two sparse views of a vocabulary table. Each cell starts with a
 fresh workspace. Compare capacities only within that fixture.
+
+Recompute the archived scores on any platform with Python 3.10+
+and the standard library from the repository root. No weights, Go
+toolchain, network or raw Go trace are needed for this step.
+
+```sh
+python3 -B -S "$j/one.py" "$j/one" | cmp - "$j/one/result.json"
+python3 -B -S "$j/one.py" "$j/one/trace" trace | cmp - "$j/one/trace/result.json"
+python3 -B -S "$j/one.py" "$j/one/clocks" clocks | cmp - "$j/one/clocks/result.json"
+python3 -B -S "$j/impact.py" | cmp - "$j/one/impact.json"
+python3 -B -S "$j/occupancy.py" | cmp - "$j/one/occupancy.json"
+python3 -B -S "$j/command.py" score "$j/cli-n" | cmp - "$j/cli-n/result.json"
+python3 -B -S "$j/long_stream.py" score "$j/long" | cmp - "$j/long/result.json"
+```

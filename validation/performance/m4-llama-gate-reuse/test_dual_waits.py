@@ -19,8 +19,11 @@ with patch.object(sys, "path", sys.path.copy()):
         command,
         direct,
         headroom,
+        impact,
+        long_stream,
         matched,
         observe,
+        occupancy,
         one,
         overlap,
         paired_trace,
@@ -174,6 +177,90 @@ class DualWaits(unittest.TestCase):
             for arm in actual[key]["arms"].values():
                 self.assertEqual(arm["steps"], 28)
                 self.assertLessEqual(arm["mean_ns"]["wake_union"], arm["mean_ns"]["wake_sum"])
+
+    def test_disjoint_waits(self):
+        counts = dict(
+            four=1,
+            three=5,
+            two=3,
+            one=2,
+            no_worker=6,
+            wake_with_three=2,
+            wake_with_two=1,
+            wake_with_one=1,
+            no_worker_wake=2,
+            no_worker_preempt=3,
+            wake_and_wait=6,
+            owner_ready=2,
+            wait=17,
+            layer=20,
+        )
+        parts = occupancy.partition(counts, 24, 90)
+        self.assertEqual(
+            parts,
+            dict(
+                wall=24,
+                cpu=90,
+                four=1,
+                three=3,
+                two=2,
+                one=1,
+                wake_with_running=4,
+                wake_alone=2,
+                preempt_alone=3,
+                no_worker_other=1,
+                owner_ready=2,
+                other_in_layers=1,
+                outside=4,
+            ),
+        )
+        for field in ("wake_and_wait", "no_worker", "no_worker_preempt", "owner_ready"):
+            with self.assertRaises(ValueError):
+                occupancy.partition({**counts, field: counts[field] + 2}, 24, 90)
+        with self.assertRaises(ValueError):
+            occupancy.partition(counts, 19, 90)
+
+    def check_time_totals(self, group, expected):
+        self.assertEqual(group["count"], 7)
+        for quartile in ("fast", "slow", "all"):
+            duration = group[quartile]["means_ns"].copy()
+            total = expected[quartile]["means_ns"]
+            for name in ("wall", "cpu"):
+                self.assertEqual(duration.pop(name), total[name])
+            self.assertAlmostEqual(sum(duration.values()) / total["wall"], 1)
+            self.assertGreaterEqual(min(duration.values()), 0)
+
+    def check_phase_totals(self, group, expected):
+        self.assertEqual(group["count"], expected["count"])
+        for quartile in ("fast", "slow", "all"):
+            phases = group[quartile]["phase_ns"]
+            values = group[quartile]["means_ns"].copy()
+            avg = values.pop("mean_job")
+            self.assertEqual(values, expected[quartile]["means_ns"])
+            self.assertAlmostEqual(sum(q["mean_job"] for q in phases.values()) / avg, 1)
+            self.assertAlmostEqual(sum(q["last"] for q in phases.values()) / values["body"], 1)
+
+    def test_clock_phases(self):
+        data = occupancy.job_quarters(tails.mixed("X"), 14)
+        expected = json.loads((report.HERE / "tails.json").read_bytes())["X"]
+        self.assertEqual(data.keys(), expected.keys())
+        for arm, part in data.items():
+            self.check_phase_totals(part, expected[arm])
+        with self.assertRaises(ValueError):
+            occupancy.job_quarters(tails.mixed("X"), 13)
+
+    def test_completion_layers(self):
+        actual = occupancy.earlier()
+        self.assertEqual(set(actual), set("ZQPS"))
+        rates = json.loads((report.HERE / "tails.json").read_bytes())["K"]
+        checks = json.loads((report.HERE / "overlap/result.json").read_bytes())["K"]["arms"]
+        for arm, group in actual.items():
+            self.check_time_totals(group, rates[arm])
+            m = group["all"]["means_ns"]
+            q = checks[arm]["mean_ns"]
+            self.assertAlmostEqual(m["wake_alone"] + m["wake_with_running"], q["wake_and_wait"])
+            self.assertEqual(m["four"], q["four"])
+            self.assertEqual(m["owner_ready"], q["owner_ready"])
 
     def test_no_extra_completions(self):
         frame = dict(wake=[[2, 50, 0, 1]], join=[[1, 12, 5]] * 142, preempt=[])
@@ -636,6 +723,155 @@ class DualWaits(unittest.TestCase):
             self.assertTrue(report.sha(kv) and report.sha(logits))
         with self.assertRaises(ValueError):
             shared.reference("func (x *Model) unrelated() {}")
+
+    def test_compact_replays(self):
+        root = report.HERE / "one"
+        data = one.score(root)
+        self.assertEqual(data, json.loads((root / "result.json").read_bytes()))
+        self.assertEqual(data["passed"], all(run["passed"] for run in data["runs"].values()))
+        self.assertEqual(list(data["runs"]), ["ZN", "NZ"])
+        shared_build = shared.manifest(root / "ZN", "shared")
+        for mode in ("NZ", "trace"):
+            self.assertEqual(shared_build, shared.manifest(root / mode, "shared"))
+        clocked = shared.manifest(root / "clocks", "clocks")
+        self.assertNotEqual(shared_build["binary_sha256"], clocked["binary_sha256"])
+        self.assertEqual(
+            shared_build["fixture_files"]["fixed_reference_test.go"],
+            clocked["fixture_files"]["fixed_reference_test.go"],
+        )
+        self.assertEqual(shared_build["diagnostic"]["runtime"], clocked["diagnostic"]["runtime"])
+        stats = impact.score()
+        self.assertEqual(stats, json.loads((root / "impact.json").read_bytes()))
+        for order, run in data["runs"].items():
+            env = run["environment"]
+            self.assertEqual(env["binary"], shared_build["binary_sha256"])
+            self.assertEqual(env["all_replays"], 114)
+            self.assertEqual(run["candidate"], "N")
+            self.assertFalse(run["screened"])
+            self.assertEqual(run["passed"], all(run["checks"].values()))
+            self.assertEqual(len(run["checks"]), 11)
+            for name, cell in run["cells"].items():
+                count = 24 if name == "dual" else 8
+                self.assertEqual(set(cell["arms"]), {"Z", "N"})
+                v = stats[order][name]
+                self.assertEqual(v["whole"]["pairs"], count)
+                self.assertEqual(v["whole"]["all"]["median"], cell["ratios"]["total"]["ratio"])
+                self.assertEqual(
+                    sum(r["saved_ns"] - r["lost_ns"] for r in v["by_position"]),
+                    v["whole"]["saved_ns"] - v["whole"]["lost_ns"],
+                )
+                self.assertEqual(len(v["by_position"]), 7)
+                self.assertEqual(v["following_six"]["pairs"], count)
+            dual = run["cells"]["dual"]
+            self.assertEqual((dual["workspace_bytes"], dual["kv_bytes"]), (1288304, 242221056))
+            with self.assertRaises(ValueError):
+                one.ordinary(root / order, order[::-1])
+
+    def test_compact_traces(self):
+        folder = report.HERE / "one" / "trace"
+        result = one.diagnostics(folder, "trace")
+        self.assertEqual(result, json.loads((folder / "result.json").read_bytes()))
+        clock = folder.parent / "clocks"
+        jobs = one.diagnostics(clock, "clocks")
+        self.assertEqual(jobs, json.loads((clock / "result.json").read_bytes()))
+        for receipt in (result, jobs):
+            self.assertEqual(receipt["environment"]["all_replays"], 20)
+            self.assertEqual(set(receipt["cells"]), {"dual", "target"})
+        split_by_arm = occupancy.score()
+        self.assertEqual(split_by_arm, json.loads((folder.parent / "occupancy.json").read_bytes()))
+        for cell, measured in result["cells"].items():
+            for arm, values in measured.items():
+                s = values["scheduler"]
+                self.assertEqual(s["steps"], 28)
+                expected = 113 if cell == "target" else (225 if arm == "Z" else 141)
+                self.assertEqual(s["dispatches_per_step"], expected)
+                self.assertLessEqual(s["worker"]["events"], 4 * 28 * expected)
+                layer = values["layer"]
+                self.assertLessEqual(sum(layer["counts"].values()), s["worker"]["events"])
+                comp = split_by_arm["compact"][cell][arm]
+                self.check_time_totals(comp, values["quarters"])
+                total = comp["all"]["means_ns"]
+                m = layer["mean_ns"]
+                self.assertAlmostEqual(total["wake_alone"] + total["wake_with_running"], m["wake_and_wait"])
+                self.assertEqual(total["owner_ready"], m["owner_ready"])
+                self.assertEqual(total["four"], m["four"])
+                self.assertGreaterEqual(m["wake_union"], m["wake_and_wait"])
+                self.assertLessEqual(m["no_worker_wake"], m["wake_and_wait"])
+                self.assertAlmostEqual(sum(values["workers"]["share"]), 1.0)
+                self.assertEqual(sum(values["workers"]["delay_ns"]) / 28, s["worker"]["mean_sum_ns_per_step"])
+                path = jobs["cells"][cell][arm]
+                self.check_phase_totals(split_by_arm["jobs"][cell][arm], path["quarters"])
+                self.assertEqual(path["steps"], 28)
+                for sample in (values, path):
+                    split = sample["quarters"]
+                    self.assertEqual(split["count"], 7)
+                    self.assertLessEqual(split["fast"]["means_ns"]["wall"], split["slow"]["means_ns"]["wall"])
+                durations = path["mean_per_step"]
+                self.assertEqual(durations["groups"], expected)
+                self.assertAlmostEqual(durations["span"], sum(durations[k] for k in archive.PATH))
+        with self.assertRaises(ValueError):
+            paired_trace.load_steps(folder, "a" * 64)
+
+    def test_compact_cli(self):
+        folder = report.HERE / "cli-n"
+        result = command.score(folder)
+        self.assertEqual(result, json.loads((folder / "result.json").read_bytes()))
+        self.assertEqual(result["signature"], command.score(report.HERE / "cli-s")["signature"])
+        self.assertEqual(result["build"]["arm"], "N")
+        self.assertEqual(
+            result["build"]["runtime"],
+            json.loads((report.HERE / "verified-compact.json").read_bytes())["N"]["runtime"],
+        )
+
+    def test_impact_uses_the_direct_median(self):
+        # Halfway between 1/3 and 1/2 rounds differently if divided first.
+        pairs = [(10, 1), (3, 1), (2, 1), (1, 1)]
+        result = impact.describe(pairs)
+        self.assertEqual(result["all"]["median"], 5 / 12)
+        self.assertEqual(result["wins"], 3)
+        self.assertEqual(result["leave_one_out"]["median"], [1 / 3, 1 / 2])
+
+    def test_compact_streams(self):
+        folder = report.HERE / "long"
+        result = long_stream.score(folder)
+        self.assertEqual(result, json.loads((folder / "result.json").read_bytes()))
+        total = result["total"]
+        self.assertEqual((total["pulses"], total["streams"]), (46, 76))
+        self.assertEqual(total["paired_ticks"] + total["ticks"], 76 * 64)
+        for cell, measured in result["cells"].items():
+            count = 12 if cell == "dual" else 8
+            self.assertEqual(len(measured["controls"]), 2 if cell == "dual" else 0)
+            for arm, values in measured["arms"].items():
+                self.assertEqual(values["pulses"], count)
+                self.assertEqual(values["ticks"] + values["paired_ticks"], values["streams"] * 64)
+                self.assertEqual(values["streams"], count * (2 if cell == "dual" else 1))
+                self.assertGreaterEqual(values["median_release_ns"], values["last_event"]["median_ns"])
+                self.assertLessEqual(result["high_water"][arm]["kv"], 1024 << 20)
+            for k in ("release", "first", "eighth", "final", "after_eight", "gap", "maximum", "cpu"):
+                comparison = measured["comparisons"][k]
+                self.assertEqual(len(comparison["passes"]), 2)
+                self.assertEqual(len(comparison["orders"]), 2)
+                self.assertGreater(comparison["ratio"], 0)
+                self.assertLessEqual(comparison["wins"], count)
+
+    def test_compact_stream_guards(self):
+        with gzip.open(report.HERE / "long" / "journal.jsonl.gz", "rt") as f:
+            p = next(x for x in map(json.loads, f) if x["event"] == "pulse")
+        sample = p["result"]
+        long_stream.verify(p, sample, {})
+        for change in (dict(ticks=63), dict(released=1), dict(prefix=2045), dict(kv=(1024 << 20) + 1)):
+            with self.assertRaises(ValueError):
+                long_stream.verify(p, {**sample, **change}, {})
+        x, y = sample["streams"]
+        for change in (
+            dict(IDs="a" * 64),
+            dict(Text="b" * 64),
+            dict(Full="c" * 64),
+            dict(Received=x["Received"][:-1]),
+            dict(Received=[1] * 64),
+        ):
+            with self.assertRaises(ValueError):
+                long_stream.verify(p, {**sample, "streams": [{**x, **change}, y]}, {})
 
     def test_sse_events(self):
         def event(name, data):

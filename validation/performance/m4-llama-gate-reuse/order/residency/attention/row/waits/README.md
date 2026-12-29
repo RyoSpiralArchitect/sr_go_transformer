@@ -10,21 +10,23 @@
 [Compact design](compact.md) · [One-model protocol](one.md) ·
 [Runtime tests](verified-compact.json) · [Reproduction](measure.md#compact-follow-up)
 
-**N preserves the original executor size. Keep the default unchanged.**
+**The compact candidate reduced paired time by 2.53% and 1.92%.**
+Only the first order met the prespecified 2% minimum. Keep the
+default unchanged. These are medians of 24 paired times for seven
+dual forwards per order. Both single controls changed by less
+than 0.7% in either run.
+
 With four workers, combining the two-row QKV and Gate/Up projections
 removes 84 of 225 dispatches per dual forward. Each worker also
-applies SwiGLU to the Gate and Up ranges it just computed. The
-worker loop and completion channels are unchanged. N is the
-[standalone patch](#reproduce) with the original 120-byte executor.
-
-On the trained model, the earlier S implementation reduced median
-paired seven-step time by 2.32% and 2.05% in two private load orders.
-It shortened the overlap-adjusted worker wake interval from 3.702
-to 2.360 ms per forward in a separate trace. One order had major
-faults. Both P and S failed the original descriptor size test.
-Their measurements do not establish N's speed.
+applies SwiGLU to the Gate and Up ranges it just computed. N is
+the [standalone patch](#reproduce) with the original 120-byte executor.
+Its worker loop, completion channels and KV memory are unchanged.
+Both earlier prototypes P and S failed the descriptor size test.
 
 - [Compact implementation and measurements](#compact-grouped-projections)
+- [Compact replay results](#seven-forwards-from-a-fixed-parent)
+- [Compact trace and job timings](#waking-running-and-joining-on-the-compact-build)
+- [64-token Go streams with N](#longer-requests-on-one-engine)
 - [Worker wakes and owner waits](#which-wait-is-being-measured)
 - [Separating QKV, Gate/Up and SwiGLU](#which-barrier-matters)
 - [Independent comparisons](#independent-s-binaries)
@@ -147,7 +149,7 @@ check and stopped during the second load. The system swap-out
 count rose by 272,952 pages. Neither observation includes any
 replays. The counters cannot assign the swap activity to a process.
 
-Use [one resident](one.md) for all new comparisons. Both policies
+The [new comparison](one.md) uses one resident per process. Both policies
 share the same private weights, four worker goroutines, KV parents
 and workspace. [The test harness](shared.py) adds the original Z
 methods to the N test package. The harness selects the full forward
@@ -158,8 +160,8 @@ compares all seven steps, final KV and unchanged parents in ZNNZ
 order on a synthetic fixture. The extra method slots belong only
 to the comparison harness.
 
-The schedule calls for 114 replays in each ordinary process,
-including six readiness replays each. ZN and NZ denote opposite execution orders in the first
+Each ordinary process ran 114 replays including six readiness
+replays. ZN and NZ denote opposite execution orders in the first
 dual pair. Each process runs **both** orders. The second process
 reverses all mixed pairs and retains the controls. This isolates
 the change in dispatch with one model. It does not measure the effect
@@ -171,9 +173,221 @@ after 360 host checks. Free disk peaked at 3,332 MiB, below the
 Its 147,375 additional system swap-outs were observed before
 any resident started.
 
-The [ordinary crossover](one.py), [two trace reductions](paired_trace.py)
-and [sensitivity analysis](impact.py) are ready. Keep the N
-comparison open until real-checkpoint measurements finish.
+After a host restart we collected four full runs on AC power.
+The [ordinary crossover](one/result.json) used one process per
+order. The [Go trace](one/trace/result.json) and [job
+clocks](one/clocks/result.json) each used a separate fresh process.
+All four held one copy of the model. There were no system swap-outs
+in these runs. The earlier, interrupted attempts are separate.
+
+### Seven forwards from a fixed parent
+
+| First mixed pair | Dual time | Wins / 24 | CPU | Typical step | Paired max | 128 single | 1,024 single | Checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Z then N | −2.53% | 24 | −0.16% | −2.47% | −3.36% | +0.07% | −0.28% | 11/11 |
+| N then Z | −1.92% | 19 | +0.33% | −2.05% | −1.62% | +0.04% | −0.63% | 10/11 |
+
+All changes are medians of N/Z ratios within the mixed pairs.
+Typical step and paired max compare the median and maximum of
+each group of seven. There were eight pairs per single control in
+each run. Timed I/O and readiness checks passed. In both runs
+all 168 dual steps on each side exceeded 100 ms. That count
+could not distinguish the policies here.
+
+| First mixed pair | Z total | N total | Z p95 | N p95 | Z worst | N worst |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Z then N | 18.554 s | 17.813 s | 118.28 ms | 112.09 ms | 152.05 ms | 134.49 ms |
+| N then Z | 19.275 s | 18.849 s | 149.17 ms | 142.23 ms | 187.92 ms | 146.39 ms |
+
+Summing the 24 mixed dual observations per arm gives reductions
+of 3.99% and 2.21%. The [decision](direct.md) uses paired medians,
+so the **second order missed the required reduction**. In the
+[per-position analysis](one/impact.json) the first step fell by
+2.85% and 2.21%, the next six taken together by 2.69% and 1.87%.
+Omitting each pair in turn gives reductions of 2.50–2.56% and
+1.85–1.99% respectively. Even the latter range's upper end
+(1.9925%) misses the cutoff. The reported decision keeps all pairs.
+The [sensitivity calculation](impact.py) uses the same exact
+integer ratios through the median as the original scorers.
+
+In both runs and both arms the median allocation per seven
+dual forwards was 7,342,048 bytes. Retained capacity was 1,288,304
+bytes of float workspace and 242,221,056 bytes of KV pages. These are
+separate from the allocation totals and from process RSS.
+
+Single-session medians passed both guards. Single maxima rose
+in all four comparisons. At 1,024 tokens they moved from 90.14
+to 90.89 ms and 98.70 to 104.26 ms, with one N step above 100 ms.
+The corresponding p95s fell from 89.01 to 86.30 ms and 89.50 to
+87.98 ms. At 128 tokens maxima rose from 93.60 to 99.38 ms and
+81.86 to 84.07 ms. With only 56 mixed single steps per arm in
+each cell, this leaves single-session tail risk open.
+
+### Waking, running and joining on the compact build
+
+The [execution trace](one/trace/result.json) covers four mixed
+pairs per cell, 28 timed forwards per arm. The [event
+reduction](paired_trace.py) tracks runnable intervals on the Go
+scheduler and checks them against an independent reconstruction.
+
+| Sessions | Arm | Groups | Worker wakes | Owner wakes | Worker p50 | Worker p95 | Wake union | Owner ready |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | Z | 225 | 900.00 | 873.14 | 6.08 µs | 22.66 µs | 4.510 ms | 0.930 ms |
+| 2 | N | 141 | 563.96 | 546.86 | 7.17 µs | 23.87 µs | 3.191 ms | 0.585 ms |
+| 1 | Z | 113 | 451.93 | 419.96 | 7.30 µs | 22.53 µs | 2.290 ms | 0.392 ms |
+| 1 | N | 113 | 452.00 | 425.36 | 7.04 µs | 23.68 µs | 2.394 ms | 0.419 ms |
+
+Worker and owner counts are per-forward means. Worker percentiles
+are per notification that made a parked worker runnable. The wake
+union is the median time per forward with at least one such worker
+waiting to run inside the 28 layers, excluding the vocabulary
+projection. The owner column is the mean time per forward spent
+runnable after completion notifications, including that projection.
+
+The dual path made fewer workers runnable. The median time to
+resume after one wake **increased**. Shares of total wake delay
+ranged from 24.69% to 25.63% in Z and 24.70% to 25.20% in N.
+These are goroutine identities. They do not identify individual
+hardware cores. In the layers the median interval with the caller
+blocked, a pending worker wake and no worker running fell from
+17.89 to 11.14 µs. Most wakes overlapped another worker running.
+A delayed worker can still determine when the group finishes.
+The mean time with the owner blocked (141.51 and 137.71 ms)
+includes the workers' computation. Do not count it as avoidable
+scheduler delay or add overlapping intervals together.
+
+In the separate [job-clock build](one/clocks/result.json) we
+followed each group's last-finishing callback. These are medians
+of per-forward sums over the full set of groups, in milliseconds.
+A send timestamp is taken just before sending the job. The time
+until entry includes channel operations and scheduling.
+
+| Sessions | Arm | Send to entry | Callback body | End to join | Before Down |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 2 | Z | 3.393 | 99.571 | 0.263 | 1.982 |
+| 2 | N | 2.001 | 99.091 | 0.162 | 0.198 |
+| 1 | Z | 1.606 | 77.300 | 0.140 | 1.026 |
+| 1 | N | 1.611 | 77.516 | 0.139 | 1.028 |
+
+The last column is the interval from the preceding projection
+group's join until the Down dispatch. N puts the dual activation
+inside that preceding group. The median time including both
+groups and their gap changed from 54.252 to 52.615 ms. The clocks
+and the trace describe different executions. None of their times
+enter the ordinary speed comparison.
+
+### When fewer workers run
+
+[This reduction](occupancy.py) uses disjoint intervals from the
+[existing traces](one/occupancy.json). While the caller is blocked
+on completions within a layer, first assign any interval with one
+or more workers waiting to run after a job notification to a
+single wake bucket. Split it by whether any other worker is running.
+For the remaining intervals count running worker goroutines from
+zero through four. Keep time when the owner is runnable after a
+join, the rest of the layers and time outside the layers separate.
+The parts sum to the full wall duration for every forward. A Go
+goroutine in the running state can still be delayed by the OS.
+
+Compare the means of the slowest and fastest seven forwards out
+of 28 for each build on its own. In the earlier K trace of S the
+slow group took 11.379 ms longer. Of that difference, 6.500 ms
+fell in intervals with one to three workers running and no pending
+job wake, 1.668 ms in wakes that overlapped another worker running,
+and 0.074 ms in the owner's post-join runnable state. This is a
+description of the slow steps within S. K also contains severe
+stalls in other arms. Its Z slow group averaged 404.54 ms per
+forward with 1.67 CPU seconds per second of wall time. Compare
+ordinary speed only with the uninstrumented pairs.
+
+The [job reduction](occupancy.py) uses a separate build. For each
+step, sum the callback duration of the last finisher in each group.
+Compare it with the sum of the mean duration of that group's four
+jobs. The last finisher can start late and have a shorter body
+than another worker. This difference is descriptive and cannot
+be claimed as time a scheduler could save.
+
+In the 56 X steps for S, the 14 slowest versus the 14 fastest
+showed a 52.481 ms increase in the last finisher's callback time,
+compared with 19.322 ms in the four-job mean. Gate/Up contributed
+18.387 ms and attention 13.820 ms to the first number. The same
+calculation on Z gave 53.568 ms and 19.937 ms overall. These are
+independent groups of observations from the trace above.
+
+In the new [N trace](one/occupancy.json), the difference between
+slow and fast quarters was 5.035 ms for a dual step. The owner
+waited 4.194 ms longer with one to three workers running and no
+pending job wake. Wake intervals that overlapped another worker
+running grew by 0.247 ms. The owner's time runnable after a join
+grew by 0.024 ms. The corresponding Z numbers were 7.971, 6.249,
+1.181 and 0.025 ms.
+
+The independent N job clocks showed a 3.714 ms difference in
+wall time. The last finisher's callback body grew by 3.847 ms,
+while its send-to-entry time fell by 0.178 ms. The mean over
+four jobs grew by 1.372 ms. Attention contributed 1.430 ms to
+the last finisher increase, followed by Gate/Up at 0.793 ms.
+This points to differences in elapsed work within groups as a
+target for further investigation. A callback can be descheduled
+or stalled. The observations cannot separate those effects from
+the time spent executing instructions.
+
+### Longer requests on one engine
+
+We next measured [64-token Go streams](long.md) on Z and N. Both
+used one loaded engine and the same prefix. On each launch the
+clients used a common start signal. We timed until all consumers
+finished and the engine released every request. A separate [local command
+check](cli-n/result.json) used a fresh process.
+
+All 76 streams in [46 launches](long/result.json) produced the
+expected token and text digests. The first eight token digests
+also matched the shorter runs. There were 4,864 generated tokens
+after prefix priming. We kept both warmups, all mixed
+comparisons and both same-arm control pairs.
+
+| Sessions | Pairs | Release | Wins | First token | Eighth token | Tokens 9–64 | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | −0.24% | 5 | +2.28% | +1.98% | −0.55% | −0.43% |
+| 2 | 12 | −2.35% | 12 | −3.43% | −2.54% | −2.36% | −0.20% |
+
+These are medians of paired N/Z changes. Arrival times use the
+later client at each token. The last interval starts when
+every client has token eight and ends when all have token 64. CPU covers the process.
+
+The dual release time decreased in all 12 pairs. It fell by
+4.83% and 1.37% in the two passes, and by 2.03% and 2.35% with
+N first and second. Consecutive runs of the same policy changed
+by −0.39% for N and +1.13% for Z. The dual median of per-pair
+maximum gap changes was −4.13% with eight wins. For the single
+control the maximum gap change was +1.08% with four wins. The
+first and eighth single arrivals also took longer.
+
+| Sessions | Arm | Total through release | Paired ticks | Gap p50 | Gap p95 | Gap max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Z | 63.537 s | 0 | 118.75 | 160.91 | 200.72 |
+| 1 | N | 61.830 s | 0 | 108.13 | 158.91 | 170.38 |
+| 2 | Z | 117.120 s | 768 | 141.89 | 223.74 | 271.31 |
+| 2 | N | 111.232 s | 768 | 139.90 | 168.49 | 185.79 |
+
+The second table pools all token gaps within each mixed arm,
+in milliseconds. The largest pooled gap can reflect just one
+outlier. Dual time summed across pairs fell by 5.03%. The two
+arms each served both clients in all 768 mixed dual ticks.
+Including warmups and same-arm controls, 1,920 ticks served two
+clients and 1,024 served one. No I/O events were recorded during
+launches. Both arms peaked at 8,907,776 bytes of float workspace
+and 234,881,024 bytes of KV, including 117,440,512 bytes of
+cached prefix. These are the stream engine's capacity counters.
+The observation supports a sustained benefit for this one engine.
+It does not change the fixed-parent decision.
+
+On the separately exported N command, two loopback clients also
+matched the expected eight-token sequences. They reused 2,046
+prefix tokens in total, shared all eight ticks, and released all
+admission and KV reservations. An earlier startup stopped on a
+power change before any requests. No timing comparison uses
+that functional check.
 
 ## Which wait is being measured?
 
@@ -587,8 +801,8 @@ two-row projection test to Darwin arm64. Rerunning P and C changed
 only their route test executable hashes, with identical runtime
 sources, allocation classes, signatures, capacities and routes.
 
-The complete fixed-parent studies here contain 1,662 replays
-(11,634 forwards). These include the two original trace checks,
+The complete fixed-parent studies here contain 1,930 replays
+(13,510 forwards). These include the two original trace checks,
 readiness, warmups and same-arm controls. All matched the expected
 token IDs, full-logit digests, positions and KV bytes and hashes.
 The 90 replays before the system swap stop are separate. Fixed
@@ -596,11 +810,12 @@ replay journals retain the same short ID sequences as the original
 fixtures. The CLI and live stream checks retain only digests of
 completion content.
 
-The clean commands for [P](cli/result.json) and [S](cli-s/result.json)
+The clean commands for [P](cli/result.json), [S](cli-s/result.json)
+and [N](cli-n/result.json)
 each produced the byte-identical saved main JSON response on
 the 1,024-token prompt, including all 64 greedy tokens. Their peak
-process RSS readings were 2,197,012,480 and 2,197,700,608 bytes
-respectively. Both include the loader, model, tokenizer, workspace
+process RSS readings were 2,197,012,480, 2,197,700,608 and
+2,172,190,720 bytes respectively. Each includes the loader, model, tokenizer, workspace
 and prefill. These separate single runs do not measure an RSS
 difference or a speed ratio. The CLI check covers one prompt
 and cannot establish general model quality.

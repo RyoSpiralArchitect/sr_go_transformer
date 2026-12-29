@@ -4,6 +4,7 @@
 
 """Describe sensitivity of paired times without changing any selection rule."""
 
+from fractions import Fraction
 from itertools import groupby
 import json
 from pathlib import Path
@@ -18,10 +19,10 @@ from order.panel import load, require
 
 def describe(pairs):
     """Keep the original units and show the effect of every single omission."""
-    ratios = [n / z for z, n in pairs]
+    # Both direct scorers take the median before rounding to binary64.
     return dict(
-        **clients.influence(pairs),
-        wins=sum(v < 1 for v in ratios),
+        **clients.influence(pairs, ratio=Fraction),
+        wins=sum(n < z for z, n in pairs),
         saved_ns=sum(max(0, z - n) for z, n in pairs),
         lost_ns=sum(max(0, n - z) for z, n in pairs),
         median_delta_ns=median(n - z for z, n in pairs),
