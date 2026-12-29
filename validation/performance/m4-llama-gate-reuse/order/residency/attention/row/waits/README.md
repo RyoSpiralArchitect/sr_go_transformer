@@ -10,6 +10,10 @@
 [Compact design](compact.md) · [One-model protocol](one.md) ·
 [Runtime tests](verified-compact.json) · [Reproduction](measure.md#compact-follow-up)
 
+The [next experiment](../values/README.md) keeps the 141 dispatches
+and reuses each FP16 value load across three heads. Its two new
+processes, diagnostics and longer streams are reported separately.
+
 **The compact candidate reduced paired time by 2.53% and 1.92%.**
 Only the first order met the prespecified 2% minimum. Keep the
 default unchanged. These are medians of 24 paired times for seven

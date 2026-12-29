@@ -16,8 +16,20 @@ from order.residency.attention.row import parity
 from order.panel import load, probe, require
 
 
-def arm_for(arm):
+def runtime_for(arm):
+    if arm == "A":
+        return load(HERE.parent / "values", "sources.json")[verify.MAIN]
     if arm == "N":
+        return load(HERE, "verified-compact.json")[arm]["runtime"]
+    if arm == "S":
+        return load(HERE / "confirm", arm + ".json")["diagnostic"]["runtime"]
+    return load(HERE / "direct", arm + ".json")["diagnostic"]["runtime"]
+
+
+def arm_for(arm):
+    if arm == "A":
+        require(stream.report.sha(runtime_for(arm)), "unverified native command")
+    elif arm == "N":
         require(arm in load(HERE, "verified-compact.json"), "unverified compact command")
     elif arm == "S":
         require(load(HERE / "Y", "result.json")["selected"] == arm, "unqualified command")
@@ -34,9 +46,13 @@ def package(folder, arm=None):
     manifest = (
         "verified-ladder.json" if arm == "S" else "verified-handoff.json" if arm in "DE" else "verified.json"
     )
-    verified = load(HERE, "verified-compact.json" if arm == "N" else manifest)[arm]
+    expected = (
+        runtime_for(arm)
+        if arm == "A"
+        else load(HERE, "verified-compact.json" if arm == "N" else manifest)[arm]["runtime"]
+    )
     runtime = probe.sha(src / verify.MAIN)
-    require(runtime == verified["runtime"], "unverified code")
+    require(runtime == expected, "unverified code")
     env = probe.isolated_go_environment()
     require(
         env["CGO_ENABLED"] == "0"
@@ -104,18 +120,12 @@ def score(folder):
     require(headroom.check(folder) == journal.initial and len(rows) >= 4, "command preflight")
     build = rows[0]["build"]
     arm = arm_for(build["arm"])
-    study = "confirm" if arm == "S" else "direct"
-    expected = (
-        load(HERE, "verified-compact.json")[arm]
-        if arm == "N"
-        else load(HERE / study, arm + ".json")["diagnostic"]
-    )
     require(
         build["arm"] == arm
         and build["base"] == verify.BASE
         and build["protocol"] == probe.sha(HERE / "command.md")
         and build["config"] == probe.sha(parity.main.HERE / "config.json")
-        and build["runtime"] == expected["runtime"]
+        and build["runtime"] == runtime_for(arm)
         and all(stream.report.sha(build[k]) for k in ("binary", "patch")),
         "wrong build",
     )

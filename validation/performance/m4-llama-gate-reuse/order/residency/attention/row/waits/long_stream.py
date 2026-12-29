@@ -33,14 +33,15 @@ def plan():
     return probe.sha(HERE / "long.md")
 
 
-def driver(code):
+def driver(code, select=None):
     # Keep the original stream collector and its model and release checks.
     rep = stage.rep
     code = rep(code, "Op, Prompt string", "Op, Prompt, Arm string")
     code = rep(
         code,
         'case "stream":',
-        """case "stream":
+        select
+        or """case "stream":
             if req.Arm!="Z" && req.Arm!="N" { t.Fatal("bad policy") }
             requestControl.Store(req.Arm=="Z")""",
     )
@@ -62,14 +63,8 @@ def driver(code):
     return stage.export.formatted(code)
 
 
-def instrument(src):
-    diag = stream.instrument(src, "N")
-    main = src / stage.specialize.MAIN
+def attach(main):
     code = main.read_text()
-    verified = load(HERE, "verified-compact.json")
-    z = shared.export.standalone("Z")[stage.specialize.MAIN]
-    require(shared.checksums(z) == verified["Z"]["runtime"] == diag["reference"], "wrong control")
-    require(probe.sha(main) == verified["N"]["runtime"] == diag["runtime"], "wrong candidate")
     marker = "executor := newKernelExecutor(e.Config.KernelWorkers)\n\tvar workspace decodeWorkspace"
     actor = marker + "\n\tvar dispatch streamDispatch"
     old = "logits, err = e.Model.prefillSelected(e.ctx,"
@@ -77,6 +72,16 @@ def instrument(src):
     text = stage.export.formatted(stage.rep(stage.rep(code, marker, actor), old, new))
     require(stage.rep(stage.rep(text, actor, marker), new, old) == code, "actor drift")
     main.write_text(text)
+
+
+def instrument(src):
+    diag = stream.instrument(src, "N")
+    main = src / stage.specialize.MAIN
+    verified = load(HERE, "verified-compact.json")
+    z = shared.export.standalone("Z")[stage.specialize.MAIN]
+    require(shared.checksums(z) == verified["Z"]["runtime"] == diag["reference"], "wrong control")
+    require(probe.sha(main) == verified["N"]["runtime"] == diag["runtime"], "wrong candidate")
+    attach(main)
     path = main.parent / "fixed_stream_test.go"
     path.write_text(driver(path.read_text()))
     with path.with_name("fixed_reference_test.go").open("x") as f:
@@ -143,9 +148,12 @@ def verify(meta, s, seen):
 
 
 def run(folder, model):
-    info = manifest(folder)
+    collect(folder, model, NAME, manifest(folder), plan(), schedule())
+
+
+def collect(folder, model, binary, info, protocol, launches):
     require(
-        probe.sha(folder / NAME) == info["binary_sha256"] and probe.command("go", "version") == info["go"],
+        probe.sha(folder / binary) == info["binary_sha256"] and probe.command("go", "version") == info["go"],
         "wrong binary",
     )
     initial = ref.preflight(folder, model, ())
@@ -154,15 +162,15 @@ def run(folder, model):
     prior = load(HERE / "live", "result.json")
     seen = {}
     with rec.log:
-        rec.hold(rec.save("before", initial=initial, protocol=plan()), 30)
+        rec.hold(rec.save("before", initial=initial, protocol=protocol), 30)
         headroom.admission(folder)
         rec.save("load", binary=info["binary_sha256"])
-        with worker(folder, model, NAME, "live") as child:
+        with worker(folder, model, binary, "live") as child:
             rec.hold(rec.save("loaded"), 10)
             endpoint = child.request("prepare", prompt=stream.prompt())
             rec.save("primed", endpoint=endpoint)
             require(endpoint == dict(ids=prior["prompts"], prefix=112 << 20), "different prompts")
-            for meta in schedule():
+            for meta in launches:
                 response = child.request(
                     "stream", order=["AB".index(k) for k in meta["order"]], arm=meta["arm"]
                 )
@@ -176,8 +184,8 @@ def measures(s):
     return dict(**matched.quantities(s), eighth=end[0], final=end[1], after_eight=end[1] - end[0])
 
 
-def analyze(rows, cell):
-    runs = [r for r in rows if r["cell"] == cell and r["kind"] != "warm"]
+def analyze(rows, cell, key="NZ"):
+    runs = [r for r in rows if r["cell"] == cell and r["kind"] != "warm" and r["arm"] in tuple(key)]
     pairs = []
     controls = []
     for (batch, kind, _), seq in groupby(runs, key=lambda v: (v["batch"], v["kind"], v["pair"])):
@@ -187,25 +195,30 @@ def analyze(rows, cell):
             require(x["arm"] == y["arm"], "bad repeat")
             controls.append(dict(batch=batch, arm=x["arm"], ratio=y["result"]["ns"] / x["result"]["ns"]))
         else:
-            require({x["arm"], y["arm"]} == {"Z", "N"}, "not a mixed pair")
+            require({x["arm"], y["arm"]} == set(key), "not a mixed pair")
             pairs.append((batch, {r["arm"]: measures(r["result"]) for r in (x, y)}))
     require((len(pairs), len(controls)) == ((12, 2) if cell == "dual" else (8, 0)), "pair coverage")
     arms = {
         a: stream.summary(
             [r["result"] for r in runs if r["kind"] == "mixed" and r["arm"] == a], tokens=TOKENS
         )
-        for a in "ZN"
+        for a in key[::-1]
     }
-    return dict(arms=arms, comparisons=matched.comparison(pairs, "NZ"), controls=controls)
+    return dict(arms=arms, comparisons=matched.comparison(pairs, key), controls=controls)
 
 
 def score(folder):
-    info = manifest(folder)
+    summary, pulses = read(folder, manifest(folder), plan(), schedule(), "ZN")
+    require(len(pulses) == 46, "launch count")
+    return dict(**summary, cells={c: analyze(pulses, c) for c in ("single", "dual")})
+
+
+def read(folder, info, protocol, launches, arms):
     raw = folder / "journal.jsonl"
     with raw.open() if raw.is_file() else gzip.open(folder / "journal.jsonl.gz", "rt") as f:
         rows = list(map(json.loads, f))
     reader = report.parent.GuardedJournal(rows)
-    require(reader.initial == headroom.check(folder, 6) and rows[0]["protocol"] == plan(), "bad preflight")
+    require(reader.initial == headroom.check(folder, 6) and rows[0]["protocol"] == protocol, "bad preflight")
     reader.hold(30)
     headroom.admission(folder, rows)
     reader.take("load", binary=info["binary_sha256"])
@@ -213,7 +226,7 @@ def score(folder):
     reader.hold(10)
     reader.take("primed", endpoint=dict(ids=load(HERE / "live", "result.json")["prompts"], prefix=112 << 20))
     pulses, seen, io = [], {}, []
-    for i, meta in enumerate(schedule(), 1):
+    for i, meta in enumerate(launches, 1):
         p = reader.take("pulse", **meta)
         s = p["result"]
         verify(meta, s, seen)
@@ -224,21 +237,19 @@ def score(folder):
     env = reader.finish()
     loads = [r["load_one"] for r in pulses]
     env["one_minute_load"] = [min(loads), median(loads), max(loads)]
-    require(len(pulses) == 46, "launch count")
     high = {
         a: {
             k: max(r["result"][k] for r in pulses if r["arm"] == a)
             for k in ("workspace", "kv", "prefix_bytes")
         }
-        for a in "ZN"
+        for a in arms
     }
     return dict(
         environment=env,
         io_events=io,
         high_water=high,
         total=stream.summary([r["result"] for r in pulses], tokens=TOKENS),
-        cells={c: analyze(pulses, c) for c in ("single", "dual")},
-    )
+    ), pulses
 
 
 if __name__ == "__main__":

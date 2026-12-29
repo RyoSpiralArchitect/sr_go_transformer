@@ -48,15 +48,16 @@ def cells(mode):
             yield 1, cell
 
 
-def schedule(mode, batch, cell):
+def schedule(mode, batch, cell, *, study=shared):
     if mode in ORDERS:
         events = direct.schedule(batch, cell, "N")
         for idx, group in groupby(events, lambda p: p[0]):
             first, second = group
             yield from ((first, second) if mode == "ZN" else (second, first))
     else:
+        names = str.maketrans("ZN", study.DIAGNOSTIC_ARMS)
         for i, order in enumerate(paired_trace.ORDER):
-            for arm in order:
+            for arm in order.translate(names):
                 yield i, arm
 
 
@@ -77,9 +78,9 @@ def process(folder, model, mode):
             child.stop()
 
 
-def run(folder, model, mode):
+def run(folder, model, mode, *, study=shared):
     name = executable(mode)
-    info = shared.manifest(folder, name)
+    info = study.manifest(folder, name)
     binary = info["binary_sha256"]
     require(
         probe.sha(folder / name) == binary and probe.command("go", "version") == info["go"], "wrong binary"
@@ -88,7 +89,7 @@ def run(folder, model, mode):
     require(initial == headroom.check(folder, 6) and initial["free_percent"] >= 60, "single-load preflight")
     log = ref.Recorder(folder / "journal.jsonl", initial)
     with log.log:
-        log.hold(log.save("before", initial=initial, mode=mode, protocol=shared.plan()), 30)
+        log.hold(log.save("before", initial=initial, mode=mode, protocol=study.plan()), 30)
         headroom.admission(folder)
         print("loading", mode, flush=True)
         log.save("load", binary=binary)
@@ -100,7 +101,7 @@ def run(folder, model, mode):
                 data = child.request("load", sessions=n, prefix=p, ids=sig["ids"])
                 log.save("parent", batch=batch, cell=cell, loaded=data)
                 require(data == endpoint, "wrong snapshot")
-                for i, arm in schedule(mode, batch, cell):
+                for i, arm in schedule(mode, batch, cell, study=study):
                     s = child.request("decode", arm=arm)
                     log.save("sample", batch=batch, cell=cell, pair=i, arm=arm, sample=s)
                     observe.verify("X" if mode == "clocks" else "Y", arm, cell, s, sig)
@@ -113,8 +114,8 @@ def run(folder, model, mode):
         )
 
 
-def read(folder, mode):
-    binary = shared.manifest(folder, executable(mode))["binary_sha256"]
+def read(folder, mode, *, study=shared):
+    binary = study.manifest(folder, executable(mode))["binary_sha256"]
     path = folder / "journal.jsonl"
     if not path.exists():
         hashes = json.loads((folder / "hashes.json").read_bytes())
@@ -127,7 +128,7 @@ def read(folder, mode):
     require(
         reader.initial == headroom.check(folder, 6)
         and reader.initial["free_percent"] >= 60
-        and rows[0]["protocol"] == shared.plan()
+        and rows[0]["protocol"] == study.plan()
         and rows[0]["mode"] == mode,
         "preflight",
     )
@@ -141,7 +142,7 @@ def read(folder, mode):
     for batch, cell in cells(mode):
         endpoint, sig = ref.fixture(cell)
         reader.take("parent", batch=batch, cell=cell, loaded=endpoint)
-        for i, arm in schedule(mode, batch, cell):
+        for i, arm in schedule(mode, batch, cell, study=study):
             row = reader.take("sample", batch=batch, cell=cell, pair=i, arm=arm)
             if mode == "clocks" and path.exists():
                 archive.compact(row, "X")
@@ -199,14 +200,14 @@ def ordinary(folder, mode):
     return data, env
 
 
-def diagnostics(folder, mode):
+def diagnostics(folder, mode, *, study=shared):
     require(mode in ("trace", "clocks"), "wrong diagnostic")
-    rows, env = read(folder, mode)
+    rows, env = read(folder, mode, study=study)
     require(len(rows) == 20, "wrong sample count")
     results = {}
     for cell in paired_trace.CELLS:
         results[cell] = {}
-        for a in "ZN":
+        for a in study.DIAGNOSTIC_ARMS:
             group = [r for r in rows if r["arm"] == a and r["cell"] == cell and r["pair"]]
             require(len(group) == 4, "unbalanced samples")
             if mode == "trace":
@@ -234,7 +235,7 @@ def inventory(folder, mode):
     return {name: probe.sha(folder / name) for name in names}
 
 
-def save(folder, target, mode):
+def save(folder, target, mode, *, study=shared):
     name = executable(mode)
     target.mkdir(parents=True)
     for filename in (name + ".json", "settle.jsonl"):
@@ -253,7 +254,7 @@ def save(folder, target, mode):
     hashes = inventory(target, mode)
     hashes["original_journal"] = probe.sha(folder / "journal.jsonl")
     (target / "hashes.json").write_text(json.dumps(hashes, indent=2) + "\n")
-    require(read(folder, mode) == read(target, mode), "changed archive")
+    require(read(folder, mode, study=study) == read(target, mode, study=study), "changed archive")
 
 
 if __name__ == "__main__":

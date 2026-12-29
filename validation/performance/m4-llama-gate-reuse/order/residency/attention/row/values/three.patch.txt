@@ -1,0 +1,84 @@
+--- a/cmd/monolith/monolith.go
++++ b/cmd/monolith/monolith.go
+@@ -8247,7 +8247,7 @@
+			func(p *kvPage) []uint16 { return p.F16 }, [1]pendingKVHead[H]{{
+				key:   (*[sharedKVHeadDim]H)(keys[kv:]),
+				value: (*[sharedKVHeadDim]H)(values[kv:]),
+-			}})
++			}}, false)
+	}
+ }
+
+@@ -8305,6 +8305,7 @@
+ type inferenceAttentionPlan struct {
+	lanes, stride, work int
+	sharedKV            bool
++	threeHeadValues     bool
+ }
+
+ func planInferenceAttention(e *kernelExecutor, c Config, rows, maxPos int) inferenceAttentionPlan {
+@@ -8446,7 +8447,7 @@
+				for head := begin - rowStart; head < rowEnd-rowStart; head++ {
+					start := row*job.dim + head*width
+					attendSharedKV[T](w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData,
+-						[0]pendingKVHead[T]{})
++						[0]pendingKVHead[T]{}, false)
+				}
+			} else {
+				second := w.Logits[2*lane*plan.stride : 2*lane*plan.stride+length]
+@@ -8455,7 +8456,7 @@
+				for head := begin - rowStart; head < rowEnd-rowStart; head++ {
+					start := row*job.dim + head*width
+					attendSharedKV[T](w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData,
+-						[0]pendingKVHead[T]{})
++						[0]pendingKVHead[T]{}, plan.threeHeadValues)
+				}
+			}
+			begin = rowEnd
+@@ -8578,13 +8579,16 @@
+	[0]pendingKVHead[H] | [1]pendingKVHead[H]
+ }
+
++// Each call accumulates one FP16 value page into three 128-wide FP32 heads.
++var attentionThreeValuePage func(values *uint16, strideBytes, rows int, out, s0, s1, s2 *float32)
++
+ // The key and value passes each visit a page once per KV head. Four adjacent
+ // positions give the dot products independent accumulators while every
+ // query head retains its original dimension and position reduction order.
+ // The score array length specializes the fourth head at compile time.
+ // A pending row is local to one three-query FP16 group. Its last score
+ // participates in the same softmax and its value is accumulated last.
+-func attendSharedKV[H, T attentionKVWord, S attentionScoreGroup, P attentionTail[H]](q, out []float32, scores S, cache *KVCache, layer, head int, pageData func(*kvPage) []T, tail P) {
++func attendSharedKV[H, T attentionKVWord, S attentionScoreGroup, P attentionTail[H]](q, out []float32, scores S, cache *KVCache, layer, head int, pageData func(*kvPage) []T, tail P, threeHeadValues bool) {
+	const hd = sharedKVHeadDim
+	q0, q1, q2 := (*[hd]float32)(q), (*[hd]float32)(q[hd:]), (*[hd]float32)(q[2*hd:])
+	s0, s1, s2 := scores[0], scores[1], scores[2]
+@@ -8684,6 +8688,20 @@
+	}
+	clear(out)
+	o0, o1, o2 := (*[hd]float32)(out), (*[hd]float32)(out[hd:]), (*[hd]float32)(out[2*hd:])
++	if hd == 128 && len(tail) == 0 && len(scores) == 3 && unsafe.Sizeof(T(0)) == 2 && threeHeadValues && attentionThreeValuePage != nil && length > 0 {
++		// The page kernel reads rows consecutive weights from each head.
++		_ = s1[length-1]
++		_ = s2[length-1]
++		for pageIndex, page := range pages {
++			start := pageIndex * pageTokens
++			rows := min(pageTokens, length-start)
++			values := page.F16[base+pageTokens*stride:]
++			// Check the end of the last row before handing the page to assembly.
++			_ = values[(rows-1)*stride+hd-1]
++			attentionThreeValuePage(&values[0], 2*stride, rows, &out[0], &s0[start], &s1[start], &s2[start])
++		}
++		return
++	}
+	for pageIndex, page := range pages {
+		start := pageIndex * pageTokens
+		rows := min(pageTokens, length-start)
+@@ -8995,6 +9013,7 @@
+		switch c.Dim / c.Heads {
+		case sharedKVHeadDim:
+			attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
++			attention.threeHeadValues = groupDual
+		case 64:
+			// Three extra score vectors per lane borrow the as-yet unwritten logits.
+			attention.sharedKV = c.Heads == 14 && c.KVHeads == 2 && caches[0].format == "f16" &&

@@ -1,0 +1,1977 @@
+{
+  "runs": {
+    "forward": {
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 60,
+        "initial_swapouts": 0,
+        "final_swapouts": 0,
+        "binary": "ded31b1cf59c01f8c8ddd245d57c257ff109d4c8e29730e54fb4167506a6fa8d",
+        "one_minute_load": [
+          5.263671875,
+          7.04443359375,
+          7.6416015625
+        ],
+        "all_replays": 171,
+        "replays": 162,
+        "readiness": [
+          {
+            "arm": "Z",
+            "cell": "short",
+            "total_ns": 651331667,
+            "io": [
+              8,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "short",
+            "total_ns": 502178667,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "A",
+            "cell": "short",
+            "total_ns": 499890458,
+            "io": [
+              2,
+              0
+            ]
+          },
+          {
+            "arm": "Z",
+            "cell": "target",
+            "total_ns": 539508791,
+            "io": [
+              1,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "target",
+            "total_ns": 535841917,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "A",
+            "cell": "target",
+            "total_ns": 540853499,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "Z",
+            "cell": "dual",
+            "total_ns": 708876081,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "dual",
+            "total_ns": 690907208,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "A",
+            "cell": "dual",
+            "total_ns": 641904540,
+            "io": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "by_reference": {
+        "Z": {
+          "candidate": "A",
+          "io": {
+            "Z": [
+              0,
+              0
+            ],
+            "N": [
+              0,
+              0
+            ],
+            "A": [
+              2,
+              0
+            ]
+          },
+          "cells": {
+            "short": {
+              "arms": {
+                "Z": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 93512959,
+                  "median_of_medians_ns": 75366791.5,
+                  "median_of_maxima_ns": 79596666.5,
+                  "median_total_ns": 532208188.0,
+                  "forwards_per_second": 13.19910161257667,
+                  "user_ns": 15663906000,
+                  "median_user_ns": 1956492500.0,
+                  "system_ns": 167253000,
+                  "median_system_ns": 20908000.0,
+                  "cpu_ns": 15831159000,
+                  "median_cpu_ns": 1979329500.0,
+                  "wall_ns": 4242713000,
+                  "busy_cores": 3.7313763622474583,
+                  "median_ns": 76225979.5,
+                  "p95_ns": 80798708,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671136
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                },
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 81974625,
+                  "median_of_medians_ns": 75447874.5,
+                  "median_of_maxima_ns": 79631208.5,
+                  "median_total_ns": 529631791.5,
+                  "forwards_per_second": 13.239290110191043,
+                  "user_ns": 15616654000,
+                  "median_user_ns": 1947930000.0,
+                  "system_ns": 167641000,
+                  "median_system_ns": 20563500.0,
+                  "cpu_ns": 15784295000,
+                  "median_cpu_ns": 1969480500.0,
+                  "wall_ns": 4229834042,
+                  "busy_cores": 3.7316582266042486,
+                  "median_ns": 76214666.5,
+                  "p95_ns": 80206875,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671136
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2014262374,
+                    "cpu_ns": 7496874000,
+                    "forwards_per_second": 13.900870294467408
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2019711292,
+                    "cpu_ns": 7496823000,
+                    "forwards_per_second": 13.863367556990418
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2228450626,
+                    "cpu_ns": 8334285000,
+                    "forwards_per_second": 12.564783654309243
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2210122750,
+                    "cpu_ns": 8287472000,
+                    "forwards_per_second": 12.668979584957443
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9975115041390227,
+                  "wins": 5,
+                  "first": 0.9999039474693203,
+                  "second": 0.9952577957397098,
+                  "Z_first": 1.0018253983861494,
+                  "A_first": 0.9915623392888635
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 638464,
+              "kv_bytes": 18350080
+            },
+            "target": {
+              "arms": {
+                "Z": {
+                  "steps": 56,
+                  "over100": 1,
+                  "worst_ns": 106301334,
+                  "median_of_medians_ns": 80934521.0,
+                  "median_of_maxima_ns": 86238479.0,
+                  "median_total_ns": 571524812.5,
+                  "forwards_per_second": 12.271470123862949,
+                  "user_ns": 17131036000,
+                  "median_user_ns": 2124080000.0,
+                  "system_ns": 115030000,
+                  "median_system_ns": 14123500.0,
+                  "cpu_ns": 17246066000,
+                  "median_cpu_ns": 2139112000.0,
+                  "wall_ns": 4563430415,
+                  "busy_cores": 3.779188994163725,
+                  "median_ns": 81358437.5,
+                  "p95_ns": 92403167,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671584
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                },
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 88193041,
+                  "median_of_medians_ns": 79468000.0,
+                  "median_of_maxima_ns": 82558166.5,
+                  "median_total_ns": 556745083.0,
+                  "forwards_per_second": 12.44396363734275,
+                  "user_ns": 17071981000,
+                  "median_user_ns": 2103298000.0,
+                  "system_ns": 112639000,
+                  "median_system_ns": 13471000.0,
+                  "cpu_ns": 17184620000,
+                  "median_cpu_ns": 2118177000.0,
+                  "wall_ns": 4500173870,
+                  "busy_cores": 3.8186569000277317,
+                  "median_ns": 80459896.0,
+                  "p95_ns": 87862958,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671584
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2192662873,
+                    "cpu_ns": 8258300000,
+                    "forwards_per_second": 12.7698609507126
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2158758582,
+                    "cpu_ns": 8212951000,
+                    "forwards_per_second": 12.970417458194499
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 1,
+                    "wall_ns": 2370767542,
+                    "cpu_ns": 8987766000,
+                    "forwards_per_second": 11.81052106710511
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2341415288,
+                    "cpu_ns": 8971669000,
+                    "forwards_per_second": 11.95857913096534
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9963145388694942,
+                  "wins": 5,
+                  "first": 0.995195006614168,
+                  "second": 0.9963145388694942,
+                  "Z_first": 0.9942224738097709,
+                  "A_first": 0.9972870716738914
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 652400,
+              "kv_bytes": 121110528
+            },
+            "dual": {
+              "arms": {
+                "Z": {
+                  "steps": 168,
+                  "over100": 168,
+                  "worst_ns": 146801625,
+                  "median_of_medians_ns": 111743458.5,
+                  "median_of_maxima_ns": 113113312.5,
+                  "median_total_ns": 781171272.0,
+                  "forwards_per_second": 8.951217280910583,
+                  "user_ns": 69702665000,
+                  "median_user_ns": 2922235000.0,
+                  "system_ns": 579242000,
+                  "median_system_ns": 22750000.0,
+                  "cpu_ns": 70281907000,
+                  "median_cpu_ns": 2945594500.0,
+                  "wall_ns": 18768397049,
+                  "busy_cores": 3.74469416948661,
+                  "median_ns": 111381500.0,
+                  "p95_ns": 120536792,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342048
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    13
+                  ]
+                },
+                "A": {
+                  "steps": 168,
+                  "over100": 57,
+                  "worst_ns": 159643333,
+                  "median_of_medians_ns": 99462729.0,
+                  "median_of_maxima_ns": 100933187.0,
+                  "median_total_ns": 691553749.0,
+                  "forwards_per_second": 9.990692752697992,
+                  "user_ns": 63600218000,
+                  "median_user_ns": 2643559000.0,
+                  "system_ns": 445350000,
+                  "median_system_ns": 16395500.0,
+                  "cpu_ns": 64045568000,
+                  "median_cpu_ns": 2660255500.0,
+                  "wall_ns": 16815650742,
+                  "busy_cores": 3.8086880479763474,
+                  "median_ns": 99387875.0,
+                  "p95_ns": 106186875,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9163146583,
+                    "cpu_ns": 34535444000,
+                    "forwards_per_second": 9.167156635455518
+                  },
+                  "A": {
+                    "steps": 84,
+                    "over100": 9,
+                    "wall_ns": 8159580123,
+                    "cpu_ns": 31347900000,
+                    "forwards_per_second": 10.294647363437624
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9605250466,
+                    "cpu_ns": 35746463000,
+                    "forwards_per_second": 8.745217034926615
+                  },
+                  "A": {
+                    "steps": 84,
+                    "over100": 48,
+                    "wall_ns": 8656070619,
+                    "cpu_ns": 32697668000,
+                    "forwards_per_second": 9.70417221592679
+                  }
+                }
+              },
+              "ratios": {
+                "typical": {
+                  "ratio": 0.8896990517157645,
+                  "wins": 23,
+                  "strata": {
+                    "first": 0.8907857848720722,
+                    "second": 0.8845214492380468,
+                    "before": 0.8869088333815303,
+                    "after": 0.8912718760151703
+                  }
+                },
+                "total": {
+                  "ratio": 0.8894417061536551,
+                  "wins": 23,
+                  "strata": {
+                    "first": 0.8910758824672359,
+                    "second": 0.8747854741436395,
+                    "before": 0.8868720110879625,
+                    "after": 0.891845995192351
+                  }
+                },
+                "maximum": {
+                  "ratio": 0.8888336491780678,
+                  "wins": 22,
+                  "strata": {
+                    "first": 0.891740290081771,
+                    "second": 0.8674064559848679,
+                    "before": 0.887203717614859,
+                    "after": 0.8888336491780678
+                  }
+                },
+                "cpu": {
+                  "ratio": 0.9068838829522574,
+                  "wins": 23,
+                  "strata": {
+                    "first": 0.9084041193136949,
+                    "second": 0.9017965283725679,
+                    "before": 0.9044949168652321,
+                    "after": 0.9091165165687757
+                  }
+                }
+              },
+              "controls": [
+                {
+                  "batch": 1,
+                  "arm": "Z",
+                  "total": 1.046869195070887,
+                  "cpu": 1.0126032359030983
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 0.9971514147215071,
+                  "cpu": 0.999542092056371
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 1.0013004432232917,
+                  "cpu": 1.0019210131654737
+                },
+                {
+                  "batch": 1,
+                  "arm": "Z",
+                  "total": 1.0026433332092666,
+                  "cpu": 1.0019762597082185
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0022938135256552,
+                  "cpu": 0.998489328792642
+                },
+                {
+                  "batch": 2,
+                  "arm": "Z",
+                  "total": 1.0031539214655767,
+                  "cpu": 1.0053805448681155
+                },
+                {
+                  "batch": 2,
+                  "arm": "Z",
+                  "total": 1.0323254839204195,
+                  "cpu": 1.0136795173143691
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 0.9964703368699762,
+                  "cpu": 0.995894863838634
+                }
+              ],
+              "workspace_bytes": 1288304,
+              "kv_bytes": 242221056
+            }
+          },
+          "checks": {
+            "elapsed": true,
+            "wins": true,
+            "direction": true,
+            "cpu": true,
+            "maximum": true,
+            "typical": true,
+            "slow_steps": true,
+            "short": true,
+            "target": true,
+            "io": false,
+            "readiness_io": false
+          },
+          "passed": false,
+          "reference": "Z"
+        },
+        "N": {
+          "candidate": "A",
+          "io": {
+            "Z": [
+              0,
+              0
+            ],
+            "N": [
+              0,
+              0
+            ],
+            "A": [
+              2,
+              0
+            ]
+          },
+          "cells": {
+            "short": {
+              "arms": {
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 81974625,
+                  "median_of_medians_ns": 75447874.5,
+                  "median_of_maxima_ns": 79631208.5,
+                  "median_total_ns": 529631791.5,
+                  "forwards_per_second": 13.239290110191043,
+                  "user_ns": 15616654000,
+                  "median_user_ns": 1947930000.0,
+                  "system_ns": 167641000,
+                  "median_system_ns": 20563500.0,
+                  "cpu_ns": 15784295000,
+                  "median_cpu_ns": 1969480500.0,
+                  "wall_ns": 4229834042,
+                  "busy_cores": 3.7316582266042486,
+                  "median_ns": 76214666.5,
+                  "p95_ns": 80206875,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671136
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                },
+                "N": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 83050959,
+                  "median_of_medians_ns": 75519833.5,
+                  "median_of_maxima_ns": 79629666.5,
+                  "median_total_ns": 531720125.5,
+                  "forwards_per_second": 13.165741531168498,
+                  "user_ns": 15663975000,
+                  "median_user_ns": 1951799500.0,
+                  "system_ns": 168107000,
+                  "median_system_ns": 20655000.0,
+                  "cpu_ns": 15832082000,
+                  "median_cpu_ns": 1973532500.0,
+                  "wall_ns": 4253463420,
+                  "busy_cores": 3.7221624912904505,
+                  "median_ns": 76265562.5,
+                  "p95_ns": 81271083,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671024
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2019711292,
+                    "cpu_ns": 7496823000,
+                    "forwards_per_second": 13.863367556990418
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2040285335,
+                    "cpu_ns": 7533366000,
+                    "forwards_per_second": 13.723570678902124
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2210122750,
+                    "cpu_ns": 8287472000,
+                    "forwards_per_second": 12.668979584957443
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2213178085,
+                    "cpu_ns": 8298716000,
+                    "forwards_per_second": 12.651489814476452
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9994394726321042,
+                  "wins": 4,
+                  "first": 0.9903897382968583,
+                  "second": 1.000556826686935,
+                  "A_first": 0.9956670694020745,
+                  "N_first": 0.9994394726321042
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 638464,
+              "kv_bytes": 18350080
+            },
+            "target": {
+              "arms": {
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 88193041,
+                  "median_of_medians_ns": 79468000.0,
+                  "median_of_maxima_ns": 82558166.5,
+                  "median_total_ns": 556745083.0,
+                  "forwards_per_second": 12.44396363734275,
+                  "user_ns": 17071981000,
+                  "median_user_ns": 2103298000.0,
+                  "system_ns": 112639000,
+                  "median_system_ns": 13471000.0,
+                  "cpu_ns": 17184620000,
+                  "median_cpu_ns": 2118177000.0,
+                  "wall_ns": 4500173870,
+                  "busy_cores": 3.8186569000277317,
+                  "median_ns": 80459896.0,
+                  "p95_ns": 87862958,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671584
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                },
+                "N": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 88925500,
+                  "median_of_medians_ns": 79270916.5,
+                  "median_of_maxima_ns": 84322334.0,
+                  "median_total_ns": 561255917.0,
+                  "forwards_per_second": 12.431668253225029,
+                  "user_ns": 17098600000,
+                  "median_user_ns": 2112084000.0,
+                  "system_ns": 108443000,
+                  "median_system_ns": 13444500.0,
+                  "cpu_ns": 17207043000,
+                  "median_cpu_ns": 2126438500.0,
+                  "wall_ns": 4504624710,
+                  "busy_cores": 3.8198616106246064,
+                  "median_ns": 81023333.0,
+                  "p95_ns": 88335833,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671584
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2158758582,
+                    "cpu_ns": 8212951000,
+                    "forwards_per_second": 12.970417458194499
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2156709670,
+                    "cpu_ns": 8213215000,
+                    "forwards_per_second": 12.982739582189568
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2341415288,
+                    "cpu_ns": 8971669000,
+                    "forwards_per_second": 11.95857913096534
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2347915040,
+                    "cpu_ns": 8993828000,
+                    "forwards_per_second": 11.925474100630149
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9976015210288496,
+                  "wins": 5,
+                  "first": 1.001370245493685,
+                  "second": 0.9953890561889287,
+                  "A_first": 1.001370245493685,
+                  "N_first": 0.9938539017913575
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 652400,
+              "kv_bytes": 121110528
+            },
+            "dual": {
+              "arms": {
+                "A": {
+                  "steps": 168,
+                  "over100": 57,
+                  "worst_ns": 159643333,
+                  "median_of_medians_ns": 99462729.0,
+                  "median_of_maxima_ns": 100933187.0,
+                  "median_total_ns": 691553749.0,
+                  "forwards_per_second": 9.990692752697992,
+                  "user_ns": 63600218000,
+                  "median_user_ns": 2643559000.0,
+                  "system_ns": 445350000,
+                  "median_system_ns": 16395500.0,
+                  "cpu_ns": 64045568000,
+                  "median_cpu_ns": 2660255500.0,
+                  "wall_ns": 16815650742,
+                  "busy_cores": 3.8086880479763474,
+                  "median_ns": 99387875.0,
+                  "p95_ns": 106186875,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                },
+                "N": {
+                  "steps": 168,
+                  "over100": 167,
+                  "worst_ns": 157509125,
+                  "median_of_medians_ns": 109775875.5,
+                  "median_of_maxima_ns": 110989666.5,
+                  "median_total_ns": 765491397.0,
+                  "forwards_per_second": 9.040629010877247,
+                  "user_ns": 70265983000,
+                  "median_user_ns": 2931891000.0,
+                  "system_ns": 449079000,
+                  "median_system_ns": 17245000.0,
+                  "cpu_ns": 70715062000,
+                  "median_cpu_ns": 2948877500.0,
+                  "wall_ns": 18582777791,
+                  "busy_cores": 3.8054085775189477,
+                  "median_ns": 109438937.5,
+                  "p95_ns": 129827833,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 84,
+                    "over100": 9,
+                    "wall_ns": 8159580123,
+                    "cpu_ns": 31347900000,
+                    "forwards_per_second": 10.294647363437624
+                  },
+                  "N": {
+                    "steps": 84,
+                    "over100": 83,
+                    "wall_ns": 9160100960,
+                    "cpu_ns": 34794396000,
+                    "forwards_per_second": 9.17020460438244
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 84,
+                    "over100": 48,
+                    "wall_ns": 8656070619,
+                    "cpu_ns": 32697668000,
+                    "forwards_per_second": 9.70417221592679
+                  },
+                  "N": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9422676831,
+                    "cpu_ns": 35920666000,
+                    "forwards_per_second": 8.914664219794252
+                  }
+                }
+              },
+              "ratios": {
+                "typical": {
+                  "ratio": 0.9089000167543151,
+                  "wins": 23,
+                  "strata": {
+                    "first": 0.9074497085705348,
+                    "second": 0.9104967600600169,
+                    "before": 0.9059937945061902,
+                    "after": 0.909153237410709
+                  }
+                },
+                "total": {
+                  "ratio": 0.9082618385341423,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9074487706012098,
+                    "second": 0.9091921982627456,
+                    "before": 0.9044827073741789,
+                    "after": 0.9096727944053803
+                  }
+                },
+                "maximum": {
+                  "ratio": 0.909974407847927,
+                  "wins": 22,
+                  "strata": {
+                    "first": 0.9057520658533782,
+                    "second": 0.9154634238721007,
+                    "before": 0.9006013780170907,
+                    "after": 0.9178483025713055
+                  }
+                },
+                "cpu": {
+                  "ratio": 0.904625128353582,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9032145370633001,
+                    "second": 0.9046503918205165,
+                    "before": 0.9023918606903245,
+                    "after": 0.9065915389025431
+                  }
+                }
+              },
+              "controls": [
+                {
+                  "batch": 1,
+                  "arm": "N",
+                  "total": 1.0038071674798523,
+                  "cpu": 1.0032482415994026
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 0.9971514147215071,
+                  "cpu": 0.999542092056371
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 1.0013004432232917,
+                  "cpu": 1.0019210131654737
+                },
+                {
+                  "batch": 1,
+                  "arm": "N",
+                  "total": 1.0056798128823434,
+                  "cpu": 1.0007333846871986
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0022938135256552,
+                  "cpu": 0.998489328792642
+                },
+                {
+                  "batch": 2,
+                  "arm": "N",
+                  "total": 0.9951320215804044,
+                  "cpu": 1.0004634932581422
+                },
+                {
+                  "batch": 2,
+                  "arm": "N",
+                  "total": 0.9745160889483113,
+                  "cpu": 0.9935122914779739
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 0.9964703368699762,
+                  "cpu": 0.995894863838634
+                }
+              ],
+              "workspace_bytes": 1288304,
+              "kv_bytes": 242221056
+            }
+          },
+          "checks": {
+            "elapsed": true,
+            "wins": true,
+            "direction": true,
+            "cpu": true,
+            "maximum": true,
+            "typical": true,
+            "slow_steps": true,
+            "short": true,
+            "target": true,
+            "io": false,
+            "readiness_io": false
+          },
+          "passed": false,
+          "reference": "N"
+        }
+      },
+      "passed": false
+    },
+    "reverse": {
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 65,
+        "initial_swapouts": 0,
+        "final_swapouts": 0,
+        "binary": "ded31b1cf59c01f8c8ddd245d57c257ff109d4c8e29730e54fb4167506a6fa8d",
+        "one_minute_load": [
+          5.099609375,
+          6.28466796875,
+          8.06201171875
+        ],
+        "all_replays": 171,
+        "replays": 162,
+        "readiness": [
+          {
+            "arm": "A",
+            "cell": "short",
+            "total_ns": 623909875,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "short",
+            "total_ns": 500552959,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "Z",
+            "cell": "short",
+            "total_ns": 499825834,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "A",
+            "cell": "target",
+            "total_ns": 535543917,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "target",
+            "total_ns": 535273125,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "Z",
+            "cell": "target",
+            "total_ns": 534997709,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "A",
+            "cell": "dual",
+            "total_ns": 643957417,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "N",
+            "cell": "dual",
+            "total_ns": 688920957,
+            "io": [
+              0,
+              0
+            ]
+          },
+          {
+            "arm": "Z",
+            "cell": "dual",
+            "total_ns": 708879873,
+            "io": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "by_reference": {
+        "Z": {
+          "candidate": "A",
+          "io": {
+            "Z": [
+              0,
+              0
+            ],
+            "N": [
+              0,
+              0
+            ],
+            "A": [
+              0,
+              0
+            ]
+          },
+          "cells": {
+            "short": {
+              "arms": {
+                "Z": {
+                  "steps": 56,
+                  "over100": 2,
+                  "worst_ns": 110307125,
+                  "median_of_medians_ns": 73912396.0,
+                  "median_of_maxima_ns": 74992812.5,
+                  "median_total_ns": 517439062.5,
+                  "forwards_per_second": 13.271424507901207,
+                  "user_ns": 15389824000,
+                  "median_user_ns": 1911867000.0,
+                  "system_ns": 171033000,
+                  "median_system_ns": 20563000.0,
+                  "cpu_ns": 15560857000,
+                  "median_cpu_ns": 1932407500.0,
+                  "wall_ns": 4219592250,
+                  "busy_cores": 3.6877631956026082,
+                  "median_ns": 73411979.0,
+                  "p95_ns": 86274875,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671024
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                },
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 82082625,
+                  "median_of_medians_ns": 73850291.5,
+                  "median_of_maxima_ns": 74529395.5,
+                  "median_total_ns": 515856292.0,
+                  "forwards_per_second": 13.49896373493413,
+                  "user_ns": 15297296000,
+                  "median_user_ns": 1909529500.0,
+                  "system_ns": 165188000,
+                  "median_system_ns": 20482500.0,
+                  "cpu_ns": 15462484000,
+                  "median_cpu_ns": 1929744000.0,
+                  "wall_ns": 4148466586,
+                  "busy_cores": 3.727276977999986,
+                  "median_ns": 72774916.5,
+                  "p95_ns": 80873875,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671024
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2005524417,
+                    "cpu_ns": 7481365000,
+                    "forwards_per_second": 13.961435603902697
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2001059583,
+                    "cpu_ns": 7476854000,
+                    "forwards_per_second": 13.992586846425752
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 2,
+                    "wall_ns": 2214067833,
+                    "cpu_ns": 8079492000,
+                    "forwards_per_second": 12.64640567134783
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2147407003,
+                    "cpu_ns": 7985630000,
+                    "forwards_per_second": 13.038981413808866
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9994725188635697,
+                  "wins": 6,
+                  "first": 0.998316689295642,
+                  "second": 1.0042392121941182,
+                  "Z_first": 0.9983986045934585,
+                  "A_first": 0.9996680191908419
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 638464,
+              "kv_bytes": 18350080
+            },
+            "target": {
+              "arms": {
+                "Z": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 87001375,
+                  "median_of_medians_ns": 79376729.5,
+                  "median_of_maxima_ns": 82968771.0,
+                  "median_total_ns": 558350855.0,
+                  "forwards_per_second": 12.575151019642524,
+                  "user_ns": 16902232000,
+                  "median_user_ns": 2115015000.0,
+                  "system_ns": 106922000,
+                  "median_system_ns": 13338000.0,
+                  "cpu_ns": 17009154000,
+                  "median_cpu_ns": 2128515000.0,
+                  "wall_ns": 4453226837,
+                  "busy_cores": 3.8195121476135125,
+                  "median_ns": 78207646.0,
+                  "p95_ns": 83300959,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671584
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    11
+                  ]
+                },
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 88915708,
+                  "median_of_medians_ns": 79424729.5,
+                  "median_of_maxima_ns": 80141688.0,
+                  "median_total_ns": 554221271.5,
+                  "forwards_per_second": 12.590759780839507,
+                  "user_ns": 16904656000,
+                  "median_user_ns": 2109834000.0,
+                  "system_ns": 107170000,
+                  "median_system_ns": 13269500.0,
+                  "cpu_ns": 17011826000,
+                  "median_cpu_ns": 2123266000.0,
+                  "wall_ns": 4447706173,
+                  "busy_cores": 3.824853832132854,
+                  "median_ns": 77795271.0,
+                  "p95_ns": 83344375,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671472
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2159147671,
+                    "cpu_ns": 8214175000,
+                    "forwards_per_second": 12.968080125354243
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2141897878,
+                    "cpu_ns": 8196025000,
+                    "forwards_per_second": 13.07251867028555
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2294079166,
+                    "cpu_ns": 8794979000,
+                    "forwards_per_second": 12.205332934879197
+                  },
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2305808295,
+                    "cpu_ns": 8815801000,
+                    "forwards_per_second": 12.143247147092078
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 0.9989250593736726,
+                  "wins": 5,
+                  "first": 0.9925342414237438,
+                  "second": 1.0059584936166022,
+                  "Z_first": 1.0055553151977885,
+                  "A_first": 0.9971294715073129
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 652400,
+              "kv_bytes": 121110528
+            },
+            "dual": {
+              "arms": {
+                "Z": {
+                  "steps": 168,
+                  "over100": 168,
+                  "worst_ns": 137347459,
+                  "median_of_medians_ns": 112374854.0,
+                  "median_of_maxima_ns": 113709792.0,
+                  "median_total_ns": 784139083.5,
+                  "forwards_per_second": 8.995389418775526,
+                  "user_ns": 69436070000,
+                  "median_user_ns": 2928883500.0,
+                  "system_ns": 560688000,
+                  "median_system_ns": 22908500.0,
+                  "cpu_ns": 69996758000,
+                  "median_cpu_ns": 2952939500.0,
+                  "wall_ns": 18676234255,
+                  "busy_cores": 3.7479053348916134,
+                  "median_ns": 112148833.5,
+                  "p95_ns": 117855417,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                },
+                "A": {
+                  "steps": 168,
+                  "over100": 72,
+                  "worst_ns": 128720000,
+                  "median_of_medians_ns": 99962646.0,
+                  "median_of_maxima_ns": 100809104.0,
+                  "median_total_ns": 695253833.0,
+                  "forwards_per_second": 10.105914472380897,
+                  "user_ns": 63190822000,
+                  "median_user_ns": 2660987000.0,
+                  "system_ns": 412165000,
+                  "median_system_ns": 16689500.0,
+                  "cpu_ns": 63602987000,
+                  "median_cpu_ns": 2677621500.0,
+                  "wall_ns": 16623928538,
+                  "busy_cores": 3.8259901595830597,
+                  "median_ns": 99449354.5,
+                  "p95_ns": 104408167,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "Z": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9201908708,
+                    "cpu_ns": 34462365000,
+                    "forwards_per_second": 9.128540900103875
+                  },
+                  "A": {
+                    "steps": 84,
+                    "over100": 8,
+                    "wall_ns": 8127097080,
+                    "cpu_ns": 31239505000,
+                    "forwards_per_second": 10.33579384780771
+                  }
+                },
+                "2": {
+                  "Z": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9474325547,
+                    "cpu_ns": 35534393000,
+                    "forwards_per_second": 8.86606646386541
+                  },
+                  "A": {
+                    "steps": 84,
+                    "over100": 64,
+                    "wall_ns": 8496831458,
+                    "cpu_ns": 32363482000,
+                    "forwards_per_second": 9.886038156130741
+                  }
+                }
+              },
+              "ratios": {
+                "typical": {
+                  "ratio": 0.8911370285297354,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.890628940932064,
+                    "second": 0.8929918206774012,
+                    "before": 0.8910648277780444,
+                    "after": 0.8915464120523541
+                  }
+                },
+                "total": {
+                  "ratio": 0.8900359082628941,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.8868055132193294,
+                    "second": 0.8940505638516809,
+                    "before": 0.8914522384143854,
+                    "after": 0.8829591647006798
+                  }
+                },
+                "maximum": {
+                  "ratio": 0.8862887051872407,
+                  "wins": 22,
+                  "strata": {
+                    "first": 0.8767181340859027,
+                    "second": 0.9043556742726149,
+                    "before": 0.9025993485324245,
+                    "after": 0.8513424081517131
+                  }
+                },
+                "cpu": {
+                  "ratio": 0.9080782471492762,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9074365982566862,
+                    "second": 0.9090093371849204,
+                    "before": 0.9077001055976892,
+                    "after": 0.908500122191095
+                  }
+                }
+              },
+              "controls": [
+                {
+                  "batch": 1,
+                  "arm": "Z",
+                  "total": 1.0003907059830963,
+                  "cpu": 1.0007996825709453
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 1.0045214899044157,
+                  "cpu": 1.0028540390388194
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 0.9859854679003182,
+                  "cpu": 0.9975212659848898
+                },
+                {
+                  "batch": 1,
+                  "arm": "Z",
+                  "total": 1.035927237526297,
+                  "cpu": 1.0065334684029348
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0198496485258484,
+                  "cpu": 1.005060966875493
+                },
+                {
+                  "batch": 2,
+                  "arm": "Z",
+                  "total": 0.98992800137224,
+                  "cpu": 0.9979759808320205
+                },
+                {
+                  "batch": 2,
+                  "arm": "Z",
+                  "total": 0.9733915253810531,
+                  "cpu": 0.9950271748432841
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0007286140296239,
+                  "cpu": 0.999215899005694
+                }
+              ],
+              "workspace_bytes": 1288304,
+              "kv_bytes": 242221056
+            }
+          },
+          "checks": {
+            "elapsed": true,
+            "wins": true,
+            "direction": true,
+            "cpu": true,
+            "maximum": true,
+            "typical": true,
+            "slow_steps": true,
+            "short": true,
+            "target": true,
+            "io": true,
+            "readiness_io": true
+          },
+          "passed": true,
+          "reference": "Z"
+        },
+        "N": {
+          "candidate": "A",
+          "io": {
+            "Z": [
+              0,
+              0
+            ],
+            "N": [
+              0,
+              0
+            ],
+            "A": [
+              0,
+              0
+            ]
+          },
+          "cells": {
+            "short": {
+              "arms": {
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 82082625,
+                  "median_of_medians_ns": 73850291.5,
+                  "median_of_maxima_ns": 74529395.5,
+                  "median_total_ns": 515856292.0,
+                  "forwards_per_second": 13.49896373493413,
+                  "user_ns": 15297296000,
+                  "median_user_ns": 1909529500.0,
+                  "system_ns": 165188000,
+                  "median_system_ns": 20482500.0,
+                  "cpu_ns": 15462484000,
+                  "median_cpu_ns": 1929744000.0,
+                  "wall_ns": 4148466586,
+                  "busy_cores": 3.727276977999986,
+                  "median_ns": 72774916.5,
+                  "p95_ns": 80873875,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671024
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                },
+                "N": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 85599416,
+                  "median_of_medians_ns": 73833041.5,
+                  "median_of_maxima_ns": 76481979.0,
+                  "median_total_ns": 526275499.0,
+                  "forwards_per_second": 13.488201429073545,
+                  "user_ns": 15320863000,
+                  "median_user_ns": 1922994000.0,
+                  "system_ns": 165339000,
+                  "median_system_ns": 20757000.0,
+                  "cpu_ns": 15486202000,
+                  "median_cpu_ns": 1944491500.0,
+                  "wall_ns": 4151776669,
+                  "busy_cores": 3.7300180704878856,
+                  "median_ns": 73346354.0,
+                  "p95_ns": 76866583,
+                  "allocation_bytes": [
+                    3671024,
+                    3671024.0,
+                    3671024
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2001059583,
+                    "cpu_ns": 7476854000,
+                    "forwards_per_second": 13.992586846425752
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2023288585,
+                    "cpu_ns": 7510045000,
+                    "forwards_per_second": 13.838856309269397
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2147407003,
+                    "cpu_ns": 7985630000,
+                    "forwards_per_second": 13.038981413808866
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2128488084,
+                    "cpu_ns": 7976157000,
+                    "forwards_per_second": 13.154877497542993
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 1.0005628737257217,
+                  "wins": 4,
+                  "first": 0.9988053121719576,
+                  "second": 1.0065652937796876,
+                  "A_first": 0.9982277540078968,
+                  "N_first": 1.002161997978809
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 638464,
+              "kv_bytes": 18350080
+            },
+            "target": {
+              "arms": {
+                "A": {
+                  "steps": 56,
+                  "over100": 0,
+                  "worst_ns": 88915708,
+                  "median_of_medians_ns": 79424729.5,
+                  "median_of_maxima_ns": 80141688.0,
+                  "median_total_ns": 554221271.5,
+                  "forwards_per_second": 12.590759780839507,
+                  "user_ns": 16904656000,
+                  "median_user_ns": 2109834000.0,
+                  "system_ns": 107170000,
+                  "median_system_ns": 13269500.0,
+                  "cpu_ns": 17011826000,
+                  "median_cpu_ns": 2123266000.0,
+                  "wall_ns": 4447706173,
+                  "busy_cores": 3.824853832132854,
+                  "median_ns": 77795271.0,
+                  "p95_ns": 83344375,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671472
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                },
+                "N": {
+                  "steps": 56,
+                  "over100": 1,
+                  "worst_ns": 101369958,
+                  "median_of_medians_ns": 79361708.0,
+                  "median_of_maxima_ns": 79850479.0,
+                  "median_total_ns": 553994937.0,
+                  "forwards_per_second": 12.53502895093756,
+                  "user_ns": 16904143000,
+                  "median_user_ns": 2108618000.0,
+                  "system_ns": 107770000,
+                  "median_system_ns": 12946500.0,
+                  "cpu_ns": 17011913000,
+                  "median_cpu_ns": 2121547000.0,
+                  "wall_ns": 4467480707,
+                  "busy_cores": 3.80794324938984,
+                  "median_ns": 77520437.5,
+                  "p95_ns": 84894375,
+                  "allocation_bytes": [
+                    3671472,
+                    3671472.0,
+                    3671472
+                  ],
+                  "allocation_counts": [
+                    10,
+                    10.0,
+                    10
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2141897878,
+                    "cpu_ns": 8196025000,
+                    "forwards_per_second": 13.07251867028555
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2140832956,
+                    "cpu_ns": 8190159000,
+                    "forwards_per_second": 13.079021378817004
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 28,
+                    "over100": 0,
+                    "wall_ns": 2305808295,
+                    "cpu_ns": 8815801000,
+                    "forwards_per_second": 12.143247147092078
+                  },
+                  "N": {
+                    "steps": 28,
+                    "over100": 1,
+                    "wall_ns": 2326647751,
+                    "cpu_ns": 8821754000,
+                    "forwards_per_second": 12.034481793802057
+                  }
+                }
+              },
+              "ratios": {
+                "total": {
+                  "ratio": 1.0006948165355352,
+                  "wins": 3,
+                  "first": 1.0006948165355352,
+                  "second": 0.9953033033628415,
+                  "A_first": 0.9996218131941272,
+                  "N_first": 1.0013738565199617
+                }
+              },
+              "controls": [],
+              "workspace_bytes": 652400,
+              "kv_bytes": 121110528
+            },
+            "dual": {
+              "arms": {
+                "A": {
+                  "steps": 168,
+                  "over100": 72,
+                  "worst_ns": 128720000,
+                  "median_of_medians_ns": 99962646.0,
+                  "median_of_maxima_ns": 100809104.0,
+                  "median_total_ns": 695253833.0,
+                  "forwards_per_second": 10.105914472380897,
+                  "user_ns": 63190822000,
+                  "median_user_ns": 2660987000.0,
+                  "system_ns": 412165000,
+                  "median_system_ns": 16689500.0,
+                  "cpu_ns": 63602987000,
+                  "median_cpu_ns": 2677621500.0,
+                  "wall_ns": 16623928538,
+                  "busy_cores": 3.8259901595830597,
+                  "median_ns": 99449354.5,
+                  "p95_ns": 104408167,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                },
+                "N": {
+                  "steps": 168,
+                  "over100": 164,
+                  "worst_ns": 171526416,
+                  "median_of_medians_ns": 109858250.0,
+                  "median_of_maxima_ns": 111569749.5,
+                  "median_total_ns": 768473042.5,
+                  "forwards_per_second": 9.120997914622162,
+                  "user_ns": 69917033000,
+                  "median_user_ns": 2942436000.0,
+                  "system_ns": 431351000,
+                  "median_system_ns": 17215500.0,
+                  "cpu_ns": 70348384000,
+                  "median_cpu_ns": 2959722500.0,
+                  "wall_ns": 18419037212,
+                  "busy_cores": 3.8193301414347562,
+                  "median_ns": 109753354.0,
+                  "p95_ns": 117123417,
+                  "allocation_bytes": [
+                    7342048,
+                    7342048.0,
+                    7342160
+                  ],
+                  "allocation_counts": [
+                    13,
+                    13.0,
+                    14
+                  ]
+                }
+              },
+              "passes": {
+                "1": {
+                  "A": {
+                    "steps": 84,
+                    "over100": 8,
+                    "wall_ns": 8127097080,
+                    "cpu_ns": 31239505000,
+                    "forwards_per_second": 10.33579384780771
+                  },
+                  "N": {
+                    "steps": 84,
+                    "over100": 80,
+                    "wall_ns": 9024303545,
+                    "cpu_ns": 34564154000,
+                    "forwards_per_second": 9.308197533597037
+                  }
+                },
+                "2": {
+                  "A": {
+                    "steps": 84,
+                    "over100": 64,
+                    "wall_ns": 8496831458,
+                    "cpu_ns": 32363482000,
+                    "forwards_per_second": 9.886038156130741
+                  },
+                  "N": {
+                    "steps": 84,
+                    "over100": 84,
+                    "wall_ns": 9394733667,
+                    "cpu_ns": 35784230000,
+                    "forwards_per_second": 8.94117949240636
+                  }
+                }
+              },
+              "ratios": {
+                "typical": {
+                  "ratio": 0.9083751660841631,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9072795970002336,
+                    "second": 0.9105608196752712,
+                    "before": 0.9083751660841631,
+                    "after": 0.9087655195260115
+                  }
+                },
+                "total": {
+                  "ratio": 0.9039695109171159,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9028088700277916,
+                    "second": 0.9084192507677987,
+                    "before": 0.9039695109171159,
+                    "after": 0.9053301130546286
+                  }
+                },
+                "maximum": {
+                  "ratio": 0.9062335637741752,
+                  "wins": 22,
+                  "strata": {
+                    "first": 0.8920149850331954,
+                    "second": 0.9108110238171461,
+                    "before": 0.9072990484772679,
+                    "after": 0.8963127460452679
+                  }
+                },
+                "cpu": {
+                  "ratio": 0.9047649891209616,
+                  "wins": 24,
+                  "strata": {
+                    "first": 0.9035056826395612,
+                    "second": 0.9064269363630972,
+                    "before": 0.903327144593869,
+                    "after": 0.9054101910180474
+                  }
+                }
+              },
+              "controls": [
+                {
+                  "batch": 1,
+                  "arm": "N",
+                  "total": 1.0036851917858949,
+                  "cpu": 1.0044453056102336
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 1.0045214899044157,
+                  "cpu": 1.0028540390388194
+                },
+                {
+                  "batch": 1,
+                  "arm": "A",
+                  "total": 0.9859854679003182,
+                  "cpu": 0.9975212659848898
+                },
+                {
+                  "batch": 1,
+                  "arm": "N",
+                  "total": 1.0013978020426557,
+                  "cpu": 1.0002881951357792
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0198496485258484,
+                  "cpu": 1.005060966875493
+                },
+                {
+                  "batch": 2,
+                  "arm": "N",
+                  "total": 1.014382391905891,
+                  "cpu": 1.0038636626134239
+                },
+                {
+                  "batch": 2,
+                  "arm": "N",
+                  "total": 0.9886530563599161,
+                  "cpu": 0.998110247895174
+                },
+                {
+                  "batch": 2,
+                  "arm": "A",
+                  "total": 1.0007286140296239,
+                  "cpu": 0.999215899005694
+                }
+              ],
+              "workspace_bytes": 1288304,
+              "kv_bytes": 242221056
+            }
+          },
+          "checks": {
+            "elapsed": true,
+            "wins": true,
+            "direction": true,
+            "cpu": true,
+            "maximum": true,
+            "typical": true,
+            "slow_steps": true,
+            "short": true,
+            "target": true,
+            "io": true,
+            "readiness_io": true
+          },
+          "passed": true,
+          "reference": "N"
+        }
+      },
+      "passed": true
+    }
+  },
+  "passed": false
+}

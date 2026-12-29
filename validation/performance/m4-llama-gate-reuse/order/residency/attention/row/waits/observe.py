@@ -58,7 +58,7 @@ def shapes(arm, cell, step):
             ("gate", 256, gate),
             ("up", 256, gate),
         ]
-    elif cell == "dual" and arm in ("P", "C", "S", "N"):
+    elif cell == "dual" and arm in ("P", "C", "S", "N", "A"):
         layer = [("QKV", 4, qkv), ("attention", 4, attn), ("O", 96, proj), ("gate_up", 4, gate * 2)]
     else:
         layer = [

@@ -14,6 +14,10 @@ from order.panel import require
 
 
 def standalone(arm):
+    if arm == "A":
+        from order.residency.attention.row.values import make
+
+        return make.verified_export()
     require(arm in tuple(stage.ARMS + stage.NEXT + stage.LADDER + "N"), "unknown direct policy")
     files = specialize.standalone("Z")
     code = stage.runtime(files[specialize.MAIN], arm)
@@ -75,7 +79,7 @@ def standalone(arm):
 def patch(arm):
     chunks = []
     for path, new in standalone(arm).items():
-        added = path.endswith("/pending_row_test.go") or "/dual_" in path
+        added = path.endswith("/pending_row_test.go") or "/dual_" in path or "/attention_three_" in path
         old = "" if added else export.original(export.BASE, path)
         chunks.extend(
             difflib.unified_diff(
@@ -85,7 +89,7 @@ def patch(arm):
                 tofile="b/" + path,
             )
         )
-    if arm == "N":
+    if arm in ("N", "A"):
         # Older instrumentation assumes three consecutive compact
         # projections and a distinct attention call on every path.
         # Restore the context marker before tab-indented Go lines. The

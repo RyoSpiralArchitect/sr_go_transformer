@@ -1,0 +1,37 @@
+{
+  "purpose": "Functional check over IPv4 loopback",
+  "binary": "3e7d07629fde9573569c215c62d84f8d968df7a673249c8df299977cc0c16f7a",
+  "first_attempt": {
+    "stage": "loading the verification fixture",
+    "error": "FileNotFoundError",
+    "generation_requests": 0
+  },
+  "reference": "98085aa7057a47cf02f72327283ce7340203b08648e4d6bd6fd38ca6851c29ee",
+  "tokens_per_prompt": 8,
+  "token_id_hashes": {
+    "A": "2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c",
+    "B": "50b0258e555fbc9c87918a7ba78aac627995fd7a3ae76ccc38447ff127552205"
+  },
+  "paired_ticks": 7,
+  "delta": {
+    "monolith_completed_total": 2,
+    "monolith_released_total": 2,
+    "monolith_ticks_total": 9,
+    "monolith_prefix_tokens_reused_total": 2046,
+    "monolith_input_tokens_total": 2,
+    "monolith_generated_tokens_total": 16
+  },
+  "including_prime": {
+    "submitted": 3,
+    "completed": 3,
+    "released": 3,
+    "active": 0,
+    "admission_used": 0,
+    "kv_reserved_bytes": 0,
+    "prefix_tokens_reused": 2046,
+    "kernel_workers": 4,
+    "generated_tokens": 17,
+    "ticks": 25
+  },
+  "server_exit": 0
+}

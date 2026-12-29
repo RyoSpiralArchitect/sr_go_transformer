@@ -10,6 +10,10 @@ The [two-session follow-up](waits/README.md) measures Go scheduler
 delay, worker entry and owner joins separately, then tests fewer
 projection barriers with the same single-row workspace.
 
+The [three-head value experiment](values/README.md) keeps the
+reduced number of barriers and changes how attention reads FP16
+values during two-session decode. The default remains unchanged.
+
 The [earlier handoff](../README.md) runs each lane's QKV projection,
 rotary transforms, FP16 conversion and attention in a single job. It
 shadows all 32 rows in the current layer's last page. One lane needs

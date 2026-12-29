@@ -21,12 +21,12 @@ ORDER = ("ZN", "NZ", "ZN", "NZ", "ZN")
 STEPS = len(CELLS) * len(ORDER) * 7
 
 
-def extract(folder):
+def extract(folder, *, study=shared):
     """Decode twice. Match every plain wake with the independent overlap walk."""
     trace = folder / "runtime.trace"
     final = json.loads((folder / "journal.jsonl").read_text().splitlines()[-1])
     require(final["event"] == "after" and probe.sha(trace) == final["trace_sha256"], "wrong trace")
-    require(probe.command("go", "version") == shared.manifest(folder, "shared")["go"], "trace version")
+    require(probe.command("go", "version") == study.manifest(folder, "shared")["go"], "trace version")
     totals = []
 
     def parse(with_processors):

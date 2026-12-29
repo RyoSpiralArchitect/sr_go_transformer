@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE.parents[4]))
 from order.residency.attention.row.waits import export, stage
 from order.panel import load, probe, require
 
+DIAGNOSTIC_ARMS = "ZN"
 METHODS = (
     "prefillSelected",
     "projectQwenQKV",
@@ -97,7 +98,7 @@ def harness(text, stamped):
     return stage.export.formatted(code)
 
 
-def instrument(src, stamped):
+def instrument(src, stamped, *, before_clocks=None):
     diag = stage.stage(src, "N")
     main = src / stage.specialize.MAIN
     p = main.parent / "fixed_resident_test.go"
@@ -109,6 +110,8 @@ def instrument(src, stamped):
     require(not control.exists(), "duplicate control")
     control.write_text(reference(z))
     p.write_text(harness(p.read_text(), stamped))
+    if before_clocks is not None:
+        before_clocks(main)
     if stamped:
         key = "\tfor w := 0; w < workers; w++ {\n" + stage.SEND
         text = stage.rep(main.read_text(), key, "// Publish the full count of jobs to the journal.\n" + key)
