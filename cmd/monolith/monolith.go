@@ -4254,15 +4254,6 @@ func linearFP32Range(job *fp32Kernel, lo, hi int) {
 // portable path for other projections, small heads, partial blocks and batches.
 var q8NativeHead func(*kernelExecutor, []float32, []float32, *Param, int)
 
-// An optional one-row projection while the other session still fills its KV.
-var q8MixedHead func(*kernelExecutor, []float32, []float32, *Param, int)
-
-func useMixedQ8Head(e *kernelExecutor, w *Param, x []float32, rows, sessions, heads int) bool {
-	return heads == 1 && sessions == 2 && rows == 2 && q8MixedHead != nil &&
-		e != nil && e.workers == 4 && w.Q8 != nil && w.Rows == 128256 && w.Cols == 3072 &&
-		quantizedNarrowInputsFit(x[:w.Cols])
-}
-
 func linearHeadInto(e *kernelExecutor, y, x []float32, head *Param, rows int) {
 	if q8NativeHead != nil && head.Q8 != nil && (rows == 1 || rows == 2) &&
 		head.Rows >= 32<<10 && head.Cols >= 768 && head.Cols%q8Block == 0 &&
@@ -9072,13 +9063,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if m.output != nil {
 			head = m.output
 		}
-		// Only one session wants logits on a mixed two-row tick. The other
-		// row continues its prompt. Preserve the single-session path.
-		if useMixedQ8Head(executor, head, w.N, n, sessions, heads) {
-			q8MixedHead(executor, w.Logits[:c.Vocab], w.N[:d], head, heads)
-		} else {
-			linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
-		}
+		linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
 	}
 	// Expand backwards: each compact source index is <= its destination index.
 	// Clearing unused rows also prevents a later caller from seeing stale logits.
