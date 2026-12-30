@@ -1,0 +1,153 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+// Isolate only the last prompt chunk. Each sequence starts with the same 48
+// committed positions in independently writable pages, in both client orders.
+func TestPromptSuffixScreen(t *testing.T) {
+	if runtime.GOMAXPROCS(0) != 4 || runtime.Version() != "go1.27.1" || q8NativeHead == nil || q4NativePairDot == nil {
+		t.Fatal("requires the native four-worker reference")
+	}
+	switch runtime.GOOS {
+	case "linux":
+		if !q4NativeAttention || runtime.GOARCH != "amd64" || os.Getenv("MONOLITH_Q8_HEAD_AVX2") != "pair" || os.Getenv("MONOLITH_Q4_FFN_AVX2") != "all+attention" {
+			t.Fatal("Intel conditions")
+		}
+	case "darwin":
+		if !q4AutoProjections || runtime.GOARCH != "arm64" || q4FFNFourDot == nil || q4PromptRange == nil {
+			t.Fatal("M4 conditions")
+		}
+	default:
+		t.Fatal("host")
+	}
+	ctx := context.Background()
+	dir := os.Getenv("GATE_MODEL")
+	m, _, err := loadHFModelKVFormat(ctx, dir, 1152, 8192, "q4-mixed", 1024<<20, false, "f16")
+	checkGate(err)
+	c := m.Config
+	if c.Dim != 3072 || c.Hidden != 8192 || c.Layers != 28 || c.Heads != 24 || c.KVHeads != 8 || c.Vocab != 128256 {
+		t.Fatal("wrong model")
+	}
+	tok, err := loadHFTokenizer(dir, *m.hf)
+	checkGate(err)
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens, s.Seed = 0, 1, 8, 1
+	var ids [2][]int
+	var prompts [2]string
+	caches := []*KVCache{m.NewCache(), m.NewCache()}
+	for j, k := range []string{"A", "B"} {
+		defer caches[j].Close()
+		b, err := os.ReadFile(filepath.Join(os.Getenv("CONCURRENT_INPUT"), k+"64.txt"))
+		checkGate(err)
+		ids[j], err = preparePrompt(ctx, m, tok, string(b), s)
+		checkGate(err)
+		if len(ids[j]) != 64 {
+			t.Fatal("input width")
+		}
+		prompts[j] = gateSHA(ids[j])
+	}
+	if !slices.Equal(ids[0][:63], ids[1][:63]) || ids[0][63] == ids[1][63] {
+		t.Fatal("prefix")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	for j := 0; j < 48; j += 16 {
+		_, err = m.prefillSelected(ctx, caches[:1], [][]int{ids[0][j : j+16]}, e, ws, []bool{false})
+		checkGate(err)
+		caches[1].appendPromptKV(caches[0])
+	}
+	digest := func(k *KVCache) string {
+		h := sha256.New()
+		hashGateKV(h, k, 0)
+		return fmt.Sprintf("%x", h.Sum(nil))
+	}
+	before := digest(caches[0])
+	if before != digest(caches[1]) || len(caches[1].Pages) != 2 || len(caches[0].Pages) != 2 {
+		t.Fatal("prefix state")
+	}
+	for j := range caches[0].Pages {
+		if caches[0].Pages[j] == caches[1].Pages[j] {
+			t.Fatal("shared writable page")
+		}
+	}
+	gatePrint(map[string]any{"platform": runtime.GOOS, "prompts": prompts, "before": before, "version": runtime.Version()})
+	runtime.GC()
+	var gold [2][2]string
+	var first [2]int
+	for round := -1; round < 8; round++ {
+		order := "AB"
+		if round >= 4 {
+			order = "BA"
+		}
+		series := [4]string{"PETQ", "EQPT", "QTEP", "TPQE"}[max(0, round)%4]
+		for _, arm := range series {
+			shared := map[rune]int{'P': 0, 'E': 8, 'Q': 12, 'T': 15}[arm]
+			seq := ids
+			if order == "BA" {
+				seq[0], seq[1] = seq[1], seq[0]
+			}
+			for _, cache := range caches {
+				cache.Pos = 48
+			}
+			var parts [2]int64
+			var copyNS int64
+			start := time.Now()
+			if shared > 0 {
+				pos := 48 + shared
+				if !slices.Equal(seq[0][48:pos], seq[1][48:pos]) {
+					t.Fatal("divergence")
+				}
+				_, err = m.prefillSelected(ctx, caches[:1], [][]int{seq[0][48:pos]}, e, ws, []bool{false})
+				checkGate(err)
+				cp := time.Now()
+				caches[1].appendPromptKV(caches[0])
+				now := time.Now()
+				copyNS = now.Sub(cp).Nanoseconds()
+				parts[0] = now.Sub(start).Nanoseconds()
+			}
+			logits, err := m.prefillSelected(ctx, caches, [][]int{seq[0][48+shared:], seq[1][48+shared:]}, e, ws, []bool{true, true})
+			parts[1] = time.Since(start).Nanoseconds() - parts[0]
+			checkGate(err)
+			if len(logits) != 2*c.Vocab {
+				t.Fatal("logit width")
+			}
+			var got [2][2]string
+			var picked [2]int
+			for j, cache := range caches {
+				if cache.Pos != 64 {
+					t.Fatal("cursor")
+				}
+				i := int(order[j] - 'A')
+				row := logits[j*c.Vocab : (j+1)*c.Vocab]
+				picked[i], err = sampleWithBlocked(row, nil, s, nil, tok.blockedID())
+				checkGate(err)
+				got[i] = [2]string{floatDigest(row), digest(cache)}
+				cache.Pos = 48
+				if digest(cache) != before {
+					t.Fatal("prefix changed")
+				}
+			}
+			if gold[0][0] == "" {
+				gold = got
+				first = picked
+			}
+			gatePrint(map[string]any{"round": round, "arm": string(arm), "inputs": order, "shared": shared, "ns": parts, "copy": copyNS, "values": got, "first": picked, "workspace": ws.floatBytes()})
+			if got != gold || first != picked {
+				t.Fatal("logit, ID, or KV disagreement")
+			}
+		}
+	}
+}

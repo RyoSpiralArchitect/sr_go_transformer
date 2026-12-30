@@ -116,21 +116,14 @@ by at most one chunk, also bounded by the tick budget. Further equal chunks
 run once. After a successful compute the actor copies only committed key
 and value rows into the later request's own pages. Either request can
 cancel independently. A mismatched chunk, a different batch size or
-`ClearPrefix` ends the pairing. When both prompts end on equally sized
-chunks of at least 16 rows and all preceding IDs match, the actor can
-compute the shared part through the penultimate ID once. It leaves the
-last ID of each prompt for the next tick, even when those two IDs also
-match. This costs one extra tick. Each request gets its own logits and
-samples independently. Shorter final chunks keep the ordinary schedule.
+`ClearPrefix` ends the pairing. Each final prompt chunk that produces
+logits and every generated token follow the normal sampling path.
 
 For example, consider 64-token prompts sharing their first 63 IDs, with
 the second admitted after the first 16 rows. A 16-row chunk and a 64-row
 budget let the second request copy 16 rows at admission and two more
-16-row chunks during prefill. Sharing 15 rows of the final chunk and
-then processing two separate final IDs brings the total to 65 computed
-prompt rows and 63 copied rows. If the penultimate IDs differ, the two
-final chunks instead run together in full, with 80 rows computed and
-48 copied.
+16-row chunks during prefill. The two final chunks run independently in
+one batch. Together the requests compute 80 prompt rows and reuse 48.
 
 The option retains no additional snapshot between requests. It works
 with `-prefix-cache-mib 0` or after a completed prefix has been restored.
