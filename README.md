@@ -227,6 +227,7 @@ One goroutine owns sessions and KV pages. HTTP handlers drain bounded event chan
 | `-kv-mib` | 256 | KV page budget; full request capacity is reserved before execution. |
 | `-prefix-cache-mib` | 0 | Optional single-prefix retention, carved out of the KV budget; reuses immutable full pages. |
 | `-prefix-cache-tail` | false | With a prefix budget, copy matching rows of a partial KV page into the requesting session. |
+| `-coalesce-prefill` | false | Let two active requests in a trusted server reuse identical prompt work. No waiting or additional prefix budget. |
 | `-prefill-chunk` | 16 | Maximum prompt tokens per session per scheduling tick. Set 1 for sequential prefill. |
 | `-mixed-prefill-chunk` | 1 | Prompt tokens per session when any session is already generating; capped by `prefill-chunk`. |
 | `-token-budget` | `max(max-batch, 64)` | Total tokens processed in a tick, between `max-batch` and 1,024. |
@@ -241,6 +242,12 @@ Chat and serving can opt into [prefix reuse](docs/PREFIX_CACHE.md) with
 `-prefix-cache-mib`. Matching input pages are read-only, mutable tails remain
 session-owned, and `/reset` invalidates chat retention. A pinned Mistral 7B probe
 reused 96 input positions while preserving both eight-token completions exactly.
+
+For overlapping requests with the same opening tokens, `serve -coalesce-prefill`
+lets the later request catch up by at most one prompt chunk. Each request
+keeps its own mutable KV pages and samples its own output. This option works
+with prefix retention off. Use it only within one trust boundary because
+response timing can reveal a match. See [in-flight reuse](docs/PREFIX_CACHE.md#in-flight-reuse).
 
 ### Measurement
 
