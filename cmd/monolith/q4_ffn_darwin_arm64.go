@@ -9,6 +9,7 @@ func init() {
 	if !explicit && arm64FusedMulAdd {
 		q4AutoProjections = true
 		q4FFNFourDot = dotQ4FFNFourNEON
+		q4PromptRange = q4PromptRangeNEON
 		mode = "all+attention"
 	}
 	switch mode {
@@ -40,3 +41,38 @@ func dotQ4FFNQuadNEON(x []float32, packed []byte, scales []float32) (a, b, c, d 
 //
 //go:noescape
 func dotQ4FFNFourNEON(x0, x1 []float32, packed []byte, scales []float32, y0, y1 *[4]float32)
+
+// In each 32-output stripe, walk the prompt eight inputs at a time.
+// The final stripe of inputs uses the existing pair and single-row kernels.
+// The eligible shapes are multiples of 32 outputs and 64 input columns.
+func q4PromptRangeNEON(job fp32Kernel, lo, hi int) {
+	w := job.w
+	in, out := w.Cols, w.Rows
+	stride, groups := in/2, in/q8Block
+	panels := (job.n + 7) / 8
+	for task := lo; task < hi; task++ {
+		tile, row := task/panels, (task%panels)*8
+		if row+8 <= job.n {
+			x := job.x[row*in : (row+8)*in]
+			for o := tile * 32; o < (tile+1)*32; o += 2 {
+				dotQ4PromptNEON(x, w.Q4.Values[o*stride:(o+2)*stride], w.Q4.Scales[o*groups:(o+2)*groups],
+					job.y[row*out+o:(row+7)*out+o+2], out)
+			}
+			continue
+		}
+		for ; row+2 <= job.n; row += 2 {
+			pair := fp32Kernel{x: job.x[row*in:], y: job.y[row*out:], w: w, n: 2}
+			q4FFNFourRange(&pair, tile, tile+1)
+		}
+		if row < job.n {
+			one := fp32Kernel{x: job.x[row*in:], y: job.y[row*out:], w: w, n: 1}
+			linearQ4OutputQuadDirectRange(&one, tile, tile+1)
+		}
+	}
+}
+
+// Eight contiguous input rows, two complete weight rows and a strided
+// output slice spanning all eight pairs. out is the output stride in floats.
+//
+//go:noescape
+func dotQ4PromptNEON(x []float32, packed []byte, scales []float32, y []float32, out int)

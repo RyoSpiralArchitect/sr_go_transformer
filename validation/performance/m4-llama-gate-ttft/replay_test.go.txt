@@ -1,0 +1,229 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"hash"
+	"math"
+	"os"
+	"runtime"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func checkGate(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+func gateSHA(v any) string {
+	b, err := json.Marshal(v)
+	checkGate(err)
+	return fmt.Sprintf("%x", sha256.Sum256(b))
+}
+func gatePrint(row any) { checkGate(json.NewEncoder(os.Stdout).Encode(row)) }
+func gateUsage() syscall.Rusage {
+	var u syscall.Rusage
+	checkGate(syscall.Getrusage(syscall.RUSAGE_SELF, &u))
+	return u
+}
+func gateLoad(t *testing.T) (*Model, *hfTokenizer, []int) {
+	t.Helper()
+	if !q4AutoProjections || q4FFNFourDot == nil || runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("requires native automatic arm64 and four Go Ps")
+	}
+	dir := os.Getenv("GATE_MODEL")
+	start := time.Now()
+	m, _, err := loadHFModelKVFormat(context.Background(), dir, 1152, 8192, "q4-mixed", 1024<<20, false, "f16")
+	checkGate(err)
+	c := m.Config
+	if c.Dim != 3072 || c.Hidden != 8192 || c.Layers != 28 || c.Heads != 24 || c.KVHeads != 8 || c.Vocab != 128256 {
+		t.Fatal("requires the Llama 3.2 3B shape")
+	}
+	tok, err := loadHFTokenizer(dir, *m.hf)
+	checkGate(err)
+	loaded := time.Since(start)
+	var corpus struct {
+		Documents []struct{ Text string } `json:"evaluation_documents"`
+	}
+	checkGate(readBoundedJSON("validation/quality/corpus.json", 64<<10, &corpus))
+	var docs []string
+	for _, d := range corpus.Documents {
+		docs = append(docs, d.Text)
+	}
+	words := strings.Fields(strings.Repeat(strings.Join(docs, " ")+" ", 8))
+	prompt := strings.Join(words[:872], " ") + " and"
+	if fmt.Sprintf("%x", sha256.Sum256([]byte(prompt))) != "a1d7296f1dd329204547de37a7989582db3ee20df9ccd1a45b9aa186504c2e09" {
+		t.Fatal("wrong corpus")
+	}
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 8
+	ids, err := preparePrompt(context.Background(), m, tok, prompt, s)
+	checkGate(err)
+	if len(ids) != 1024 {
+		t.Fatalf("prompt token count = %d", len(ids))
+	}
+	gatePrint(map[string]any{"load": loaded, "prompt": gateSHA(ids), "version": runtime.Version(), "rss": gateUsage().Maxrss})
+	return m, tok, ids
+}
+func gatePrompt(t *testing.T, m *Model, tok *hfTokenizer, ids []int, n int) ([2]string, [2][]int) {
+	t.Helper()
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 8
+	base := tok.Decode(ids[:n-1])
+	prompts := [2]string{base + " and", base + " sugar"}
+	var encoded [2][]int
+	for i, p := range prompts {
+		z, err := preparePrompt(context.Background(), m, tok, p, s)
+		checkGate(err)
+		if len(z) != n || !slices.Equal(z[:n-1], ids[:n-1]) {
+			t.Fatalf("prompt %d/%d returned %d tokens", n, i, len(z))
+		}
+		encoded[i] = z
+	}
+	if encoded[0][n-1] == encoded[1][n-1] || (n == 1024 && !slices.Equal(ids, encoded[0])) {
+		t.Fatal("suffix")
+	}
+	return prompts, encoded
+}
+
+func floatDigest(data []float32) string {
+	h := sha256.New()
+	var buf [4096]byte
+	for i, x := range data {
+		if !finite(float64(x)) {
+			panic("nonfinite logit")
+		}
+		j := (i % 1024) * 4
+		binary.LittleEndian.PutUint32(buf[j:], math.Float32bits(x))
+		if j == 4092 || i == len(data)-1 {
+			h.Write(buf[:j+4])
+		}
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
+}
+func hashGateKV(h hash.Hash, c *KVCache, lo int) {
+	var buf [4096]byte
+	for pos := lo; pos < c.Pos; pos++ {
+		for l := range c.Model.Blocks {
+			k, v := c.rowF16(l, pos)
+			if len(k) != 1024 || len(v) != 1024 {
+				panic("bad KV width")
+			}
+			for j := range k {
+				binary.LittleEndian.PutUint16(buf[2*j:], k[j])
+				binary.LittleEndian.PutUint16(buf[2048+2*j:], v[j])
+			}
+			h.Write(buf[:])
+		}
+	}
+}
+
+func TestGateParity(t *testing.T) {
+	m, tok, ids := gateLoad(t)
+	_, both := gatePrompt(t, m, tok, ids, 1024)
+	if gateSHA(both) != "86d3461b64553f246cbd72edf746d767d6c507f3a02ca61c41fc882cf068a865" {
+		t.Fatal("input drift")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	ctx := context.Background()
+	kv := sha256.New()
+	forward := func(phase string, caches []*KVCache, chunks [][]int) []float32 {
+		before := make([]int, len(caches))
+		for i, c := range caches {
+			before[i] = c.Pos
+		}
+		logits, err := m.prefillBorrowed(ctx, caches, chunks, e, ws)
+		checkGate(err)
+		if len(logits) != len(caches)*m.Config.Vocab || e.linear.w != nil || e.linear.x != nil || e.linear.y != nil {
+			t.Fatal("output length or worker reference")
+		}
+		for _, ref := range ws.rowCaches {
+			if ref != nil {
+				t.Fatal("stale KV reference")
+			}
+		}
+		sizes := make([]int, len(caches))
+		for i, c := range caches {
+			sizes[i] = len(chunks[i])
+			if c.Pos != before[i]+sizes[i] {
+				t.Fatal("cursor")
+			}
+			hashGateKV(kv, c, before[i])
+		}
+		gatePrint(map[string]any{"phase": phase, "before": before, "chunks": sizes, "logits": floatDigest(logits),
+			"kv": fmt.Sprintf("%x", kv.Sum(nil)), "workspace": ws.floatBytes()})
+		return logits
+	}
+	full := func(phase string, caches ...*KVCache) {
+		final := sha256.New()
+		for _, c := range caches {
+			hashGateKV(final, c, 0)
+		}
+		gatePrint(map[string]any{"phase": phase, "live": fmt.Sprintf("%x", final.Sum(nil))})
+	}
+	base := m.NewCache()
+	defer base.Close()
+	widths := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65}
+	for base.Pos < 1023 {
+		n := 64
+		if len(widths) > 0 {
+			n, widths = widths[0], widths[1:]
+		}
+		forward("prefill", []*KVCache{base}, [][]int{ids[base.Pos:min(base.Pos+n, 1023)]})
+	}
+	full("prefix", base)
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 8
+	for count := 1; count <= 2; count++ {
+		caches := make([]*KVCache, count)
+		chunks := make([][]int, count)
+		generated := make([][]int, count)
+		for i := range caches {
+			c := m.NewCache()
+			c.ensurePages(base.Pos)
+			c.Pos = base.Pos
+			for j, p := range base.Pages {
+				copy(c.Pages[j].F16, p.F16)
+			}
+			caches[i] = c
+			chunks[i] = both[i][1023:]
+		}
+		for step := 0; step < 8; step++ {
+			logits := forward("decode", caches, chunks)
+			for i := range caches {
+				v := m.Config.Vocab
+				id, err := sampleWithBlocked(logits[i*v:(i+1)*v], nil, s, nil, tok.blockedID())
+				checkGate(err)
+				generated[i] = append(generated[i], id)
+				chunks[i] = []int{id}
+			}
+		}
+		full("complete", caches...)
+		for i, c := range caches {
+			got := gateSHA(generated[i])
+			if got != [2]string{"2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c", "50b0258e555fbc9c87918a7ba78aac627995fd7a3ae76ccc38447ff127552205"}[i] {
+				t.Fatal("token mismatch", count, i, got)
+			}
+			gatePrint(map[string]any{"phase": "generated", "sessions": count, "session": i, "ids": got})
+			c.Close()
+		}
+	}
+	x, y := m.NewCache(), m.NewCache()
+	defer x.Close()
+	defer y.Close()
+	forward("mixed", []*KVCache{x, y}, [][]int{ids[:7], ids[3:20]})
+	forward("mixed", []*KVCache{x, y}, [][]int{ids[7:8], ids[20:35]})
+	forward("mixed", []*KVCache{y, x}, [][]int{ids[35:42], ids[8:42]})
+	full("mixed_end", x, y)
+}

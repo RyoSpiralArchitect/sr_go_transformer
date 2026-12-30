@@ -208,7 +208,7 @@ Set `MONOLITH_Q4_FFN_NEON` before starting the CLI or server to choose a mode.
 
 | Setting | Q4 attention | Gated Q4 FFN | GPT-2 Q4 MLP |
 | --- | --- | --- | --- |
-| Unset (automatic) | One or two rows | One or two rows | One or two rows |
+| Unset (automatic) | One or two rows, plus selected prompt shapes | One or two rows, plus selected prompt shapes | One or two rows, plus selected prompt shapes |
 | `0` | Go | Go | Go |
 | `1` | Go | Two rows | Go |
 | `all` | Go | One or two rows | Go |
@@ -222,6 +222,45 @@ NEON kernel regardless of the Q4 setting. Build with `-tags=purego` for the
 portable implementation throughout, including when debugging per-site FMA
 selection. Automatic Q4 selection requires the usual fused multiply-add behavior.
 
+#### Llama prompt processing and first-token latency
+
+With three or more input rows, automatic Q4 projection dispatch uses the
+matrix dimensions. The table shows where the eligible shapes occur in
+Llama 3.2 3B. Other models can use the same kernels for matching layer
+projections. For example, GPT-2 with `n_embd=3072` and `n_inner=8192`
+matches both MLP shapes.
+
+| Projection | Shape |
+| --- | --- |
+| Gate, Up | 3072 → 8192 |
+| Down | 8192 → 3072 |
+| Q, O | 3072 → 3072 |
+| K, V | 3072 → 1024 |
+
+A worker owns a stripe of 32 outputs and applies each pair of packed weight
+rows to eight prompt rows at a time. Two-row and single-row kernels finish
+the tail. Gate and Up still produce separate results. No expanded weight
+matrix or extra activation buffer is retained. The four-output kernel used
+by pairs now reads 16 packed bytes at once. Each signed nibble is exactly
+representable in binary16. A table supplies its high byte and the kernel
+widens to FP32 before the first multiply. Accumulation and block scaling
+keep their original FP32 order.
+
+With FP16 KV, the rotary 3072/8192 shape with 24 query heads, 8 KV heads
+and native Q4 queries can also read a page once per group of three queries.
+The kernel works across eight key positions in parallel, visits dimensions
+in order and applies values in token order. Each worker borrows two score
+vectors from its slice of the pending logits. If the vectors do not fit or
+grouping would remove a lane, the original attention plan stays in use.
+
+No tuning flags are required. The server still defaults to 16 prompt rows
+per session per tick, subject to the batch budget and mixed-decode limit.
+The [M4 first-token study](../validation/performance/m4-llama-gate-ttft/)
+compares 16- and 64-row settings on different prompt lengths, starting with
+empty prefixes and then timing generation with a shared prefix.
+
+#### Earlier measurements
+
 The [ordinary M4 comparison](../validation/performance/m4-q4-dot-20261202/)
 covers Llama 3.2 3B, Qwen2.5 0.5B and GPT-2, with one or two sessions. Earlier
 experiments measured [two-row FFN](../validation/performance/q4-ffn-neon-20261122/),
@@ -233,8 +272,8 @@ tested 16-byte packed loads for the 8192→3072 matrix in Llama 3.2 3B.
 With four workers, the candidate took 1.94% longer per paired decode round
 at the median and won 7 of 16 rounds. Selecting only the load kernel in the
 same executable favored 16-byte reads in 6 of 8 synthetic projection rounds,
-with time ratios ranging from 0.560 to 1.371. The released kernel continues
-to use eight-byte reads for these projections.
+with time ratios ranging from 0.560 to 1.371. That experiment retained
+eight-byte reads for these projections.
 
 A subsequent [same-process replay on real Llama Down inputs](../validation/performance/m4-real-down-20261202/)
 held all 196 activation pairs and the 28 layers' packed weights and scales fixed.

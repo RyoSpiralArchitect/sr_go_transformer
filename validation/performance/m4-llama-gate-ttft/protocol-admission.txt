@@ -1,0 +1,22 @@
+Additional memory control after observing different tick and page counts in the first
+dual HTTP pair. This validation is separate from all original latency criteria.
+
+Use two empty 1024-token sessions and the same two prompts, sampling rules, FP16
+page geometry, four workers, 64-row prompt and token limits, one-row mixed limit
+and eight generated tokens as in the cold dual test. No prefix cache. Force
+both admissions at tick zero, then delay the second admission by exactly one
+tick. Call the production scheduler and selected-logits path. Set the pool limit
+to the exact reservation of 66 pages. Require the following for all three builds.
+
+* Same row counts, positions, peak reservation, allocated page counts and
+  retained float capacity at every tick of a given schedule.
+* Bit-identical logits, appended KV, live KV before release and generated IDs
+  across B, P and K. All 66 reserved slots released and every allocated page
+  returned at the end.
+* Simultaneous admission should use 39 ticks and 66 pages. Staggered admission
+  should use 46 ticks and 64 pages. Preserve deviations.
+
+Run B, P, K with simultaneous admission and K, P, B with staggered admission.
+Record each model forward separately. No speed claim or additional acceptance
+threshold uses this instrumented run. It excludes streaming, admission and HTTP.
+Use the same AC and memory guard. Retain any interrupted attempts separately.

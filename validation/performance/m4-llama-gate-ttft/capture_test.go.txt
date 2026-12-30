@@ -1,0 +1,112 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"slices"
+	"testing"
+	"time"
+)
+
+type gateCaptured struct {
+	x, ref, got []float32
+	w           *Param
+}
+
+var gateRecorder func([]float32, []float32, *Param)
+
+func TestGateCaptured(t *testing.T) {
+	m, tok, ids := gateLoad(t)
+	_, both := gatePrompt(t, m, tok, ids, 1024)
+	ctx := context.Background()
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	a, b := m.NewCache(), m.NewCache()
+	defer a.Close()
+	defer b.Close()
+	for lo := 0; lo < 1023; lo += 64 {
+		_, err := m.prefillSelected(ctx, []*KVCache{a}, [][]int{both[0][lo:min(lo+64, 1023)]}, e, ws, []bool{false})
+		checkGate(err)
+	}
+	if a.Pos != 1023 {
+		t.Fatal("prefix")
+	}
+	b.ensurePages(a.Pos)
+	b.Pos = a.Pos
+	for i, page := range a.Pages {
+		copy(b.Pages[i].F16, page.F16)
+	}
+	gatePrint(map[string]any{"prefix": a.Pos, "ids": gateSHA(both)})
+	by := map[string][]gateCaptured{}
+	hashes := sha256.New()
+	gateRecorder = func(x, y []float32, w *Param) {
+		kind := "projections"
+		if w.Rows == 8192 {
+			kind = "gate_up"
+		} else if w.Cols == 8192 {
+			kind = "down"
+		}
+		xx, yy := slices.Clone(x[:2*w.Cols]), slices.Clone(y[:2*w.Rows])
+		by[kind] = append(by[kind], gateCaptured{xx, yy, make([]float32, len(yy)), w})
+		checkGate(binary.Write(hashes, binary.LittleEndian, xx))
+		checkGate(binary.Write(hashes, binary.LittleEndian, yy))
+	}
+	q4FFNFourDot = priorFFNFourNEON
+	logits, err := m.prefillBorrowed(ctx, []*KVCache{a, b}, [][]int{both[0][1023:], both[1][1023:]}, e, ws)
+	checkGate(err)
+	gateRecorder = nil
+	if len(by["gate_up"]) != 56 || len(by["down"]) != 28 || len(by["projections"]) != 112 {
+		t.Fatal("capture counts")
+	}
+	checkGate(binary.Write(hashes, binary.LittleEndian, logits))
+	gatePrint(map[string]any{"sha": fmt.Sprintf("%x", hashes.Sum(nil)), "workspace": ws.floatBytes()})
+	solo := newKernelExecutor(1)
+	defer solo.close()
+	for _, workers := range []int{4, 1} {
+		exe := e
+		if workers == 1 {
+			exe = solo
+		}
+		for _, kind := range []string{"gate_up", "down", "projections"} {
+			batch := by[kind]
+			// The one-worker replay forces the same four-output kernel.
+			run := func(arm rune, round, pos int) {
+				if arm == 'B' {
+					q4FFNFourDot = priorFFNFourNEON
+				} else {
+					q4FFNFourDot = dotQ4FFNFourNEON
+				}
+				before := gateUsage()
+				start := time.Now()
+				for _, p := range batch {
+					linearQ4FourInto(exe, p.got, p.x, p.w, 2)
+				}
+				elapsed := time.Since(start)
+				end := gateUsage()
+				for _, p := range batch {
+					for j, v := range p.ref {
+						if math.Float32bits(p.got[j]) != math.Float32bits(v) {
+							t.Fatal("output", kind, j)
+						}
+					}
+				}
+				gatePrint(map[string]any{"kind": kind, "workers": workers, "round": round, "pos": pos, "arm": string(arm), "ns": elapsed, "user": end.Utime.Nano() - before.Utime.Nano(), "sys": end.Stime.Nano() - before.Stime.Nano(), "faults": end.Majflt - before.Majflt, "count": len(batch), "rss": end.Maxrss})
+			}
+			for r := -1; r < 10; r++ {
+				order := "BTTB"
+				if r%2 != 0 {
+					order = "TBBT"
+				}
+				for pos, arm := range order {
+					run(arm, r, pos)
+				}
+			}
+		}
+	}
+}

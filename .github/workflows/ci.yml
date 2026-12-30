@@ -123,6 +123,9 @@ jobs:
       - name: Replay the M4 shared attention value pass
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-seven-kv-values-20261208
+      - name: Replay the M4 Llama Gate and first-token measurements
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/m4-llama-gate-ttft
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-key-scores
@@ -157,6 +160,7 @@ jobs:
           verify_publication validation/performance/m4-qwen-q4-octet-20261208 release.py
           verify_publication validation/performance/m4-seven-kv-values-20261208 release.py
           verify_publication validation/performance/m4-key-scores release.py
+          verify_publication validation/performance/m4-llama-gate-ttft verify.py
       - name: Compile isolated offline probes without model weights
         run: python3 -S scripts/check_probe_builds.py
       - name: Build without cgo

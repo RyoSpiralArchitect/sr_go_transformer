@@ -1,0 +1,22 @@
+Supplement after both PK long two-client HTTP waves used 46 ticks for P
+and 39 for K. This check is distinct from the original client experiment
+and the untimed acceptance checks for storage and numerical parity. It
+does not replace any runs, change the speed criteria or select the winner.
+
+Use the real engine with an empty KV pool, no prefix retention, four Ps,
+four workers, 1024 + 8 tokens per client and the same two input texts.
+Use the normal Stream interface to put both requests in the queue before
+launching the actor. Start a monotonic timer immediately before go e.run().
+Mark each token when the test receives its event. Report time through
+receipt of BOTH first events. This includes executor creation and excludes
+model loading, tokenization, the queue setup and all HTTP work.
+
+In separate processes run B, P, K with A then B in the queue, followed by
+K, P, B with B then A in the queue. Require 39 ticks, 2048 input and 16
+generated tokens, no hits, exact streamed IDs and text, matching terminal
+results, the simultaneous-admission footprint and release of both slots.
+Check the same AC, memory, swap and disk limits as for HTTP. Keep every
+completed result. Log any interruptions separately. Report both orders
+even if they disagree, with no speed-based repeats. Two observations per
+build on a shared machine cannot isolate the hardware speedup or predict
+all deployments.

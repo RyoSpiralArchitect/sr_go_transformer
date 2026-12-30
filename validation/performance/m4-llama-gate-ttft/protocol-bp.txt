@@ -1,0 +1,24 @@
+Apple M4, Go 1.27.1, four Ps and four fixed workers. Compare independent
+CGO-disabled ordinary executables B (8d8f0c7) and P (prompt and dual Q4).
+Wave 0 BP, wave 1 PB in fresh processes. First request to each loaded server
+uses a fresh 1024-token prefix. Measure from the simultaneous client release to
+the first complete token SSE record, excluding loading and connection setup.
+Then reuse exactly 1023 tokens per request. Measure the slower first arrival
+and the interval from first requested token received to last received, using
+the last of the two first tokens for dual TTFT. Per wave and concurrency:
+one untimed dual conditioning request per arm, eight pairs of 8-token requests,
+two pairs of 64-token requests. Counts refer to requested lengths. Keep early
+EOS, scheduling skew and setup results. No retry-based filtering. Separate
+uncached runs with caching off at 64 tokens and the default 16-token chunk
+use four pairs in each order wave. Use 1024 tokens and two cold clients with
+64-token chunks once per order as a check. No concurrent timed comparisons.
+Check all hashes, accounting, AC, free disk >=4 GiB, reported available memory
+>=42%, no new swapouts. For adopting prompt tiles require >30% lower uncached
+median TTFT per tested length and concurrency and both long single orders faster,
+no larger retained float scratch or logical KV requirements. Evaluate dual change
+separately. Require >=3% faster pooled median paired first-to-last on warmed
+short decodes, >half the pairs faster, and >=3% faster on the 64-token run.
+Protect the warm single-session first-to-last median against >3% regression.
+Report TTFT hits separately. Flag reversals by wave and input, keep every run.
+Verify logits and live KV bytes in a separate deterministic Go replay. No
+release or merge as a side effect of measurement.

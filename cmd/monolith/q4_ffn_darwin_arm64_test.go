@@ -24,6 +24,173 @@ func testQ4Automatic() bool {
 
 func testQ4NativeAvailable() bool { return true }
 
+// Compare every residual row count and nonzero task start with the Go
+// four-lane reference. Deliberately offset the input and destination.
+func TestQ4PromptTiles(t *testing.T) {
+	if !testQ4Automatic() {
+		t.Skip("requires automatic NEON")
+	}
+	const out = 96
+	for _, in := range []int{64, 128, 3072, 8192} {
+		w := promptTestWeight(in, out)
+		for n := 3; n <= 17; n++ {
+			if in > 128 && n != 17 {
+				continue
+			}
+			x := make([]float32, 1+n*in)[1:]
+			for i := range x {
+				x[i] = float32(i%179-89) / 113
+			}
+			want, got := make([]float32, 2+n*out), make([]float32, 2+n*out)
+			plain := *w
+			plain.q4Native = false
+			linearQ4Into(nil, want[1:], x, &plain, n)
+			job := fp32Kernel{x: x, y: got[1 : 1+n*out], w: w, n: n}
+			tasks := (n + 7) / 8 * (out / 32)
+			for hi := tasks; hi > 0; hi-- {
+				q4PromptRangeNEON(job, hi-1, hi)
+			}
+			exactWorkerFloats(t, want, got)
+		}
+	}
+}
+
+func promptTestWeight(in, out int) *Param {
+	w := newInferenceParamFormat("prompt", out, in, true, "q4")
+	w.q4Native = true
+	for i := range w.Q4.Values {
+		w.Q4.Values[i] = byte(i*37 + i/31)
+	}
+	for i := range w.Q4.Scales {
+		w.Q4.Scales[i] = float32(1+i%19) / 127
+	}
+	return w
+}
+
+func TestQ4PromptDispatch(t *testing.T) {
+	if (q4PromptRange != nil) != testQ4Automatic() {
+		t.Fatal("unexpected multi-row kernel registration")
+	}
+	if !testQ4Automatic() {
+		return
+	}
+	for _, shape := range []struct {
+		in, out int
+		want    bool
+	}{
+		{3072, 8192, true}, {8192, 3072, true}, {3072, 3072, true}, {3072, 1024, true},
+		{3072, 1025, false}, {3071, 8192, false}, {3072, 128256, false}, {896, 4864, false},
+	} {
+		w := &Param{Cols: shape.in, Rows: shape.out, q4Native: true}
+		if useQ4Prompt(w, 1) || useQ4Prompt(w, 2) || useQ4Prompt(w, 3) != shape.want {
+			t.Fatal(shape)
+		}
+		w.q4Native = false
+		if useQ4Prompt(w, 8) {
+			t.Fatal("disabled weight", shape)
+		}
+	}
+	const in, out = 3072, 1024
+	w := promptTestWeight(in, out)
+	plain := *w
+	plain.q4Native = false
+	var tasks atomic.Int64
+	saved := q4PromptRange
+	q4PromptRange = func(job fp32Kernel, lo, hi int) {
+		tasks.Add(int64(hi - lo))
+		saved(job, lo, hi)
+	}
+	t.Cleanup(func() { q4PromptRange = saved })
+	e := newKernelExecutor(4)
+	defer e.close()
+	for _, tc := range []struct {
+		n        int
+		value    float32
+		panels   int
+		executor *kernelExecutor
+	}{
+		{3, 1, 1, nil}, {17, -1, 3, e},
+		{3, math.MaxFloat32 / 4096, 0, e}, {3, float32(math.Inf(-1)), 0, e},
+		{9, math.Float32frombits(0x7fc12345), 0, e},
+	} {
+		x := make([]float32, tc.n*in)
+		for i := range x {
+			x[i] = float32(i%71-35) / 37
+		}
+		x[len(x)-1] = tc.value
+		want, got := make([]float32, tc.n*out), make([]float32, tc.n*out)
+		linearQ4Into(tc.executor, want, x, &plain, tc.n)
+		tasks.Store(0)
+		linearQ4Into(tc.executor, got, x, w, tc.n)
+		if tasks.Load() != int64(tc.panels*out/32) || !w.q4Native {
+			t.Fatal("bad dispatch", tc, tasks.Load())
+		}
+		// The fallback must also preserve nonfinite results and NaN payloads.
+		for i := range want {
+			if math.Float32bits(want[i]) != math.Float32bits(got[i]) {
+				t.Fatalf("n=%d index=%d got %08x want %08x", tc.n, i, math.Float32bits(got[i]), math.Float32bits(want[i]))
+			}
+		}
+	}
+	if e.linear.w != nil || e.linear.x != nil || e.linear.y != nil {
+		t.Fatal("worker retained a prompt")
+	}
+}
+
+func TestQ4PromptSteadyAllocation(t *testing.T) {
+	if !testQ4Automatic() {
+		t.Skip("requires automatic NEON")
+	}
+	w := promptTestWeight(3072, 1024)
+	// Eight-row panels and a two-row plus one-row tail share the same job.
+	const n = 11
+	x, y := make([]float32, n*w.Cols), make([]float32, n*w.Rows)
+	for _, workers := range []int{1, 4} {
+		e := newKernelExecutor(workers)
+		linearQ4Into(e, y, x, w, n)
+		got := testing.AllocsPerRun(3, func() { linearQ4Into(e, y, x, w, n) })
+		e.close()
+		if got != 0 {
+			t.Fatalf("%d workers allocated %g objects per warm prompt projection", workers, got)
+		}
+		assertQ4InvocationCleared(t, e)
+	}
+}
+
+func BenchmarkQ4PromptGateUp(b *testing.B) {
+	if !testQ4Automatic() {
+		b.Skip("requires automatic NEON")
+	}
+	const in, out = 3072, 8192
+	gate, up := promptTestWeight(in, out), promptTestWeight(in, out)
+	for _, n := range []int{16, 64} {
+		x, g, u := make([]float32, n*in), make([]float32, n*out), make([]float32, n*out)
+		for i := range x {
+			x[i] = float32(i%179-89) / 113
+		}
+		for _, workers := range []int{1, 4} {
+			for _, native := range []bool{false, true} {
+				b.Run(fmt.Sprintf("rows%d/workers%d/native%t", n, workers, native), func(b *testing.B) {
+					e := newKernelExecutor(workers)
+					defer e.close()
+					gate.q4Native, up.q4Native = native, native
+					project := func() {
+						linearQ4Into(e, g, x, gate, n)
+						linearQ4Into(e, u, x, up, n)
+					}
+					project()
+					b.ReportAllocs()
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
+						project()
+					}
+					b.StopTimer()
+				})
+			}
+		}
+	}
+}
+
 func BenchmarkQ4FFNQuadNEON(b *testing.B) {
 	previous := q4NativeQuadDot
 	q4NativeQuadDot = dotQ4FFNQuadNEON

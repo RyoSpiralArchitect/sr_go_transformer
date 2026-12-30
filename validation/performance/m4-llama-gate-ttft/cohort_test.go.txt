@@ -1,0 +1,95 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Queue both prompts before launching the production engine. This measures
+// the same 39 ticks even if the host schedules the two HTTP clients unevenly.
+func TestGateCohort(t *testing.T) {
+	m, tok, prefix := gateLoad(t)
+	prompts, inputs := gatePrompt(t, m, tok, prefix, 1024)
+	order := os.Getenv("GATE_ORDER")
+	if order != "AB" && order != "BA" {
+		t.Fatal("GATE_ORDER must be AB or BA")
+	}
+	e, err := newEngine(m, tok, EngineConfig{
+		MaxBatch: 2, Queue: 4, CacheBytes: 1024 << 20, StreamBuffer: 16,
+		PrefillChunk: 64, MixedPrefillChunk: 1, TokenBudget: 64, KernelWorkers: 4,
+	})
+	checkGate(err)
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens, s.Seed = 0, 1, 8, 1
+	var streams [2]*CompletionStream
+	for _, name := range order {
+		i := int(name - 'A')
+		streams[i], err = e.Stream(context.Background(), prompts[i], s)
+		checkGate(err)
+		if !slices.Equal(streams[i].request.IDs, inputs[i]) {
+			t.Fatal("input drift")
+		}
+	}
+	if len(e.queue) != 2 || len(e.admission) != 2 {
+		t.Fatal("incomplete cohort")
+	}
+	var times [2][]int64
+	var ids [2][]int
+	var text [2]strings.Builder
+	events := [2]<-chan TokenEvent{streams[0].Events, streams[1].Events}
+	start := time.Now()
+	go e.run()
+	defer e.Close()
+	for events[0] != nil || events[1] != nil {
+		var event TokenEvent
+		var ok bool
+		i := 0
+		select {
+		case event, ok = <-events[0]:
+		case event, ok = <-events[1]:
+			i = 1
+		}
+		stamp := time.Since(start).Nanoseconds()
+		if !ok {
+			events[i] = nil
+			continue
+		}
+		times[i] = append(times[i], stamp)
+		ids[i] = append(ids[i], event.TokenID)
+		text[i].WriteString(event.Text)
+	}
+	var output, pieces [2]string
+	for i, stream := range streams {
+		z, err := stream.Wait()
+		checkGate(err)
+		<-stream.Released()
+		if len(ids[i]) != 8 || !slices.Equal(z.TokenIDs, ids[i]) || z.Text != text[i].String() ||
+			z.PromptTokens != 1024 || z.CompletionTokens != 8 || z.FinishReason != "length" {
+			t.Fatal("terminal result differs from the stream")
+		}
+		output[i] = gateSHA(ids[i])
+		pieces[i] = fmt.Sprintf("%x", sha256.Sum256([]byte(z.Text)))
+	}
+	stats := e.Stats()
+	gatePrint(map[string]any{"order": order, "times": times, "ids": output, "text": pieces, "stats": stats})
+	want := EngineStats{
+		Submitted: 2, Completed: 2, Released: 2, InputTokens: 2048, GeneratedTokens: 16,
+		Ticks: 39, PeakTickTokens: 64, KernelWorkers: 4,
+		KVAllocatedBytes: 231 << 20, WorkspaceFloatBytes: 8907264,
+	}
+	if stats != want || output != [2]string{
+		"2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c",
+		"50b0258e555fbc9c87918a7ba78aac627995fd7a3ae76ccc38447ff127552205",
+	} {
+		t.Fatal("unexpected output or scheduler counters")
+	}
+}

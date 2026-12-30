@@ -1,0 +1,24 @@
+Follow-up to the Q4 projection experiment. Freeze before ordinary timing.
+K keeps the same automatic Q4 projections as P. Compare K against P in
+separate binaries using the same offline Llama inputs and scheduler.
+The new path evaluates three query heads together over blocks of eight
+FP16 keys. Only positions valid for the current row contribute. Each
+key dot must follow ascending dimension order and each weighted sum must
+follow ascending position order. Borrow scores within the former scratch
+budget. Keep the Go fallback when the native functions are unavailable.
+
+Require bitwise equality against the pre-Q4 main baseline on the entire
+logit and live-KV replay, including mixed prefill and both decode widths.
+Also require no growth in scratch or logical cache requirements and zero
+new hot-path allocations. Use the same client ordering, guard and output
+checks as the projection experiment. Reverse P then K across two fresh
+pairs of servers. Use an empty 1024-token cache followed by eight 8-token
+and two 64-token pairs per concurrency per wave. At both one and two
+sessions, require a median paired warm first-to-last ratio <=0.97 with
+a majority of 8-token pairs faster, and no >3% median regression on the
+64-token requests. Check empty-prefix 1024-token TTFT at both concurrencies
+and the default 16-row chunk with 64 input tokens. Require median paired
+1024-token TTFT <0.9 per concurrency, with a decrease in both orders, and
+a short-prompt median TTFT <=1.03 at each concurrency. Report warm TTFT,
+inter-token tail, all observations, background pressure and any missed
+conditions separately. No release or merge follows automatically.

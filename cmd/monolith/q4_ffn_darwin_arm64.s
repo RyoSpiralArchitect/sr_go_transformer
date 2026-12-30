@@ -162,21 +162,40 @@ quadDone:
 	MOVW R11, d+84(FP)
 	RET
 
-// Four output channels share each load from both activation rows. Each
-// accumulator follows the pair kernel's lane order through the 64-value block.
-#define ACCUM4X2(a, b) \
-	VZIP1 V13.H8, V5.H8, V17.H8; \
-	VZIP2 V13.H8, V5.H8, V18.H8; \
-	VZIP1 V14.H8, V5.H8, V19.H8; \
-	VZIP2 V14.H8, V5.H8, V20.H8; \
-	VFMLA V17.S4, V24.S4, a; \
-	VFMLA V17.S4, V28.S4, b; \
-	VFMLA V18.S4, V25.S4, a; \
-	VFMLA V18.S4, V29.S4, b; \
-	VFMLA V19.S4, V26.S4, a; \
-	VFMLA V19.S4, V30.S4, b; \
-	VFMLA V20.S4, V27.S4, a; \
-	VFMLA V20.S4, V31.S4, b
+// All signed Q4 values, including -8, have a zero low byte in binary16.
+// Lookup the high byte and widen exactly before doing any arithmetic.
+DATA q4HalfHigh<>+0(SB)/8, $0x4746454442403c00
+DATA q4HalfHigh<>+8(SB)/8, $0xbcc0c2c4c5c6c7c8
+GLOBL q4HalfHigh<>(SB), RODATA|NOPTR, $16
+
+// First sixteen nibbles in V14, next sixteen in keep.
+#define UNPACK32(ptr, keep) \
+	VLD1.P 16(ptr), [keep]; \
+	VAND V6.B16, keep, V13.B16; \
+	VUSHR $4, keep, keep; \
+	VZIP1 keep, V13.B16, V14.B16; \
+	VZIP2 keep, V13.B16, keep
+
+// FCVTL and FCVTL2 expand each half of a vector to four FP32 values.
+#define WIDEN_LOW(d, n)  WORD $(0x0e217800 | ((n)<<5) | (d))
+#define WIDEN_HIGH(d, n) WORD $(0x4e217800 | ((n)<<5) | (d))
+
+#define ACCUM4X2(idx, a, b) \
+	VTBL idx, [V7.B16], V13.B16; \
+	VZIP1 V13.B16, V5.B16, V17.B16; \
+	VZIP2 V13.B16, V5.B16, V18.B16; \
+	WIDEN_LOW(19, 17); \
+	WIDEN_HIGH(20, 17); \
+	WIDEN_LOW(17, 18); \
+	WIDEN_HIGH(18, 18); \
+	VFMLA V19.S4, V24.S4, a; \
+	VFMLA V19.S4, V28.S4, b; \
+	VFMLA V20.S4, V25.S4, a; \
+	VFMLA V20.S4, V29.S4, b; \
+	VFMLA V17.S4, V26.S4, a; \
+	VFMLA V17.S4, V30.S4, b; \
+	VFMLA V18.S4, V27.S4, a; \
+	VFMLA V18.S4, V31.S4, b
 
 TEXT ·dotQ4FFNFourNEON(SB), NOSPLIT, $0-112
 	MOVD x0_base+0(FP), R0
@@ -193,8 +212,8 @@ TEXT ·dotQ4FFNFourNEON(SB), NOSPLIT, $0-112
 	ADD R11, R6, R7
 	ADD R11, R7, R8
 	ADD R11, R8, R9
-	MOVD $q4FloatBytes<>(SB), R11
-	VLD1 (R11), [V7.B16, V8.B16]
+	MOVD $q4HalfHigh<>(SB), R11
+	VLD1 (R11), [V7.B16]
 	VMOVI $15, V6.B16
 	VEOR V5.B16, V5.B16, V5.B16
 	VEOR V0.B16, V0.B16, V0.B16
@@ -210,18 +229,24 @@ fourFFNBlock:
 	VEOR V16.B16, V16.B16, V16.B16
 	VEOR V21.B16, V21.B16, V21.B16
 	VEOR V22.B16, V22.B16, V22.B16
-	MOVD $4, R12
+	MOVD $2, R12
 fourFFNLanes:
 	VLD1.P 64(R0), [V24.S4, V25.S4, V26.S4, V27.S4]
 	VLD1.P 64(R1), [V28.S4, V29.S4, V30.S4, V31.S4]
-	DECODE16(R2, V13.B16, V14.B16)
-	ACCUM4X2(V1.S4, V15.S4)
-	DECODE16(R3, V13.B16, V14.B16)
-	ACCUM4X2(V2.S4, V16.S4)
-	DECODE16(R4, V13.B16, V14.B16)
-	ACCUM4X2(V3.S4, V21.S4)
-	DECODE16(R5, V13.B16, V14.B16)
-	ACCUM4X2(V4.S4, V22.S4)
+	UNPACK32(R2, V9.B16)
+	ACCUM4X2(V14.B16, V1.S4, V15.S4)
+	UNPACK32(R3, V10.B16)
+	ACCUM4X2(V14.B16, V2.S4, V16.S4)
+	UNPACK32(R4, V11.B16)
+	ACCUM4X2(V14.B16, V3.S4, V21.S4)
+	UNPACK32(R5, V12.B16)
+	ACCUM4X2(V14.B16, V4.S4, V22.S4)
+	VLD1.P 64(R0), [V24.S4, V25.S4, V26.S4, V27.S4]
+	VLD1.P 64(R1), [V28.S4, V29.S4, V30.S4, V31.S4]
+	ACCUM4X2(V9.B16, V1.S4, V15.S4)
+	ACCUM4X2(V10.B16, V2.S4, V16.S4)
+	ACCUM4X2(V11.B16, V3.S4, V21.S4)
+	ACCUM4X2(V12.B16, V4.S4, V22.S4)
 	SUB $1, R12
 	CBNZ R12, fourFFNLanes
 
@@ -245,4 +270,123 @@ fourFFNDone:
 	MOVD y1+104(FP), R12
 	VST1 [V0.S4], (R11)
 	VST1 [V23.S4], (R12)
+	RET
+
+// Load eight activations once and update both output channels in the
+// same four-lane FP32 order as the scalar loop.
+#define PROMPT_ROW(ptr, a, b) \
+	VLD1.P 32(ptr), [V11.S4, V12.S4]; \
+	VFMLA V13.S4, V11.S4, a; \
+	VFMLA V19.S4, V11.S4, b; \
+	VFMLA V9.S4, V12.S4, a; \
+	VFMLA V10.S4, V12.S4, b
+
+// Each column of eight accumulators shares one decoded weight vector.
+// Consume the upper halves before overwriting V13 and V19.
+#define PROMPT_EIGHT(w0, w1) \
+	VZIP2 w0, V5.H8, V9.H8; \
+	VZIP2 w1, V5.H8, V10.H8; \
+	VZIP1 w0, V5.H8, V13.H8; \
+	VZIP1 w1, V5.H8, V19.H8; \
+	PROMPT_ROW(R0, V1.S4, V24.S4); \
+	PROMPT_ROW(R1, V2.S4, V25.S4); \
+	PROMPT_ROW(R2, V3.S4, V26.S4); \
+	PROMPT_ROW(R3, V4.S4, V27.S4); \
+	PROMPT_ROW(R4, V15.S4, V28.S4); \
+	PROMPT_ROW(R5, V16.S4, V29.S4); \
+	PROMPT_ROW(R6, V21.S4, V30.S4); \
+	PROMPT_ROW(R7, V22.S4, V31.S4)
+
+TEXT ·dotQ4PromptNEON(SB), NOSPLIT, $0-104
+	MOVD x_base+0(FP), R0
+	MOVD x_len+8(FP), R12
+	LSR $9, R12, R12  // blocks per input row
+	LSL $8, R12, R13
+	ADD R13, R0, R1
+	ADD R13, R1, R2
+	ADD R13, R2, R3
+	ADD R13, R3, R4
+	ADD R13, R4, R5
+	ADD R13, R5, R6
+	ADD R13, R6, R7
+	MOVD packed_base+24(FP), R8
+	LSL $5, R12, R13
+	ADD R13, R8, R9
+	MOVD scales_base+48(FP), R10
+	LSL $2, R12, R13
+	ADD R13, R10, R11
+	MOVD $q4FloatBytes<>(SB), R13
+	VLD1 (R13), [V7.B16, V8.B16]
+	VMOVI $15, V6.B16
+	VEOR V5.B16, V5.B16, V5.B16
+	VEOR V0.B16, V0.B16, V0.B16
+	VEOR V23.B16, V23.B16, V23.B16
+	VEOR V17.B16, V17.B16, V17.B16
+	VEOR V18.B16, V18.B16, V18.B16
+	CBZ R12, promptDone
+
+promptBlock:
+	VEOR V1.B16, V1.B16, V1.B16
+	VEOR V2.B16, V2.B16, V2.B16
+	VEOR V3.B16, V3.B16, V3.B16
+	VEOR V4.B16, V4.B16, V4.B16
+	VEOR V15.B16, V15.B16, V15.B16
+	VEOR V16.B16, V16.B16, V16.B16
+	VEOR V21.B16, V21.B16, V21.B16
+	VEOR V22.B16, V22.B16, V22.B16
+	VEOR V24.B16, V24.B16, V24.B16
+	VEOR V25.B16, V25.B16, V25.B16
+	VEOR V26.B16, V26.B16, V26.B16
+	VEOR V27.B16, V27.B16, V27.B16
+	VEOR V28.B16, V28.B16, V28.B16
+	VEOR V29.B16, V29.B16, V29.B16
+	VEOR V30.B16, V30.B16, V30.B16
+	VEOR V31.B16, V31.B16, V31.B16
+	MOVD $4, R13
+promptLanes:
+	DECODE16(R8, V13.B16, V14.B16)
+	DECODE16(R9, V19.B16, V20.B16)
+	PROMPT_EIGHT(V13.H8, V19.H8)
+	PROMPT_EIGHT(V14.H8, V20.H8)
+	SUB $1, R13
+	CBNZ R13, promptLanes
+
+	// Pairwise reductions give (a+b)+(c+d) for each row and channel.
+	FADDP4(1, 1, 2)
+	FADDP4(3, 3, 4)
+	FADDP4(15, 15, 16)
+	FADDP4(21, 21, 22)
+	FADDP4(24, 24, 25)
+	FADDP4(26, 26, 27)
+	FADDP4(28, 28, 29)
+	FADDP4(30, 30, 31)
+	FADDP4(1, 1, 3)
+	FADDP4(15, 15, 21)
+	FADDP4(24, 24, 26)
+	FADDP4(28, 28, 30)
+	VLD1R.P 4(R10), [V9.S4]
+	VLD1R.P 4(R11), [V10.S4]
+	VFMLA V9.S4, V1.S4, V0.S4
+	VFMLA V9.S4, V15.S4, V23.S4
+	VFMLA V10.S4, V24.S4, V17.S4
+	VFMLA V10.S4, V28.S4, V18.S4
+	SUB $1, R12
+	CBNZ R12, promptBlock
+
+promptDone:
+	MOVD y_base+72(FP), R13
+	MOVD out+96(FP), R14
+	LSL $2, R14, R14
+	VZIP1 V17.S4, V0.S4, V9.S4
+	VZIP2 V17.S4, V0.S4, V10.S4
+	VZIP1 V18.S4, V23.S4, V11.S4
+	VZIP2 V18.S4, V23.S4, V12.S4
+	VST1.P V9.D[0], (R13)(R14)
+	VST1.P V9.D[1], (R13)(R14)
+	VST1.P V10.D[0], (R13)(R14)
+	VST1.P V10.D[1], (R13)(R14)
+	VST1.P V11.D[0], (R13)(R14)
+	VST1.P V11.D[1], (R13)(R14)
+	VST1.P V12.D[0], (R13)(R14)
+	VST1 V12.D[1], (R13)
 	RET
