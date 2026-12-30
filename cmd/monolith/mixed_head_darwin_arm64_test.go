@@ -22,40 +22,38 @@ func TestQ8MixedHeadEligibility(t *testing.T) {
 	w := &Param{Rows: 128256, Cols: 3072, Q8: &q8Weights{}}
 	x := make([]float32, 2*w.Cols)
 	x[w.Cols] = float32(math.NaN()) // The second row was never normalized.
-	if useMixedQ8Head(e, w, x, 2, 2, 1) {
+	if useMixedQ8Head(false, e, w, x, 2, 2, 1) {
 		t.Fatal("mixed selection must be opt-in")
 	}
-	e.pairedPrefill = true
-	if !useMixedQ8Head(e, w, x, 2, 2, 1) {
+	if !useMixedQ8Head(true, e, w, x, 2, 2, 1) {
 		t.Fatal("missing eligible head")
 	}
 	for _, s := range [][3]int{{1, 1, 1}, {2, 1, 1}, {2, 2, 0}, {2, 2, 2}, {3, 2, 1}, {3, 3, 1}} {
-		if useMixedQ8Head(e, w, x, s[0], s[1], s[2]) {
+		if useMixedQ8Head(true, e, w, x, s[0], s[1], s[2]) {
 			t.Fatal("unexpected shape", s)
 		}
 	}
 	for _, shape := range [][2]int{{151936, 896}, {128255, 3072}, {128256, 3071}} {
 		h := *w
 		h.Rows, h.Cols = shape[0], shape[1]
-		if useMixedQ8Head(e, &h, x, 2, 2, 1) {
+		if useMixedQ8Head(true, e, &h, x, 2, 2, 1) {
 			t.Fatal("unexpected matrix", shape)
 		}
 	}
 	two := newKernelExecutor(2)
-	two.pairedPrefill = true
 	defer two.close()
-	if useMixedQ8Head(two, w, x, 2, 2, 1) || useMixedQ8Head(nil, w, x, 2, 2, 1) {
+	if useMixedQ8Head(true, two, w, x, 2, 2, 1) || useMixedQ8Head(true, nil, w, x, 2, 2, 1) {
 		t.Fatal("wrong workers")
 	}
 	for _, v := range []float32{math.MaxFloat32, float32(math.Inf(-1)), float32(math.NaN())} {
 		x[w.Cols-1] = v
-		if useMixedQ8Head(e, w, x, 2, 2, 1) {
+		if useMixedQ8Head(true, e, w, x, 2, 2, 1) {
 			t.Fatal("unsafe activation", v)
 		}
 	}
 	x[w.Cols-1] = 0
 	w.Q8 = nil
-	if useMixedQ8Head(e, w, x, 2, 2, 1) {
+	if useMixedQ8Head(true, e, w, x, 2, 2, 1) {
 		t.Fatal("unquantized projection")
 	}
 }

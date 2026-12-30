@@ -3769,14 +3769,13 @@ func parallel(n, work int, fn func(lo, hi int)) {
 // close must have a single caller,
 // and callbacks must not recursively dispatch work through this executor.
 type kernelExecutor struct {
-	workers       int
-	pairedPrefill bool // Only the engine actor can opt into a mixed output head.
-	jobs          chan kernelJob
-	completed     chan struct{}
-	lifetime      sync.WaitGroup
-	linear        fp32Kernel
-	linearFn      func(lo, hi int)
-	q4Fn          func(lo, hi int)
+	workers   int
+	jobs      chan kernelJob
+	completed chan struct{}
+	lifetime  sync.WaitGroup
+	linear    fp32Kernel
+	linearFn  func(lo, hi int)
+	q4Fn      func(lo, hi int)
 }
 
 type fp32Kernel struct {
@@ -4258,9 +4257,9 @@ var q8NativeHead func(*kernelExecutor, []float32, []float32, *Param, int)
 // An optional one-row projection while the other session still fills its KV.
 var q8MixedHead func(*kernelExecutor, []float32, []float32, *Param, int)
 
-func useMixedQ8Head(e *kernelExecutor, w *Param, x []float32, rows, sessions, heads int) bool {
+func useMixedQ8Head(enabled bool, e *kernelExecutor, w *Param, x []float32, rows, sessions, heads int) bool {
 	return heads == 1 && sessions == 2 && rows == 2 && q8MixedHead != nil &&
-		e != nil && e.pairedPrefill && e.workers == 4 && w.Q8 != nil && w.Rows == 128256 && w.Cols == 3072 &&
+		enabled && e != nil && e.workers == 4 && w.Q8 != nil && w.Rows == 128256 && w.Cols == 3072 &&
 		quantizedNarrowInputsFit(x[:w.Cols])
 }
 
@@ -8812,6 +8811,12 @@ func (m *Model) prefillBorrowed(ctx context.Context, caches []*KVCache, chunks [
 // callers may skip heads for unfinished prompts. Results keep session indexing;
 // unselected rows are zeroed, and no scratch escapes the exclusive caller.
 func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace, wantLogits []bool) ([]float32, error) {
+	return m.prefillWithMixedHead(ctx, caches, chunks, executor, w, wantLogits, false)
+}
+
+// The actor passes its own policy on this call. Other users of the same
+// model, including direct generation, keep the ordinary head selector.
+func (m *Model) prefillWithMixedHead(ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace, wantLogits []bool, mixedHead bool) ([]float32, error) {
 	c := m.Config
 	sessions := len(caches)
 	if sessions < 1 || sessions > 256 || len(chunks) != sessions {
@@ -9075,7 +9080,7 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		}
 		// Only one session wants logits on a mixed two-row tick. The other
 		// row continues its prompt. Preserve the single-session path.
-		if useMixedQ8Head(executor, head, w.N, n, sessions, heads) {
+		if useMixedQ8Head(mixedHead, executor, head, w.N, n, sessions, heads) {
 			q8MixedHead(executor, w.Logits[:c.Vocab], w.N[:d], head, heads)
 		} else {
 			linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
@@ -10914,7 +10919,6 @@ func sharedPromptRows(a, b []int, finalA, finalB bool) int {
 func (e *Engine) run() {
 	defer close(e.done)
 	executor := newKernelExecutor(e.Config.KernelWorkers)
-	executor.pairedPrefill = e.Config.CoalescePrefill
 	var workspace decodeWorkspace
 	if executor.workers > 1 {
 		e.stats.KernelWorkers.Store(int64(executor.workers))
@@ -11126,7 +11130,7 @@ func (e *Engine) run() {
 		var logits []float32
 		var err error
 		trace.WithRegion(e.ctx, "monolith.batch", func() {
-			logits, err = e.Model.prefillSelected(e.ctx, caches[:work], chunks[:work], executor, &workspace, wantLogits[:work])
+			logits, err = e.Model.prefillWithMixedHead(e.ctx, caches[:work], chunks[:work], executor, &workspace, wantLogits[:work], e.Config.CoalescePrefill)
 			if err == nil && paired {
 				caches[1].appendPromptKV(caches[0])
 			}
