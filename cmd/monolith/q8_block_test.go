@@ -103,7 +103,7 @@ func TestQ8BlocksEveryCodeAndColumn(t *testing.T) {
 		}
 		for col := 0; col < 64; col++ {
 			x[col], x[64+63-col] = 1.25, -.75
-			baselineLinearQ8Into(nil, want[:], x[:], w, 2)
+			q8ExpectedInto(nil, want[:], x[:], w, 2)
 			got = [4]float32{-123, -123, -123, -123}
 			linearQ8Into(nil, got[1:3], x[:], w, 2)
 			if got[0] != -123 || got[3] != -123 {
@@ -146,7 +146,7 @@ func TestQ8BlocksExactAcrossTailsRowsAndWorkers(t *testing.T) {
 		}
 		for _, rows := range []int{1, 2, 3, 4, 5, 6, 7} {
 			want := make([]float32, rows*w.Rows)
-			baselineLinearQ8Into(nil, want, x, w, rows)
+			q8ExpectedInto(nil, want, x, w, rows)
 			for _, workers := range []int{1, 2, 4} {
 				e := newKernelExecutor(workers)
 				got := make([]float32, len(want)+2)

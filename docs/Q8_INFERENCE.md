@@ -57,6 +57,14 @@ Fixed Go workers share
 immutable weights; each engine owns its bounded workspace and session KV.
 No cgo, assembly, GPU runtime or external inference library is required.
 
+On amd64 the portable kernel rounds each FP32 activation times its
+integer weight before adding it to a lane. This preserves the single-row
+result when a compiler targeting `GOAMD64=v3` or later can fuse just the
+multi-row products. It also covers the scalar tail. The block-scale step
+keeps the existing native rounding. Earlier v3 binaries can differ in the
+last bits on multi-row batches. Compare row counts with the same build,
+since the target and compiler can affect block-scale rounding.
+
 On Apple Silicon Macs, standard builds use NEON for the final Q8 vocabulary
 projection with one or two output positions, at least 32,768 vocabulary entries,
 and a hidden width of at least 768 divisible by 64. This includes Q8 heads in
