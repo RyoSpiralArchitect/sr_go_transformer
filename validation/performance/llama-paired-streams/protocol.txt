@@ -1,0 +1,58 @@
+M4 combined paired request protocol, 2026-12-30.
+This independent study cannot clear or replace the held controls in the
+parent studies. Keep their results unchanged. Freeze before testing.
+Implementation fcf9b9fb57ca0f11f3bb94c9acb8d80140c8c624 combines the
+terminal prompt split with a mixed head behind the actor's explicit
+CoalescePrefill setting. A single worker pool, full page reservations
+and independent sample states. No new worker grouping. No retained KV
+snapshot. Test the bundle as one policy. Do not assign component effects.
+
+Use the same Llama 3.2 3B M4 checkpoint and exact A/B/C texts and IDs as
+llama-inflight-prefill. Same Go 1.27.1 native build, no CGO, Q4-mixed,
+FP16 KV, GOMAXPROCS=4, four kernel workers, two slots, mixed prefill
+chunk 1, total budget 64, greedy, seed 1, eight outputs per request.
+Chunk 16 at length 64 and 64 at length 1024. Six and 66 pages.
+AC, 4 GiB free disk, no swapout growth. Five host samples spanning
+16 seconds with one-minute load <=10 and memory_pressure -Q >=56%
+before launch. Require at least 42% during a run. Check host conditions
+every three seconds and at completion. Preserve all attempts. Only a
+host interruption permits repeating an entire wave in its original
+order. Never repeat a completed experiment for timing. No concurrent
+timed studies and no pooling with historical runs.
+
+Stage 1. Run a separate numerical probe of the enabled policy. Compare
+AB BA AC CA at 64 and AB at 1024 with D and P from llama-inflight-prefill.
+Require exact full logits, committed KV, positions, generated IDs, text
+and termination. Check route counts. Matched T uses the split schedule
+from llama-prompt-suffix with 63/1023 shared inputs and 12/39 ticks.
+AC CA must take the mixed head precisely seven times and compute 128
+inputs in 19 ticks, with no reuse. A/B must never use that head.
+Use separate readouts for physical and logical storage.
+
+Stage 2. One resident instrumented binary. D turns the setting off, P
+turns it on. Start each observation with a fresh engine and both requests
+queued. Hold the second admission for the first tick. Measure from actor
+launch, excluding HTTP and prompt preparation. One conditioning pair.
+Twelve paired observations per staggered cohort, alternating matched and
+unrelated blocks and reversing arms DP PD PD DP. Four additional
+simultaneous pairs are a separate diagnostic. Score matched and unrelated
+observations separately. Recheck routes, storage, output and release.
+
+Stage 3. Only on full actor success, fresh unmodified D from merged #120
+and enabled ordinary P from this revision. Use the existing stagger.py
+SSE client and original per-length schedules. Require issue lag [40,60)
+ms and the leader inside its first tick. Keep every failure. Two reversed
+waves, DP then PD. Require 12 matched, 8 different and 8 single pairs at
+64. Only after every short check passes do two reversed waves at 1024
+with four matched and two single pairs total, as a directional check.
+First event is relative to each send, eighth events relative to leader
+send, gaps are between consecutive events of one stream.
+
+At each stage and length require every matched endpoint of follower
+first and both eighth events to improve in >=75% of pairs with median
+paired ratio <=0.97. Keep leader first and eighth <=1.05. On unrelated
+and single controls require all time endpoints <=1.05. Require leader
+and either-stream maximum gap ratios <=1.10 for every scored group.
+Use unrounded per-pair ratios, including slow observations. Do not
+score conditioning or simultaneous diagnostic pairs in those gates.
+Always verify outputs, storage bounds, exits, schedules and release.

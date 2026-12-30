@@ -227,7 +227,7 @@ One goroutine owns sessions and KV pages. HTTP handlers drain bounded event chan
 | `-kv-mib` | 256 | KV page budget; full request capacity is reserved before execution. |
 | `-prefix-cache-mib` | 0 | Optional single-prefix retention, carved out of the KV budget; reuses immutable full pages. |
 | `-prefix-cache-tail` | false | With a prefix budget, copy matching rows of a partial KV page into the requesting session. |
-| `-coalesce-prefill` | false | Let two active requests in a trusted server reuse identical prompt work. No waiting or additional prefix budget. |
+| `-coalesce-prefill` | false | Reuse aligned prompt rows in a trusted server and enable the eligible Darwin arm64 mixed Q8 head. |
 | `-prefill-chunk` | 16 | Maximum prompt tokens per session per scheduling tick. Set 1 for sequential prefill. |
 | `-mixed-prefill-chunk` | 1 | Prompt tokens per session when any session is already generating; capped by `prefill-chunk`. |
 | `-token-budget` | `max(max-batch, 64)` | Total tokens processed in a tick, between `max-batch` and 1,024. |
@@ -245,9 +245,14 @@ reused 96 input positions while preserving both eight-token completions exactly.
 
 For overlapping requests with the same opening tokens, `serve -coalesce-prefill`
 lets the later request catch up by at most one prompt chunk. Each request
-keeps its own mutable KV pages and samples its own output. This option works
-with prefix retention off. Use it only within one trust boundary because
-response timing can reveal a match. See [in-flight reuse](docs/PREFIX_CACHE.md#in-flight-reuse).
+keeps its own mutable KV pages and samples its own output. Aligned final
+chunks can share work through the penultimate token. On eligible Darwin
+arm64 models the same switch also enables four-output Q8 tiles when one
+request is generating and another is still processing its prompt.
+This option works with prefix retention off. Use it only within one trust
+boundary because response timing can reveal a match. See
+[in-flight reuse](docs/PREFIX_CACHE.md#in-flight-reuse) and the
+[paired Llama measurements](validation/performance/llama-paired-streams/).
 
 ### Measurement
 
