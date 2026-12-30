@@ -8062,16 +8062,16 @@ type decodeWorkspace struct {
 	X, N, Q, K, V, A, G, U, Logits, Scores []float32
 	// Metadata has the same hard bounds as PrefillBatch. Only this workspace's
 	// owner may use it; pointer-bearing fields are cleared after kernels join.
-	rowCaches   [1024]*KVCache
-	positions   [1024]int
-	lastRows    [256]int
-	pools       map[*pagePool]decodePoolUse
-	seen        map[*KVCache]bool
-	attention   attentionKernel
-	attentionFn func(lo, hi int)
-	qwenBlock   *Block
-	qkvFn       func(lo, hi int)
-	gateUpFn    func(lo, hi int)
+	rowCaches       [1024]*KVCache
+	positions       [1024]int
+	lastRows        [256]int
+	pools           map[*pagePool]decodePoolUse
+	seen            map[*KVCache]bool
+	attention       attentionKernel
+	attentionFn     func(lo, hi int)
+	projectionBlock *Block
+	qkvFn           func(lo, hi int)
+	gateUpFn        func(lo, hi int)
 }
 
 func qwenShortQ4Weight(w *Param, rows int) bool {
@@ -8085,13 +8085,13 @@ func (w *decodeWorkspace) projectQwenQKV(e *kernelExecutor, b *Block) {
 	if w.qkvFn == nil {
 		w.qkvFn = w.projectQwenQKVRange
 	}
-	w.qwenBlock = b
+	w.projectionBlock = b
 	e.parallel(4, 896*(896+2*128), w.qkvFn)
-	w.qwenBlock = nil
+	w.projectionBlock = nil
 }
 
 func (w *decodeWorkspace) projectQwenQKVRange(lo, hi int) {
-	b := w.qwenBlock
+	b := w.projectionBlock
 	q := fp32Kernel{x: w.N, y: w.Q, w: b.Q, n: 1}
 	k := fp32Kernel{x: w.N, y: w.K, w: b.K, n: 1}
 	v := fp32Kernel{x: w.N, y: w.V, w: b.V, n: 1}
@@ -8102,21 +8102,22 @@ func (w *decodeWorkspace) projectQwenQKVRange(lo, hi int) {
 
 // Each worker finishes the same number of 32-output tiles from both matrices.
 // The activation may overwrite Gate only after the projections have joined.
-func (w *decodeWorkspace) projectQwenGateUp(e *kernelExecutor, b *Block) {
+func (w *decodeWorkspace) projectGroupedGateUp(e *kernelExecutor, b *Block) {
 	if w.gateUpFn == nil {
-		w.gateUpFn = w.projectQwenGateUpRange
+		w.gateUpFn = w.projectGroupedGateUpRange
 	}
-	w.qwenBlock = b
-	e.parallel(4, 2*896*4864, w.gateUpFn)
-	w.qwenBlock = nil
+	w.projectionBlock = b
+	e.parallel(4, 2*b.Gate.Rows*b.Gate.Cols, w.gateUpFn)
+	w.projectionBlock = nil
 }
 
-func (w *decodeWorkspace) projectQwenGateUpRange(lo, hi int) {
-	b := w.qwenBlock
+func (w *decodeWorkspace) projectGroupedGateUpRange(lo, hi int) {
+	b := w.projectionBlock
 	gate := fp32Kernel{x: w.N, y: w.G, w: b.Gate, n: 1}
 	up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 1}
-	linearQ4Range(&gate, 38*lo, 38*hi)
-	linearQ4Range(&up, 38*lo, 38*hi)
+	tiles := b.Gate.Rows / (4 * 32)
+	linearQ4Range(&gate, tiles*lo, tiles*hi)
+	linearQ4Range(&up, tiles*lo, tiles*hi)
 }
 
 type attentionKernel struct {
@@ -8776,9 +8777,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 	compactFFNBatch := runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == 2 && sessions == 2 &&
 		m.Position == nil && c.Hidden == 8192 && d == 3072 && executor != nil && executor.workers == 4
 	compactAttentionBatch := compactFFNBatch && kd == 1024 && q4FFNFourDot != nil
-	groupQwenProjections := q4AutoProjections && q4NativeQuadDot != nil && n == 1 && m.Position == nil &&
-		executor != nil && executor.workers == 4 && minPos >= 1024 && minPos < 2048 && caches[0].format == "f16" &&
-		d == 896 && c.Heads == 14 && c.KVHeads == 2 && c.Layers == 24 && c.Hidden == 4864 && c.Vocab == 151936
+	groupSingleton := q4AutoProjections && q4NativeQuadDot != nil && n == 1 && m.Position == nil &&
+		executor != nil && executor.workers == 4 && minPos >= 1024 && minPos < 2048 && caches[0].format == "f16"
+	groupLlamaGateUp := groupSingleton && d == 3072 && c.Heads == 24 && c.KVHeads == 8 &&
+		c.Layers == 28 && c.Hidden == 8192 && c.Vocab == 128256
+	groupQwenProjections := groupSingleton && d == 896 && c.Heads == 14 && c.KVHeads == 2 && c.Layers == 24 && c.Hidden == 4864 && c.Vocab == 151936
 	upElements := n * c.Hidden
 	if m.Position != nil {
 		upElements = 0
@@ -8881,10 +8884,11 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if b.QNorm == nil {
 			inferenceNorm(w.N, w.X, b.N2, b.N2B, n, c.NormEps)
 		}
-		groupGateUp := groupQwenProjections && b.QNorm == nil &&
-			qwenShortQ4Weight(b.Gate, c.Hidden) && qwenShortQ4Weight(b.Up, c.Hidden) && quantizedNarrowInputsFit(input)
+		groupGateUp := (groupQwenProjections || groupLlamaGateUp) && b.QNorm == nil &&
+			b.Gate.Q4 != nil && b.Gate.q4Native && b.Gate.Cols == d && b.Gate.Rows == c.Hidden &&
+			b.Up.Q4 != nil && b.Up.q4Native && b.Up.Cols == d && b.Up.Rows == c.Hidden && quantizedNarrowInputsFit(input)
 		if groupGateUp {
-			w.projectQwenGateUp(executor, &m.Blocks[l])
+			w.projectGroupedGateUp(executor, &m.Blocks[l])
 		} else if compactFFNBatch {
 			linearDecodeFFN(executor, w.G, input, b.Gate, n, sessions)
 		} else {

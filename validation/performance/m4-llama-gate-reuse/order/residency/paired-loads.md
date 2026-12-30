@@ -1,0 +1,7 @@
+# Two processes after two interrupted four-load attempts
+
+Both four-process attempts stopped at the first check after loading T2. In [attempt two](interrupted-2/journal.jsonl.gz) swap-outs rose from 17,020 to 34,056 during that load, then to 36,380 during stabilization. The 60-second preflight had at least 50% free memory. Preserve both interrupted sequences, including the two earlier passes in each, outside every estimator.
+
+Use the original hashes and the exact within-mode schedules from the [protocol](protocol.md) in one new, single-use journal. T1 and T2 now run in one ordinary resident and G1 and G2 in a second diagnostic resident. Always keep just one resident live. Every replay still owns a fresh executor and seven timed forwards. Verify the untouched KV after each pass. This reduces model loads from four to two. The pass split now measures order and time within a process. It cannot test independent restarts or directly compare the clocks of G and T.
+
+Require the same 60 s initial stable period with at least 50% free memory, AC, normal power, a 30 s hold before collection, and 10 s after loading each model. Add a 60 s pause between processes with at least the original 43% free memory at all samples. Keep the 30% floor and stop on every increase in swap-outs outside the recorded load interval. The trace is an independent single load under the original protocol. No outcome-dependent restarts or splicing.

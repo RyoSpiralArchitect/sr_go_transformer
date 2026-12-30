@@ -1,0 +1,35 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+// Only installed for disposable Llama replays. An order describes the
+// physical row range sent in each of the four queue positions.
+type deliveryPlan [28][4]uint8
+
+func (plan *deliveryPlan) valid() bool {
+	for _, order := range plan {
+		seen := 0
+		for _, region := range order {
+			if region >= 4 {
+				return false
+			}
+			seen |= 1 << region
+		}
+		if seen != 15 {
+			return false
+		}
+	}
+	return true
+}
+
+func (e *kernelExecutor) sendGate(fn func(int, int)) {
+	order := e.plan[e.gateIndex]
+	for _, region := range order {
+		r := int(region)
+		e.jobs <- kernelJob{lo: r, hi: r + 1, fn: fn}
+	}
+	for i := 0; i < 4; i++ {
+		<-e.completed
+	}
+	e.gateIndex++
+}

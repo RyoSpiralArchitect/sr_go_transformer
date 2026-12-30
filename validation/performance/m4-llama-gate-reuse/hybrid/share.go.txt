@@ -1,0 +1,14 @@
+	if b.Gate.Rows == 8192 && b.Gate.Cols == 3072 {
+		// Each job owns a contiguous prefix slice. Start claiming the suffix
+		// as soon as this slice is finished, without waiting for other jobs.
+		linearQ4Range(&gate, 48*lo, 48*hi)
+		linearQ4Range(&up, 48*lo, 48*hi)
+		for {
+			end := int(atomic.AddUint32(&w.nextTile, 8))
+			if end > 256 {
+				return
+			}
+			linearQ4Range(&gate, end-8, end)
+			linearQ4Range(&up, end-8, end)
+		}
+	}

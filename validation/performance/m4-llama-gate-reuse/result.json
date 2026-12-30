@@ -1,0 +1,43 @@
+{
+  "cells": {
+    "128x1": {
+      "median_ratio": 1.0052577751616545,
+      "wins": 1,
+      "pairs": 4,
+      "by_order": {
+        "AB": 1.0052577751616545,
+        "BA": 1.0018627148655561
+      },
+      "same_arm": {},
+      "passed": true
+    },
+    "1024x1": {
+      "median_ratio": 0.9938228129268587,
+      "wins": 7,
+      "pairs": 8,
+      "by_order": {
+        "AB": 0.9969173081667401,
+        "BA": 0.9908789228566317
+      },
+      "same_arm": {
+        "AA": 1.0167190354794808,
+        "BB": 0.8087667678392906
+      },
+      "passed": false
+    },
+    "1024x2": {
+      "median_ratio": 1.0004710705960667,
+      "wins": 2,
+      "pairs": 4,
+      "by_order": {
+        "AB": 1.0209294680836876,
+        "BA": 0.9610340268079597
+      },
+      "same_arm": {},
+      "passed": true
+    }
+  },
+  "exact": true,
+  "passed": false,
+  "journal_sha256": "cb21365b7228c38742f790dcbc022d5c157f89c89438373ae4daf6e04740ea1b"
+}

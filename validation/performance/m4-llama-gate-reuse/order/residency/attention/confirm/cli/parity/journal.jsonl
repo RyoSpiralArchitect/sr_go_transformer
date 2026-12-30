@@ -1,0 +1,10 @@
+{"event":"before","offset":1198541,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":50,"swapouts":71556},"initial":{"free_percent":50,"swapouts":71556},"config":"149c1e949a119910844bba71b8529a6361e44cce43d78b0b9af5863f1581745f"}
+{"event":"running","offset":2034723916,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":49,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":4038349833,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":48,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":6038492333,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":48,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":8044971000,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":46,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":10057124791,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":42,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":12063753541,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":40,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":14068662333,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":39,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":16070258958,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":36,"swapouts":71556},"arm":"F"}
+{"event":"running","offset":18073557666,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":34,"swapouts":85512},"arm":"F"}

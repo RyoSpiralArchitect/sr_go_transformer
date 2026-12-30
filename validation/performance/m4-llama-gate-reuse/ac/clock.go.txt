@@ -1,0 +1,13 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package threadclock
+
+// #include <time.h>
+// static long long cpu_ns(void) {
+//     struct timespec ts;
+//     if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) != 0) return -1;
+//     return (long long)ts.tv_sec*1000000000LL + ts.tv_nsec;
+// }
+import "C"
+
+func Now() int64 { return int64(C.cpu_ns()) }

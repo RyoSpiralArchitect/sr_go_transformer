@@ -1,0 +1,105 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import "time"
+
+// Installed only in disposable trial builds. One owner changes the executor
+// between replays, after all work in the previous replay has joined.
+func newResidencyExecutor(workers int, arm string) *kernelExecutor {
+	if workers < 1 || (arm != "A" && workers != 4) {
+		panic("invalid worker count")
+	}
+	switch arm {
+	case "A", "W", "C", "B":
+	default:
+		panic("unknown residency arm")
+	}
+	e := &kernelExecutor{workers: workers, arm: arm, chain: arm == "C" || arm == "B"}
+	if workers == 1 {
+		return e
+	}
+	e.jobs = make(chan kernelJob, workers)
+	e.completed = make(chan struct{}, workers)
+	e.lifetime.Add(workers)
+	for i := 0; i < workers; i++ {
+		if i < 3 && (arm == "W" || arm == "B") {
+			go e.runWindow()
+		} else {
+			go e.run()
+		}
+	}
+	return e
+}
+
+// Bound both elapsed waiting and work. A timer or a new goroutine for each
+// receive would itself change the number of scheduling events under study.
+func nextWithinWindow(in <-chan kernelJob) (kernelJob, bool) {
+	start := time.Now()
+	for batch := 0; batch < 256; batch++ {
+		for i := 0; i < 16; i++ {
+			select {
+			case job, ok := <-in:
+				// POLL_HIT
+				return job, ok
+			default:
+			}
+		}
+		if time.Since(start) >= 12*time.Microsecond {
+			break
+		}
+	}
+	job, ok := <-in
+	return job, ok
+}
+
+func (e *kernelExecutor) runWindow() {
+	defer e.lifetime.Done()
+	job, ok := <-e.jobs
+	for ok {
+		// WINDOW_ENTRY
+		job.fn(job.lo, job.hi)
+		again := job.follow
+		job = kernelJob{}
+		e.completed <- struct{}{}
+		if again {
+			job, ok = nextWithinWindow(e.jobs)
+		} else {
+			job, ok = <-e.jobs
+		}
+	}
+}
+
+// Only the three projections are combined. Keep the same number of input
+// checks as the separate path, with an ordinary fallback for unsafe rows.
+func chainableQKV(b *Block, x []float32) bool {
+	if b.QNorm != nil || len(x) != 3072 || !fourOutputAttentionWeight(b.Q, 3072) ||
+		!fourOutputAttentionWeight(b.K, 1024) || !fourOutputAttentionWeight(b.V, 1024) {
+		return false
+	}
+	for i := 0; i < 3; i++ {
+		if !quantizedNarrowInputsFit(x) {
+			return false
+		}
+	}
+	return true
+}
+
+func (w *decodeWorkspace) projectLlamaQKV(e *kernelExecutor, b *Block) {
+	if w.llamaFn == nil {
+		w.llamaFn = w.projectLlamaRange
+	}
+	w.projectionBlock = b
+	e.parallel(4, 3072*(3072+1024+1024), w.llamaFn)
+	w.projectionBlock = nil
+}
+
+func (w *decodeWorkspace) projectLlamaRange(lo, hi int) {
+	b := w.projectionBlock
+	q := fp32Kernel{x: w.N, y: w.Q, w: b.Q, n: 1}
+	k := fp32Kernel{x: w.N, y: w.K, w: b.K, n: 1}
+	v := fp32Kernel{x: w.N, y: w.V, w: b.V, n: 1}
+	linearQ4Range(&q, 24*lo, 24*hi)
+	linearQ4Range(&k, 8*lo, 8*hi)
+	linearQ4Range(&v, 8*lo, 8*hi)
+}

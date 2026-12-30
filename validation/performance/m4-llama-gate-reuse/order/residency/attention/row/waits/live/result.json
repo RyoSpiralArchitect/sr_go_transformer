@@ -1,0 +1,641 @@
+{
+  "prompts": "86d3461b64553f246cbd72edf746d767d6c507f3a02ca61c41fc882cf068a865",
+  "signatures": {
+    "A": [
+      "2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c",
+      "627e8da54a442b185ca527f243187382bf9ae5b4d5e2cdaad8324cd007aa39e4"
+    ],
+    "B": [
+      "50b0258e555fbc9c87918a7ba78aac627995fd7a3ae76ccc38447ff127552205",
+      "9608fcc2457a2a3d99995d98088c796c206c6813d7df7e279697713809c0605d"
+    ]
+  },
+  "blocks": [
+    {
+      "arm": "Z",
+      "block": 1,
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 56,
+        "initial_swapouts": 2404921,
+        "final_swapouts": 2404921
+      },
+      "measured": {
+        "1": {
+          "pulses": 4,
+          "streams": 4,
+          "paired_ticks": 0,
+          "ticks": 32,
+          "first": {
+            "median_ns": 86134479.5,
+            "p95_ns": 127110792
+          },
+          "gaps": {
+            "median_ns": 84588958.5,
+            "p95_ns": 102806125,
+            "maximum_ns": 113893083
+          },
+          "last_event": {
+            "median_ns": 699022458.5,
+            "p95_ns": 753658125
+          },
+          "median_release_ns": 699138083.5,
+          "elapsed_sum_ns": 2817245000,
+          "cpu_io": [
+            10438342000,
+            76979000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.732483685302485,
+          "median_cpu_ns": 2626473500.0
+        },
+        "2": {
+          "pulses": 8,
+          "streams": 16,
+          "paired_ticks": 64,
+          "ticks": 64,
+          "first": {
+            "median_ns": 108647354.0,
+            "p95_ns": 129352584
+          },
+          "gaps": {
+            "median_ns": 114013937.5,
+            "p95_ns": 120208750,
+            "maximum_ns": 133930416
+          },
+          "last_event": {
+            "median_ns": 908855666.5,
+            "p95_ns": 937797916
+          },
+          "median_release_ns": 908957958.0,
+          "elapsed_sum_ns": 7301909582,
+          "cpu_io": [
+            27024041000,
+            216961000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.730668216866452,
+          "median_cpu_ns": 3405544500.0
+        }
+      },
+      "load_one": [
+        6.9814453125,
+        7.024169921875,
+        7.06689453125
+      ],
+      "kv_bytes": [
+        234881024
+      ],
+      "workspace_bytes": [
+        8394240,
+        8907264
+      ],
+      "workspace_by_pulse": [
+        8394240,
+        8394240,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264
+      ],
+      "pulses": 15,
+      "streams": 24,
+      "paired_ticks": 72,
+      "ticks": 120,
+      "first": {
+        "median_ns": 108706541.5,
+        "p95_ns": 173402750
+      },
+      "gaps": {
+        "median_ns": 114013937.5,
+        "p95_ns": 175871917,
+        "maximum_ns": 183364042
+      },
+      "last_event": {
+        "median_ns": 908217750,
+        "p95_ns": 1420415958
+      },
+      "median_release_ns": 908318583,
+      "elapsed_sum_ns": 13554030832,
+      "cpu_io": [
+        48447672000,
+        415507000,
+        0,
+        0
+      ],
+      "cpu_per_wall": 3.6050662423341904,
+      "median_cpu_ns": 3374330000
+    },
+    {
+      "arm": "P",
+      "block": 2,
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 55,
+        "initial_swapouts": 2404921,
+        "final_swapouts": 2404921
+      },
+      "measured": {
+        "1": {
+          "pulses": 4,
+          "streams": 4,
+          "paired_ticks": 0,
+          "ticks": 32,
+          "first": {
+            "median_ns": 85551187.5,
+            "p95_ns": 86797667
+          },
+          "gaps": {
+            "median_ns": 83955875.0,
+            "p95_ns": 86798583,
+            "maximum_ns": 86891958
+          },
+          "last_event": {
+            "median_ns": 674276458.5,
+            "p95_ns": 680316000
+          },
+          "median_release_ns": 674383896.0,
+          "elapsed_sum_ns": 2698330876,
+          "cpu_io": [
+            10202472000,
+            66724000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.8057586233542398,
+          "median_cpu_ns": 2567541000.0
+        },
+        "2": {
+          "pulses": 8,
+          "streams": 16,
+          "paired_ticks": 64,
+          "ticks": 64,
+          "first": {
+            "median_ns": 110354083.0,
+            "p95_ns": 112581917
+          },
+          "gaps": {
+            "median_ns": 112603854.0,
+            "p95_ns": 114674709,
+            "maximum_ns": 122358542
+          },
+          "last_event": {
+            "median_ns": 899351583.5,
+            "p95_ns": 912210000
+          },
+          "median_release_ns": 899454021.0,
+          "elapsed_sum_ns": 7188628250,
+          "cpu_io": [
+            26955074000,
+            169280000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.7732308664034755,
+          "median_cpu_ns": 3398877000.0
+        }
+      },
+      "load_one": [
+        6.4189453125,
+        6.442138671875,
+        6.46533203125
+      ],
+      "kv_bytes": [
+        234881024
+      ],
+      "workspace_bytes": [
+        8394240,
+        8907264
+      ],
+      "workspace_by_pulse": [
+        8394240,
+        8394240,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264
+      ],
+      "pulses": 15,
+      "streams": 24,
+      "paired_ticks": 72,
+      "ticks": 120,
+      "first": {
+        "median_ns": 107686834.0,
+        "p95_ns": 112092292
+      },
+      "gaps": {
+        "median_ns": 111764250.0,
+        "p95_ns": 114404458,
+        "maximum_ns": 122358542
+      },
+      "last_event": {
+        "median_ns": 889927167,
+        "p95_ns": 912210000
+      },
+      "median_release_ns": 890032959,
+      "elapsed_sum_ns": 12070851626,
+      "cpu_io": [
+        45378886000,
+        288270000,
+        0,
+        0
+      ],
+      "cpu_per_wall": 3.783258830026149,
+      "median_cpu_ns": 3357751000
+    },
+    {
+      "arm": "P",
+      "block": 3,
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 54,
+        "initial_swapouts": 2404921,
+        "final_swapouts": 2404921
+      },
+      "measured": {
+        "1": {
+          "pulses": 4,
+          "streams": 4,
+          "paired_ticks": 0,
+          "ticks": 32,
+          "first": {
+            "median_ns": 117066500.0,
+            "p95_ns": 117161250
+          },
+          "gaps": {
+            "median_ns": 116567000.0,
+            "p95_ns": 126350416,
+            "maximum_ns": 133170500
+          },
+          "last_event": {
+            "median_ns": 941380896.0,
+            "p95_ns": 968153917
+          },
+          "median_release_ns": 941529437.5,
+          "elapsed_sum_ns": 3772661625,
+          "cpu_io": [
+            11387637000,
+            108707000,
+            1,
+            0
+          ],
+          "cpu_per_wall": 3.0472767352942767,
+          "median_cpu_ns": 2864266000.0
+        },
+        "2": {
+          "pulses": 8,
+          "streams": 16,
+          "paired_ticks": 64,
+          "ticks": 64,
+          "first": {
+            "median_ns": 157673896.0,
+            "p95_ns": 170068417
+          },
+          "gaps": {
+            "median_ns": 159404687.5,
+            "p95_ns": 168371583,
+            "maximum_ns": 180234542
+          },
+          "last_event": {
+            "median_ns": 1281966729.5,
+            "p95_ns": 1340368792
+          },
+          "median_release_ns": 1282076854.5,
+          "elapsed_sum_ns": 10274131168,
+          "cpu_io": [
+            29732426000,
+            268881000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 2.920082147037662,
+          "median_cpu_ns": 3738659000.0
+        }
+      },
+      "load_one": [
+        5.7373046875,
+        6.105224609375,
+        6.5166015625
+      ],
+      "kv_bytes": [
+        234881024
+      ],
+      "workspace_bytes": [
+        8394240,
+        8907264
+      ],
+      "workspace_by_pulse": [
+        8394240,
+        8394240,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264
+      ],
+      "pulses": 15,
+      "streams": 24,
+      "paired_ticks": 72,
+      "ticks": 120,
+      "first": {
+        "median_ns": 155969604.5,
+        "p95_ns": 169579917
+      },
+      "gaps": {
+        "median_ns": 157727771.0,
+        "p95_ns": 168246083,
+        "maximum_ns": 187159125
+      },
+      "last_event": {
+        "median_ns": 1246913750,
+        "p95_ns": 1340368792
+      },
+      "median_release_ns": 1247022083,
+      "elapsed_sum_ns": 17209209753,
+      "cpu_io": [
+        50550565000,
+        488865000,
+        5,
+        0
+      ],
+      "cpu_per_wall": 2.9658206700108667,
+      "median_cpu_ns": 3627026000
+    },
+    {
+      "arm": "Z",
+      "block": 4,
+      "environment": {
+        "power": "Now drawing from 'AC Power'",
+        "minimum_free": 49,
+        "initial_swapouts": 2404921,
+        "final_swapouts": 2404921
+      },
+      "measured": {
+        "1": {
+          "pulses": 4,
+          "streams": 4,
+          "paired_ticks": 0,
+          "ticks": 32,
+          "first": {
+            "median_ns": 100416166.5,
+            "p95_ns": 117763000
+          },
+          "gaps": {
+            "median_ns": 105144625.0,
+            "p95_ns": 116551625,
+            "maximum_ns": 117182042
+          },
+          "last_event": {
+            "median_ns": 800740041.5,
+            "p95_ns": 928940917
+          },
+          "median_release_ns": 800875292.0,
+          "elapsed_sum_ns": 3206502084,
+          "cpu_io": [
+            10716151000,
+            82375000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.3676965481741443,
+          "median_cpu_ns": 2678888500.0
+        },
+        "2": {
+          "pulses": 8,
+          "streams": 16,
+          "paired_ticks": 64,
+          "ticks": 64,
+          "first": {
+            "median_ns": 112814562.5,
+            "p95_ns": 157269916
+          },
+          "gaps": {
+            "median_ns": 115750270.5,
+            "p95_ns": 162003958,
+            "maximum_ns": 163285500
+          },
+          "last_event": {
+            "median_ns": 948514375.0,
+            "p95_ns": 1154385167
+          },
+          "median_release_ns": 948620083.5,
+          "elapsed_sum_ns": 7996165916,
+          "cpu_io": [
+            27598839000,
+            250626000,
+            0,
+            0
+          ],
+          "cpu_per_wall": 3.4828523185436113,
+          "median_cpu_ns": 3417904000.0
+        }
+      },
+      "load_one": [
+        6.3720703125,
+        6.49169921875,
+        6.53466796875
+      ],
+      "kv_bytes": [
+        234881024
+      ],
+      "workspace_bytes": [
+        8394240,
+        8907264
+      ],
+      "workspace_by_pulse": [
+        8394240,
+        8394240,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264,
+        8907264
+      ],
+      "pulses": 15,
+      "streams": 24,
+      "paired_ticks": 72,
+      "ticks": 120,
+      "first": {
+        "median_ns": 112490854.0,
+        "p95_ns": 156749250
+      },
+      "gaps": {
+        "median_ns": 113196750.0,
+        "p95_ns": 161561334,
+        "maximum_ns": 163285500
+      },
+      "last_event": {
+        "median_ns": 906133792,
+        "p95_ns": 1154385167
+      },
+      "median_release_ns": 906272834,
+      "elapsed_sum_ns": 13441420125,
+      "cpu_io": [
+        46630709000,
+        396497000,
+        3,
+        0
+      ],
+      "cpu_per_wall": 3.498678380905083,
+      "median_cpu_ns": 3376066000
+    }
+  ],
+  "measured": {
+    "Z": {
+      "1": {
+        "pulses": 8,
+        "streams": 8,
+        "paired_ticks": 0,
+        "ticks": 64,
+        "first": {
+          "median_ns": 86479333.5,
+          "p95_ns": 127110792
+        },
+        "gaps": {
+          "median_ns": 84985333.5,
+          "p95_ns": 116526250,
+          "maximum_ns": 117182042
+        },
+        "last_event": {
+          "median_ns": 702339020.5,
+          "p95_ns": 928940917
+        },
+        "median_release_ns": 702465729.0,
+        "elapsed_sum_ns": 6023747084,
+        "cpu_io": [
+          21154493000,
+          159354000,
+          0,
+          0
+        ],
+        "cpu_per_wall": 3.5383037672037827,
+        "median_cpu_ns": 2626473500.0
+      },
+      "2": {
+        "pulses": 16,
+        "streams": 32,
+        "paired_ticks": 128,
+        "ticks": 128,
+        "first": {
+          "median_ns": 112243666.5,
+          "p95_ns": 156749250
+        },
+        "gaps": {
+          "median_ns": 114095021.0,
+          "p95_ns": 160367417,
+          "maximum_ns": 163285500
+        },
+        "last_event": {
+          "median_ns": 913487354.5,
+          "p95_ns": 1154385167
+        },
+        "median_release_ns": 913590666.5,
+        "elapsed_sum_ns": 15298075498,
+        "cpu_io": [
+          54622880000,
+          467587000,
+          0,
+          0
+        ],
+        "cpu_per_wall": 3.601137084674623,
+        "median_cpu_ns": 3413316500.0
+      }
+    },
+    "P": {
+      "1": {
+        "pulses": 8,
+        "streams": 8,
+        "paired_ticks": 0,
+        "ticks": 64,
+        "first": {
+          "median_ns": 101433000.0,
+          "p95_ns": 117161250
+        },
+        "gaps": {
+          "median_ns": 99612666.5,
+          "p95_ns": 124449292,
+          "maximum_ns": 133170500
+        },
+        "last_event": {
+          "median_ns": 800734583.5,
+          "p95_ns": 968153917
+        },
+        "median_release_ns": 800850937.5,
+        "elapsed_sum_ns": 6470992501,
+        "cpu_io": [
+          21590109000,
+          175431000,
+          1,
+          0
+        ],
+        "cpu_per_wall": 3.3635551264564816,
+        "median_cpu_ns": 2683203000.0
+      },
+      "2": {
+        "pulses": 16,
+        "streams": 32,
+        "paired_ticks": 128,
+        "ticks": 128,
+        "first": {
+          "median_ns": 131815916.5,
+          "p95_ns": 169579917
+        },
+        "gaps": {
+          "median_ns": 137522229.0,
+          "p95_ns": 167131292,
+          "maximum_ns": 180234542
+        },
+        "last_event": {
+          "median_ns": 1076665770.5,
+          "p95_ns": 1340368792
+        },
+        "median_release_ns": 1076771979.5,
+        "elapsed_sum_ns": 17462759418,
+        "cpu_io": [
+          56687500000,
+          438161000,
+          0,
+          0
+        ],
+        "cpu_per_wall": 3.271284888751137,
+        "median_cpu_ns": 3514763000.0
+      }
+    }
+  }
+}

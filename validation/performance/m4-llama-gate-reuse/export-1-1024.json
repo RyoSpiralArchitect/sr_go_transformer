@@ -1,0 +1,26 @@
+{
+  "endpoint": {
+    "first_logits_sha256": "8aac5a5dc8f971f2bac22458515408d1947b018bb874e80ffa0af20bf059a4d8",
+    "ids": [
+      311
+    ],
+    "kv_bytes": 117440512,
+    "kv_sha256": "ec833cf597cf7b8810209b15720bc5af73b0b7e04b5118729cd877b084401e7d",
+    "positions": [
+      1024
+    ]
+  },
+  "file_sha256": "a4e83c54ed6c60a6adf285b412d4f49cbf8651fce5780de750f28f7a55375c31",
+  "prepare": {
+    "cumulative_prefill_ns": 1222329427375,
+    "first_logits_sha256": "8aac5a5dc8f971f2bac22458515408d1947b018bb874e80ffa0af20bf059a4d8",
+    "kv_sha256": "ec833cf597cf7b8810209b15720bc5af73b0b7e04b5118729cd877b084401e7d",
+    "positions": [
+      1024
+    ],
+    "prefill_ns": 1116678638957,
+    "prefix": 1024,
+    "prompt_sha256": "202996dad0e91d5c89e7561cde604f5060defdfbd7f2d6e4cd582a77fc626add",
+    "sessions": 1
+  }
+}

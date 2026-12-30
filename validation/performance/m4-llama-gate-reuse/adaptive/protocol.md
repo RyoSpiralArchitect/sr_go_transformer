@@ -1,0 +1,9 @@
+# Adaptive Gate/Up on M4
+
+Use the previous Llama 3.2 3B four-worker, Q4-mixed, 1,024-token singleton FP16 KV setup. Compare the same fixed B and hybrid H binaries with S. S initially assigns each lane 64 contiguous paired tiles. After 48 it reserves the remaining 16 locally unless helped. Only after completing its own 64 may a lane claim the final eight tiles from one peer still below the 48-tile checkpoint. An atomic claim prevents duplicate work. No intermediate barrier, wall clock or injected delay in the timing panel.
+
+Use the hybrid schedule with B,C,H relabelled B,H,S. Run both sets with fresh processes and reversed launch and execution orders. One warmup per arm per set, six same-arm controls in total, 24 mixed triplets. Keep every sample and verify the original output signature and memory guard. Record the power source before and after each set. Require a consistent source across all boundaries. The Mac starts on battery with low power mode off. This trial is a comparison only, with no production release.
+
+Reuse the hybrid thresholds for both references. For each seven-forward replay compare median step, total and slowest step. Require a paired median S/reference ratio at most 1.01 for typical and total time. For the slowest step require at most 0.98, at least 16/24 wins, and medians below one in each launch set and both relative orders. Require no additional steps over 100 ms. Report the single worst observation separately. Exclude controls and warmups from the ratios.
+
+Separately count handoffs in a fresh diagnostic build W after a warmup and 12 replays. Record the number of calls, layers with help and donated eight-tile chunks per step. This panel checks that work moves in real inference. Its timings do not enter the comparison. In synthetic tests force a lagging lane by delaying its start and check the final rows, also exercising simultaneous claims with the race detector.

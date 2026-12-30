@@ -1,0 +1,42 @@
+{
+  "builds": {
+    "M": {
+      "binary": "3cf7840c38d745ca87761f255ebe6b7dee7e97b1ac33015526db8e38e74e017c",
+      "runtime": "19a00896a5dfde157d5e593415f5ddc79a1df85980fba1dfb4547404ee7f5afd"
+    },
+    "F": {
+      "binary": "8b8cce18ca01c531269ea91c1bc94f4ffab6fb64807ad0f5b29c0716d3b2a231",
+      "runtime": "9783bde6c26af78a155d87b67947ed8013ca58ccb5b91b97a309028a4d18de3c"
+    }
+  },
+  "flags": [
+    "-context",
+    "1152",
+    "-weight-format",
+    "q4-mixed",
+    "-weight-mib",
+    "8192",
+    "generate",
+    "-kv-format",
+    "f16",
+    "-kv-mib",
+    "1024",
+    "-threads",
+    "4",
+    "-temperature",
+    "0",
+    "-repeat-penalty",
+    "1",
+    "-seed",
+    "1",
+    "-max-tokens",
+    "64",
+    "-json"
+  ],
+  "corpus_sha256": "af7b705a420ffe50fd0c97622d0339d988f0656de4b0c104c4f09a095c9354bb",
+  "words": 872,
+  "padding": 1,
+  "prompt_sha256": "a1d7296f1dd329204547de37a7989582db3ee20df9ccd1a45b9aa186504c2e09",
+  "prompt_tokens": 1024,
+  "ids_sha256": "9773bb23d225f5b1a2d7a1ff873b7f01a40554a5a6d72f6527d6ee676a7cfb02"
+}

@@ -1,0 +1,95 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import "time"
+
+// Each job owns a slot until completion. Inspect the slots only after
+// joining every receiver. There is no shared atomic counter in the loop.
+type deliveryStamp struct {
+	before, begin time.Time
+	hit, attempt  bool
+	_             [128]byte
+}
+
+type handoffTotals struct {
+	Calls, Jobs, Attempts, Hits int
+	LongestNS, JoinNS           int64
+}
+
+type residencyStep struct {
+	QKV, Attention, O, Gate, Down, Head handoffTotals
+	index                               int
+}
+
+func (s *residencyStep) record(e *kernelExecutor, n, work int, elapsed int64) {
+	// The seven original calls are Q, K, V, attention, O, Gate/Up and Down.
+	// Combining the first three leaves five. The head follows all 28 layers.
+	stride := 7
+	if e.chain {
+		stride = 5
+	}
+	i := s.index
+	s.index++
+	part := i % stride
+	var dest *handoffTotals
+	switch {
+	case i >= 28*stride:
+		if i != 28*stride || n != 4008 || work != 128256*3072 {
+			panic("head or layer count drift")
+		}
+		dest = &s.Head
+	case part < stride-4:
+		rows := 1024
+		if part == 0 {
+			rows = 3072
+		}
+		if e.chain {
+			if n != 4 || work != 5120*3072 {
+				panic("QKV shape")
+			}
+		} else if n != rows/32 || work != rows*3072 {
+			panic("split QKV shape")
+		}
+		dest = &s.QKV
+	case part == stride-4:
+		if n != 4 || work < 1025*3072 || work > 1031*3072 {
+			panic("attention shape")
+		}
+		dest = &s.Attention
+	case part == stride-3:
+		if n != 96 || work != 3072*3072 {
+			panic("output shape")
+		}
+		dest = &s.O
+	case part == stride-2:
+		if n != 4 || work != 2*8192*3072 {
+			panic("Gate/Up shape")
+		}
+		dest = &s.Gate
+	default:
+		if n != 96 || work != 8192*3072 {
+			panic("Down shape")
+		}
+		dest = &s.Down
+	}
+	var longest int64
+	for j := range e.stamps {
+		v := &e.stamps[j]
+		lag := v.begin.Sub(v.before).Nanoseconds()
+		if v.before.IsZero() || lag < 0 || lag > elapsed {
+			panic("invalid callback entry")
+		}
+		longest = max(longest, lag)
+		dest.Jobs++
+		if v.hit {
+			dest.Hits++
+		}
+		if v.attempt {
+			dest.Attempts++
+		}
+	}
+	dest.Calls++
+	dest.LongestNS += longest
+	dest.JoinNS += elapsed
+}

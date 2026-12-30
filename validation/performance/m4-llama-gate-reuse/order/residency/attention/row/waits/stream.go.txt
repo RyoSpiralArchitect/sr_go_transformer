@@ -1,0 +1,166 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+type liveResponse struct {
+	Received   []int64
+	IDs        string
+	Completion string
+	Error      string
+}
+
+func digestLive(x any) string {
+	data, err := json.Marshal(x)
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data))
+}
+
+func receiveLive(e *Engine, prompt string, s Sampling, origin time.Time) liveResponse {
+	stream, err := e.Stream(context.Background(), prompt, s)
+	if err != nil {
+		return liveResponse{Error: err.Error()}
+	}
+	defer stream.Close()
+	var response liveResponse
+	var ids []int
+	for ev := range stream.Events {
+		response.Received = append(response.Received, time.Since(origin).Nanoseconds())
+		ids = append(ids, ev.TokenID)
+	}
+	out, err := stream.Wait()
+	<-stream.Released()
+	if err != nil {
+		return liveResponse{Error: err.Error()}
+	}
+	if len(ids) != 8 || out.PromptTokens != 1024 || out.CompletionTokens != 8 || out.FinishReason != "length" || !slices.Equal(ids, out.TokenIDs) {
+		return liveResponse{Error: "unexpected completion"}
+	}
+	response.IDs = digestLive(ids)
+	response.Completion = digestLive(out)
+	return response
+}
+
+func observeLive(t *testing.T, e *Engine, prompts [2]string, order []int, s Sampling) any {
+	t.Helper()
+	before := e.Stats()
+	var start time.Time
+	replies := make([]liveResponse, len(order))
+	var ready, done sync.WaitGroup
+	release := make(chan struct{})
+	ready.Add(len(order))
+	done.Add(len(order))
+	for slot, index := range order {
+		go func(i, p int) {
+			defer done.Done()
+			ready.Done()
+			<-release
+			replies[i] = receiveLive(e, prompts[p], s, start)
+		}(slot, index)
+	}
+	ready.Wait()
+	cpu := residentCPU()
+	start = time.Now()
+	close(release)
+	done.Wait()
+	elapsed := time.Since(start).Nanoseconds()
+	end := residentCPU()
+	for j := range end {
+		end[j] -= cpu[j]
+	}
+	after := e.Stats()
+	n := int64(len(order))
+	for _, response := range replies {
+		if response.Error != "" {
+			t.Fatal(response.Error)
+		}
+	}
+	if after.Completed-before.Completed != n || after.Released-before.Released != n || after.Active != 0 ||
+		after.KVReservedBytes != 0 || after.GeneratedTokens-before.GeneratedTokens != 8*n ||
+		after.PrefixHits-before.PrefixHits != n || after.PrefixTokens-before.PrefixTokens != 1023*n ||
+		after.InputTokens-before.InputTokens != n || after.KernelWorkers != 4 || after.AdmissionUsed != 0 {
+		t.Fatal("bad actor accounting", before, after)
+	}
+	return map[string]any{"streams": replies, "ns": elapsed, "cpu_io": end,
+		"ticks": after.Ticks - before.Ticks, "input": after.InputTokens - before.InputTokens,
+		"prefix": after.PrefixTokens - before.PrefixTokens, "released": after.Released - before.Released,
+		"workspace": after.WorkspaceFloatBytes, "kv": after.KVAllocatedBytes, "prefix_bytes": after.PrefixBytes}
+}
+
+func runLive(t *testing.T, m *Model, tok *hfTokenizer) {
+	e, err := NewEngine(m, tok, EngineConfig{MaxBatch: 2, Queue: 4, CacheBytes: 1024 << 20,
+		PrefixCacheBytes: 112 << 20, PrefixCacheTail: true, StreamBuffer: 16, TokenBudget: 64, PrefillChunk: 64, KernelWorkers: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 8
+	in, out := json.NewDecoder(os.Stdin), json.NewEncoder(os.Stdout)
+	reply := func(v any) {
+		if err := out.Encode(v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reply(map[string]any{"shape": []int{28, 3072, 24, 8, 128}, "format": m.kvFormat, "workers": 4, "instrumented": false})
+	var prompts [2]string
+	for {
+		var req struct {
+			Op, Prompt string
+			Order      []int
+		}
+		if err := in.Decode(&req); err != nil {
+			t.Fatal(err)
+		}
+		switch req.Op {
+		case "prepare":
+			prompts = [2]string{req.Prompt, strings.TrimSuffix(req.Prompt, " and") + " sugar"}
+			var ids [2][]int
+			for i, prompt := range prompts {
+				ids[i], err = preparePrompt(context.Background(), m, tok, prompt, s)
+				if err != nil || len(ids[i]) != 1024 {
+					t.Fatal("bad prompt", i, len(ids[i]), err)
+				}
+			}
+			if !slices.Equal(ids[0][:1023], ids[1][:1023]) || ids[0][1023] == ids[1][1023] {
+				t.Fatal("prefix mismatch")
+			}
+			warm := s
+			warm.MaxTokens = 1
+			c, err := e.Generate(context.Background(), prompts[0], warm)
+			if err != nil || c.CompletionTokens != 1 {
+				t.Fatal("prefix fill", err)
+			}
+			reply(map[string]any{"ids": digestLive(ids), "prefix": e.Stats().PrefixBytes})
+		case "stream":
+			if len(req.Order) < 1 || len(req.Order) > 2 {
+				t.Fatal("bad request count")
+			}
+			for _, p := range req.Order {
+				if p != 0 && p != 1 {
+					t.Fatal("bad prompt index")
+				}
+			}
+			reply(observeLive(t, e, prompts, req.Order, s))
+		case "quit":
+			reply(map[string]bool{"stopped": true})
+			return
+		default:
+			t.Fatal("bad operation")
+		}
+	}
+}

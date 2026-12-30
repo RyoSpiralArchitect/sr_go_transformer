@@ -1,0 +1,73 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+// Finish the same two KV heads in each lane. The original FP32 K and V
+// stay intact, and no lane may publish a partial row to the cache.
+func (w *decodeWorkspace) projectAndAttendRow(e *kernelExecutor, b *Block, l int, plan inferenceAttentionPlan) error {
+	if w.prefixFn == nil {
+		w.prefixFn = w.projectAndAttendRowRange
+		w.tailPage = make([]uint16, 2*1024)
+	}
+	w.badRow = [4]int{}
+	w.projectionBlock = b
+	w.attention = attentionKernel{w: w, dim: 3072, heads: 24, headDim: 128, group: 3, layer: l, rows: 1, plan: plan}
+	e.parallel(4, 3072*5120+plan.work, w.prefixFn)
+	w.projectionBlock = nil
+	w.attention = attentionKernel{}
+	pos := w.positions[0]
+	for _, first := range w.badRow {
+		if first != 0 {
+			return fmt.Errorf("FP16 KV range exceeded at layer %d position %d element %d; use -kv-format f32", l, pos, first-1)
+		}
+	}
+	keys, values := w.rowCaches[0].rowF16(l, pos)
+	copy(keys, w.tailPage[:1024])
+	copy(values, w.tailPage[1024:])
+	return nil
+}
+
+func (w *decodeWorkspace) projectAndAttendRowRange(lo, hi int) {
+	w.projectLlamaRange(lo, hi)
+	m, pos := w.rowCaches[0].Model, w.positions[0]
+	m.rope(w.Q[lo*laneQWidth:hi*laneQWidth], 1, 1, 6*(hi-lo), pos, false)
+	m.rope(w.K[lo*laneKVWidth:hi*laneKVWidth], 1, 1, 2*(hi-lo), pos, false)
+	for lane := lo; lane < hi; lane++ {
+		off := lane * laneKVWidth
+		keys, values := w.tailPage[off:off+laneKVWidth], w.tailPage[1024+off:1024+off+laneKVWidth]
+		attendLlamaLane(w, lane, keys, values)
+	}
+}
+
+// A three-query group has all its extra score vectors in Logits. Only
+// read cache positions strictly before pos. This lane owns both tails.
+func attendLlamaLane[H attentionKVWord](w *decodeWorkspace, lane int, keys, values []H) {
+	start := lane * laneKVWidth
+	for j := 0; j < laneKVWidth; j++ {
+		i := start + j
+		k, v := w.K[i], w.V[i]
+		if math.Float32bits(k)&0x7fffffff >= 0x477ff000 || math.Float32bits(v)&0x7fffffff >= 0x477ff000 {
+			w.badRow[lane] = i + 1
+			return
+		}
+		keys[j], values[j] = H(toF16(k)), H(toF16(v))
+	}
+	stride, length := w.attention.plan.stride, w.positions[0]+1
+	scores := [3][]float32{
+		w.Scores[lane*stride : lane*stride+length],
+		w.Logits[2*lane*stride : 2*lane*stride+length],
+		w.Logits[(2*lane+1)*stride : (2*lane+1)*stride+length],
+	}
+	const width = 3 * sharedKVHeadDim
+	for h := 0; h < 2; h++ {
+		head := 2*lane + h
+		q, kv := head*width, h*sharedKVHeadDim
+		attendSharedKVRows(w.Q[q:q+width], w.A[q:q+width], scores, w.rowCaches[0], w.attention.layer, head,
+			func(p *kvPage) []uint16 { return p.F16 }, keys[kv:kv+sharedKVHeadDim], values[kv:kv+sharedKVHeadDim])
+	}
+}

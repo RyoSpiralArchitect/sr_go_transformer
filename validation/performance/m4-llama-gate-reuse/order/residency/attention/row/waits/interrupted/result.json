@@ -1,0 +1,14 @@
+{
+  "replays": 90,
+  "forwards": 630,
+  "verified_parents": 5,
+  "initial_swapouts": 2369085,
+  "final_swapouts": 2404921,
+  "longest_ns": 12711859248,
+  "longest_cpu_ns": 3135592000,
+  "files": {
+    "settle.jsonl": "bcae8b9de62d83f8769c10ee56a9663ca67b33b24254525624e22da17964ee19",
+    "journal.jsonl.gz": "1758b4ce14e5bab3c348d5793b5fa2bcacc0e2959ccebeaac5a45f906e4418c4",
+    "J.json": "581f41a12f70445c4d2a7c1c7b88face258b3a10a9e96ff69637d90ddf372386"
+  }
+}

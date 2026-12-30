@@ -1,0 +1,140 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"fmt"
+	"math"
+	"runtime"
+	"slices"
+	"testing"
+)
+
+func TestDualHandoff(t *testing.T) {
+	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || q4FFNFourDot == nil || !q4AutoProjections {
+		t.Skip("requires Darwin native four-output Q4")
+	}
+	const d, kd = 3072, 1024
+	m := &Model{Config: Config{Dim: d, Heads: 24, KVHeads: 8, Layers: 2, Context: 96},
+		hf: &hfConfig{}, Cos: make([]float32, 96*64), Sin: make([]float32, 96*64)}
+	for i := range m.Cos {
+		m.Cos[i], m.Sin[i] = float32(math.Cos(float64(i)/31)), float32(math.Sin(float64(i)/31))
+	}
+	packed := func(rows, seed int) *Param {
+		q := &q4Weights{Values: make([]byte, rows*d/2), Scales: make([]float32, rows*d/q8Block)}
+		for i := range q.Values {
+			q.Values[i] = byte(0x11 + (i*seed+i/13)%100)
+		}
+		for i := range q.Scales {
+			q.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		p := &Param{Rows: rows, Cols: d, Q4: q}
+		selectNativeQ4(true, p)
+		return p
+	}
+	b := Block{Q: packed(d, 3), K: packed(kd, 7), V: packed(kd, 11)}
+	setup := func() *decodeWorkspace {
+		w := &decodeWorkspace{N: make([]float32, 2*d), Q: make([]float32, 2*d), K: make([]float32, 2*kd), V: make([]float32, 2*kd),
+			A: make([]float32, 2*d), G: make([]float32, 2*8192), Scores: make([]float32, 4*96), Logits: make([]float32, 8*96)}
+		for row := 0; row < 2; row++ {
+			c := &KVCache{Model: m, format: "f16"}
+			for i := 0; i*pageTokens < 96; i++ {
+				p := newKVPage(4*pageTokens*kd, "f16")
+				for j := range p.F16 {
+					p.F16[j] = toF16(float32((j+row*7)%23-11) / 13)
+				}
+				c.Pages = append(c.Pages, p)
+			}
+			w.rowCaches[row] = c
+		}
+		for i := range w.N {
+			w.N[i] = float32(i%47-23) / 32
+		}
+		for i := range w.G {
+			w.G[i] = -1
+		}
+		return w
+	}
+	f, ref := setup(), setup()
+	e := newKernelExecutor(4)
+	defer e.close()
+	plan := inferenceAttentionPlan{lanes: 4, work: 200000, stride: 96, sharedKV: true}
+	run := func(p0, p1 int, fail bool) {
+		t.Helper()
+		f.positions[0], f.positions[1] = p0, p1
+		ref.positions[0], ref.positions[1] = p0, p1
+		copy(ref.N, f.N)
+		linearQ4FourInto(e, ref.Q, ref.N, b.Q, 2)
+		linearQ4FourInto(e, ref.K, ref.N, b.K, 2)
+		linearQ4FourInto(e, ref.V, ref.N, b.V, 2)
+		var want error
+		for row := 0; row < 2; row++ {
+			pos := ref.positions[row]
+			m.rope(ref.Q[row*d:(row+1)*d], 1, 1, 24, pos, false)
+			m.rope(ref.K[row*kd:(row+1)*kd], 1, 1, 8, pos, false)
+			want = ref.rowCaches[row].store(1, pos, ref.K[row*kd:(row+1)*kd], ref.V[row*kd:(row+1)*kd])
+			if want != nil {
+				break
+			}
+		}
+		if want == nil {
+			ref.attend(e, m.Config, 1, 2, plan)
+		}
+		got := f.projectAndAttendPair(e, &b, 1, plan)
+		if (want != nil) != fail || fmt.Sprint(want) != fmt.Sprint(got) {
+			t.Fatal("serial error order", got, want)
+		}
+		if f.projectionBlock != nil || f.attention.w != nil || e.dualProjection != nil || e.linear.w != nil {
+			t.Fatal("retained a loan")
+		}
+		for row := 0; row < 2; row++ {
+			for i, p := range ref.rowCaches[row].Pages {
+				if !slices.Equal(p.F16, f.rowCaches[row].Pages[i].F16) {
+					t.Fatal("KV drift", row, i)
+				}
+			}
+		}
+		if !fail {
+			for _, pair := range [][2][]float32{{ref.Q, f.Q}, {ref.K, f.K}, {ref.V, f.V}, {ref.A, f.A}} {
+				for j, v := range pair[0] {
+					if math.Float32bits(v) != math.Float32bits(pair[1][j]) {
+						t.Fatal("projection or attention drift", p0, p1, j)
+					}
+				}
+			}
+		}
+		for _, v := range f.G[4096:] {
+			if v != -1 {
+				t.Fatal("borrowed beyond four planes")
+			}
+		}
+	}
+	for i := 0; i <= pageTokens; i++ {
+		run(i, 2*pageTokens-i, false)
+	}
+	// Distinct block inputs let the second row fail alone, or in a lower
+	// physical lane than the earlier failing row. Retry on the same buffers.
+	clear(f.N)
+	f.N[0], f.N[d+q8Block] = 1, 1
+	for _, p := range []*Param{b.K, b.V} {
+		copyScales := slices.Clone(p.Q4.Scales)
+		for _, pos := range []int{-1, 803} {
+			p.Q4.Values[(3*d+q8Block)/2] = 0x11
+			p.Q4.Scales[3*d/q8Block+1] = 1 << 24
+			if pos >= 0 {
+				p.Q4.Values[pos*d/2] = 0x11
+				p.Q4.Scales[pos*d/q8Block] = 1 << 24
+			}
+			run(66, 68, true)
+			copy(p.Q4.Scales, copyScales)
+			run(66, 68, false)
+		}
+	}
+	if allocs := testing.AllocsPerRun(8, func() {
+		if err := f.projectAndAttendPair(e, &b, 1, plan); err != nil {
+			panic(err)
+		}
+	}); allocs != 0 {
+		t.Fatal("warm pair allocation", allocs)
+	}
+}

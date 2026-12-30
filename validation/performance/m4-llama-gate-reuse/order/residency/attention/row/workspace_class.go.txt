@@ -1,0 +1,69 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"testing"
+)
+
+// All pointers escape, including in builds where the compiler can see the caller.
+var retainedWorkspaces [128]*decodeWorkspace
+
+type workspaceRound struct {
+	Objects int
+	Bytes   uint64
+	Mallocs uint64
+}
+
+func TestWorkspaceClass(t *testing.T) {
+	if runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("expected one P")
+	}
+	old := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(old)
+	var before, after runtime.MemStats
+	var rounds [10]workspaceRound
+	control := new(decodeWorkspace)
+	// Prime the GC counters outside the measured sections.
+	runtime.ReadMemStats(&before)
+	for i := range rounds {
+		clear(retainedWorkspaces[:])
+		runtime.GC()
+		fresh := i%2 == 1
+		n := 0
+		if fresh {
+			n = len(retainedWorkspaces)
+		}
+		runtime.ReadMemStats(&before)
+		for j := range retainedWorkspaces {
+			w := control
+			if fresh {
+				w = new(decodeWorkspace)
+			}
+			retainedWorkspaces[j] = w
+		}
+		runtime.ReadMemStats(&after)
+		for j, w := range retainedWorkspaces {
+			if w == nil || fresh && (w == control || j > 0 && w == retainedWorkspaces[j-1]) {
+				t.Fatal("missing instance")
+			}
+		}
+		rounds[i] = workspaceRound{n, after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+	}
+	data, err := json.Marshal(struct {
+		Version    string
+		ObjectSize uintptr
+		Rounds     [10]workspaceRound
+	}{runtime.Version(), reflect.TypeOf(decodeWorkspace{}).Size(), rounds})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("LAYOUT %s\n", data)
+	runtime.KeepAlive(retainedWorkspaces)
+}

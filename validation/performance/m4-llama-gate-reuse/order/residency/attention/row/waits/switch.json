@@ -1,0 +1,24 @@
+{
+  "order": "ZNNZ",
+  "steps_per_replay": 7,
+  "fields": [
+    "rows",
+    "workspace_bytes",
+    "kv_sha256",
+    "last_logits_sha256"
+  ],
+  "cells": [
+    [
+      "2",
+      "1288704",
+      "6536917b2aa2b45249ef196e0ff0ceb32da263e81edc091c9abca5ee486ec8be",
+      "83e9074bcb161fd8200837a1cd6c382fead35e9a7e80c41113d2874bd6e334bd"
+    ],
+    [
+      "1",
+      "652800",
+      "b81c7dc18e0645fee03a901c1e36c57a098cfd2d3fd0f195e72b97a6e77ad2fc",
+      "d589899c8c5e6b40c1bd37860fe8fe3a87ae57119338a7f3f90625d1f41e3cfa"
+    ]
+  ]
+}

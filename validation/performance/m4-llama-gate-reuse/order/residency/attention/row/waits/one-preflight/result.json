@@ -1,0 +1,14 @@
+{
+  "samples": 360,
+  "nanos": 1815624838542,
+  "loads": 0,
+  "min_free_mib": 1258,
+  "max_free_mib": 3332,
+  "max_load": 38.82666015625,
+  "power": [
+    "Now drawing from 'AC Power'"
+  ],
+  "min_free_percent": 34,
+  "swapouts": 147375,
+  "preflight_sha256": "46f65aaffaa6dc8c5f9f91ee3dcda3ce1e8d48151ff10cff39ec476428dfe37a"
+}

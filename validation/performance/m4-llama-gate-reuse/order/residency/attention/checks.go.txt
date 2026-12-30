@@ -1,0 +1,102 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"slices"
+	"testing"
+)
+
+func TestPrefixLane(t *testing.T) {
+	const dim, kd = 3072, 1024
+	cfg := Config{Dim: dim, Heads: 24, KVHeads: 8, Layers: 2, Context: 97}
+	m := &Model{Config: cfg, hf: &hfConfig{}, Cos: make([]float32, 97*64), Sin: make([]float32, 97*64)}
+	for i := range m.Cos {
+		m.Cos[i], m.Sin[i] = float32(math.Cos(float64(i)/31)), float32(math.Sin(float64(i)/31))
+	}
+	weight := func(rows, seed int) *Param {
+		q := &q4Weights{Values: make([]byte, rows*dim/2), Scales: make([]float32, rows*dim/q8Block)}
+		for i := range q.Values {
+			q.Values[i] = byte((i*seed+i/31)%15 | ((i/7+seed)%15)<<4)
+		}
+		for i := range q.Scales {
+			q.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		return &Param{Rows: rows, Cols: dim, Q4: q}
+	}
+	b := Block{Q: weight(dim, 3), K: weight(kd, 7), V: weight(kd, 11)}
+	selectNativeQ4(true, b.Q, b.K, b.V)
+	setup := func() (*decodeWorkspace, *KVCache) {
+		cache := &KVCache{Model: m, format: "f16"}
+		for n := 0; n < 4; n++ {
+			p := newKVPage(4*pagePlane, "f16")
+			for j := range p.F16 {
+				p.F16[j] = toF16(float32(j%31-15+n) / 64)
+			}
+			cache.Pages = append(cache.Pages, p)
+		}
+		w := &decodeWorkspace{N: make([]float32, dim), Q: make([]float32, dim), K: make([]float32, kd), V: make([]float32, kd), A: make([]float32, dim), Scores: make([]float32, 4*128), Logits: make([]float32, 8*128)}
+		for i := range w.N {
+			w.N[i] = float32(i%47-23) / 32
+		}
+		w.rowCaches[0] = cache
+		return w, cache
+	}
+	a, left := setup()
+	f, right := setup()
+	e := newResidencyExecutor(4, "F")
+	defer e.close()
+	plan := inferenceAttentionPlan{lanes: 4, work: 200000, stride: 128, sharedKV: true}
+	compare := func() {
+		t.Helper()
+		if f.projectionBlock != nil || f.attention.w != nil || len(f.tailPage) != 2*pagePlane {
+			t.Fatal("borrow or scratch drift")
+		}
+		for i, p := range left.Pages {
+			if !slices.Equal(p.F16, right.Pages[i].F16) {
+				t.Fatalf("KV drift on page %d", i)
+			}
+		}
+	}
+	for _, pos := range []int{0, 1, 2, 3, 7, 30, 31, 32, 63, 64, 95, 96} {
+		a.positions[0], f.positions[0] = pos, pos
+		for layer := 0; layer < 2; layer++ {
+			b.K, b.V = b.V, b.K
+			a.N[17], f.N[17] = float32(pos+1)/100, float32(pos+1)/100
+			a.projectLlamaQKV(e, &b)
+			m.rope(a.Q, 1, 1, 24, pos, false)
+			m.rope(a.K, 1, 1, 8, pos, false)
+			if err := left.store(layer, pos, a.K, a.V); err != nil {
+				t.Fatal(err)
+			}
+			a.attend(e, cfg, layer, 1, plan)
+			if err := f.projectAndAttend(e, &b, layer, plan); err != nil {
+				t.Fatal(err)
+			}
+			exactWorkerFloats(t, a.Q, f.Q)
+			exactWorkerFloats(t, a.K, f.K)
+			exactWorkerFloats(t, a.V, f.V)
+			exactWorkerFloats(t, a.A, f.A)
+			compare()
+		}
+	}
+	// Overflow in the final lane must not publish the other three lanes.
+	prior := slices.Clone(b.V.Q4.Scales)
+	for i := len(prior) * 3 / 4; i < len(prior); i++ {
+		b.V.Q4.Scales[i] = 1 << 24
+	}
+	a.projectLlamaQKV(e, &b)
+	m.rope(a.K, 1, 1, 8, 96, false)
+	want := left.store(1, 96, a.K, a.V)
+	got := f.projectAndAttend(e, &b, 1, plan)
+	if want == nil || got == nil || got.Error() != want.Error() {
+		t.Fatalf("overflow mismatch %v and %v", want, got)
+	}
+	compare()
+	copy(b.V.Q4.Scales, prior)
+	if err := f.projectAndAttend(e, &b, 1, plan); err != nil {
+		t.Fatal(err)
+	}
+	compare()
+}

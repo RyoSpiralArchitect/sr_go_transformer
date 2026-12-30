@@ -1,0 +1,117 @@
+{
+  "go": "go version go1.27.1 darwin/arm64",
+  "binaries": {
+    "Z": "fa9c468af7a2fb99f36f3d01348f9a748b7c8b83622095b6c0e2f98ba3760472",
+    "F": "d2bda03f84fbd5a4f554a156298bec38c36174e1ffae5412f9a59e9266b10eb3"
+  },
+  "symbols": {
+    "FP16_3": {
+      "F": {
+        "symbol_bytes": 3776,
+        "zeros": 3,
+        "nops": 22,
+        "mnemonics": 919,
+        "mnemonic_sha256": "d3f514cee67dc20e978e3bb6b09823d7b1f7907a6ed04fa9bcbedb00a3344de7"
+      },
+      "Z": {
+        "symbol_bytes": 3776,
+        "zeros": 2,
+        "nops": 23,
+        "mnemonics": 919,
+        "mnemonic_sha256": "d3f514cee67dc20e978e3bb6b09823d7b1f7907a6ed04fa9bcbedb00a3344de7"
+      },
+      "same_counts": true,
+      "same_words": false
+    },
+    "FP16_4": {
+      "F": {
+        "symbol_bytes": 4192,
+        "zeros": 2,
+        "nops": 22,
+        "mnemonics": 1024,
+        "mnemonic_sha256": "2366370d8bd53236ab88b9ab751fd1b9640dde284d7b3a50fb2b7b42cdbc43eb"
+      },
+      "Z": {
+        "symbol_bytes": 4192,
+        "zeros": 1,
+        "nops": 23,
+        "mnemonics": 1024,
+        "mnemonic_sha256": "2366370d8bd53236ab88b9ab751fd1b9640dde284d7b3a50fb2b7b42cdbc43eb"
+      },
+      "same_counts": true,
+      "same_words": false
+    },
+    "FP16_range": {
+      "F": {
+        "symbol_bytes": 2080,
+        "zeros": 1,
+        "nops": 1,
+        "mnemonics": 518,
+        "mnemonic_sha256": "7c134be877a70e2eeb192b7005396e7666aba8de6c4827f2613de7bb8fb816c2"
+      },
+      "Z": {
+        "symbol_bytes": 2080,
+        "zeros": 1,
+        "nops": 1,
+        "mnemonics": 518,
+        "mnemonic_sha256": "7c134be877a70e2eeb192b7005396e7666aba8de6c4827f2613de7bb8fb816c2"
+      },
+      "same_counts": true,
+      "same_words": false
+    },
+    "FP32_3": {
+      "F": {
+        "symbol_bytes": 2816,
+        "zeros": 3,
+        "nops": 3,
+        "mnemonics": 698,
+        "mnemonic_sha256": "cfca3f17dfd58b6a4595aff24abb8fe1d4ce1e64eb3c927d89428c5053ac231e"
+      },
+      "Z": {
+        "symbol_bytes": 2816,
+        "zeros": 3,
+        "nops": 3,
+        "mnemonics": 698,
+        "mnemonic_sha256": "b996a2acb697a1201122237d75adf0497e455b5e8b4848a2169ded39ed29929c"
+      },
+      "same_counts": true,
+      "same_words": false
+    },
+    "FP32_4": {
+      "F": {
+        "symbol_bytes": 3232,
+        "zeros": 2,
+        "nops": 3,
+        "mnemonics": 803,
+        "mnemonic_sha256": "58654539615f1b32c2f9026dc662bd753ae92ce693deeb9b9ab1913d4b2fec5b"
+      },
+      "Z": {
+        "symbol_bytes": 3232,
+        "zeros": 2,
+        "nops": 3,
+        "mnemonics": 803,
+        "mnemonic_sha256": "58654539615f1b32c2f9026dc662bd753ae92ce693deeb9b9ab1913d4b2fec5b"
+      },
+      "same_counts": true,
+      "same_words": false
+    },
+    "FP32_range": {
+      "F": {
+        "symbol_bytes": 2080,
+        "zeros": 1,
+        "nops": 1,
+        "mnemonics": 518,
+        "mnemonic_sha256": "7c134be877a70e2eeb192b7005396e7666aba8de6c4827f2613de7bb8fb816c2"
+      },
+      "Z": {
+        "symbol_bytes": 2080,
+        "zeros": 1,
+        "nops": 1,
+        "mnemonics": 518,
+        "mnemonic_sha256": "7c134be877a70e2eeb192b7005396e7666aba8de6c4827f2613de7bb8fb816c2"
+      },
+      "same_counts": true,
+      "same_words": false
+    }
+  }
+}

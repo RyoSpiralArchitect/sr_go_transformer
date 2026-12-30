@@ -1,0 +1,34 @@
+{
+  "pairs": [],
+  "interrupted": {
+    "settle.jsonl": "9c60aa8f3af527bc046274f2d05c9d01fd634d59eec72deb16c0cc719b115619",
+    "journal.jsonl": "6aea0dbf86483031c125f4a2d6289623c40cb789935a6e3af3830a9a07391403"
+  },
+  "recovery_timeout": {
+    "readings": 120,
+    "last_ns": 599783856334,
+    "peak_free": 50,
+    "environment": {
+      "power": "Now drawing from 'AC Power'",
+      "minimum_free": 47,
+      "initial_swapouts": 71556,
+      "loading_swapouts": {},
+      "final_swapouts": 71556
+    }
+  },
+  "inputs": {
+    "expired/journal.jsonl": "e709d3e144f0157e3be461ddde856d8359b2c1ca595f53db721a3149d9ac9679",
+    "expired/settle.jsonl": "78a38b8229e37d92dacac68a11c7a709bfa467acae7c3e9f58f017a7cbeda907"
+  },
+  "sources": {
+    "prepare.py": "8d56ff64d291281805ce62ad6cc94e47da7c6948cda4bfca0290666b67096b02",
+    "generate.py": "a768bcaa21c95c42568d0360bed262f27425c61231004c638ce1c017fae28c75",
+    "protocol.md": "e4abb78fe04a8d7f9a1d99ed685b6a535716a6abace4173866b180f9e1c6c1b3",
+    "restart.md": "aebc16254e7633ca9425acf873d0b01d38584493fe9acdcaddd785a011ba4085",
+    "config.json": "149c1e949a119910844bba71b8529a6361e44cce43d78b0b9af5863f1581745f",
+    "replay.py": "3877bb5f1bf4a4708029b6e5e2d1dae22aa887e10b4c119c08f0bfa71823e248",
+    "../direct.py": "51224d14d29c4dd259a15e973058fdcfbbf6e4415df106144fa2c4c921e4af88",
+    "../run.py": "fe4493104d09ab61ef1d78aa543d43ede46d3f06971e6bb202465f61fcef2c86",
+    "../../../score.py": "94832e205c5467a795b6db53ac609063996d74c4b088be83b44e0b2e78713a82"
+  }
+}

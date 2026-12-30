@@ -1,0 +1,377 @@
+{
+  "environment": {
+    "binary": "5074de4a1b31e3ae002fa54b51fe3377662e0a6a89d37667b981d3cc3684677a",
+    "trace_sha256": "7c1252fd48c914c13b92d598529cf769b9f9c07ef2073bcadd389092138b3055",
+    "minimum_free": 36,
+    "power": "Now drawing from 'AC Power'",
+    "initial_swapouts": 319540,
+    "final_swapouts": 319540
+  },
+  "coverage": [
+    {
+      "arm": "Q",
+      "batch": 0,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "S",
+      "batch": 0,
+      "expected": 196,
+      "observed": 196,
+      "complete": 195,
+      "events": 783
+    },
+    {
+      "arm": "D",
+      "batch": 0,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "P",
+      "batch": 0,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "Q",
+      "batch": 1,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "S",
+      "batch": 1,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "D",
+      "batch": 1,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "P",
+      "batch": 1,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "P",
+      "batch": 2,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "D",
+      "batch": 2,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "S",
+      "batch": 2,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    },
+    {
+      "arm": "Q",
+      "batch": 2,
+      "expected": 196,
+      "observed": 196,
+      "complete": 196,
+      "events": 784
+    }
+  ],
+  "by_arm": {
+    "Q": {
+      "calls": 392,
+      "delay": [
+        {
+          "median_ns": 13952.0,
+          "p95_ns": 18112
+        },
+        {
+          "median_ns": 5760.0,
+          "p95_ns": 6464
+        },
+        {
+          "median_ns": 13024.0,
+          "p95_ns": 17408
+        },
+        {
+          "median_ns": 192.0,
+          "p95_ns": 256
+        }
+      ],
+      "longest": [
+        193,
+        0,
+        198,
+        1
+      ],
+      "ties": 0,
+      "longest13": 391,
+      "start_ties": 0,
+      "first42": 390,
+      "same_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "next_on_join_p": [
+        0,
+        0,
+        0,
+        391
+      ],
+      "p_activated": [
+        392,
+        392,
+        392,
+        0
+      ],
+      "until_activation": [
+        {
+          "median_ns": 12896.0,
+          "p95_ns": 17920
+        },
+        {
+          "median_ns": 4800.0,
+          "p95_ns": 5312
+        },
+        {
+          "median_ns": 12768.0,
+          "p95_ns": 17152
+        },
+        null
+      ]
+    },
+    "S": {
+      "calls": 392,
+      "delay": [
+        {
+          "median_ns": 15040.0,
+          "p95_ns": 24000
+        },
+        {
+          "median_ns": 5760.0,
+          "p95_ns": 6528
+        },
+        {
+          "median_ns": 12128.0,
+          "p95_ns": 18112
+        },
+        {
+          "median_ns": 192.0,
+          "p95_ns": 256
+        }
+      ],
+      "longest": [
+        221,
+        0,
+        171,
+        0
+      ],
+      "ties": 0,
+      "longest13": 392,
+      "start_ties": 0,
+      "first42": 389,
+      "same_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "next_on_join_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "p_activated": [
+        390,
+        385,
+        392,
+        0
+      ],
+      "until_activation": [
+        {
+          "median_ns": 14720.0,
+          "p95_ns": 22848
+        },
+        {
+          "median_ns": 4736,
+          "p95_ns": 5376
+        },
+        {
+          "median_ns": 11008.0,
+          "p95_ns": 17536
+        },
+        null
+      ]
+    },
+    "D": {
+      "calls": 392,
+      "delay": [
+        {
+          "median_ns": 16320.0,
+          "p95_ns": 18240
+        },
+        {
+          "median_ns": 5760.0,
+          "p95_ns": 6464
+        },
+        {
+          "median_ns": 12320.0,
+          "p95_ns": 17408
+        },
+        {
+          "median_ns": 192.0,
+          "p95_ns": 256
+        }
+      ],
+      "longest": [
+        202,
+        0,
+        190,
+        0
+      ],
+      "ties": 0,
+      "longest13": 392,
+      "start_ties": 0,
+      "first42": 389,
+      "same_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "next_on_join_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "p_activated": [
+        392,
+        392,
+        392,
+        0
+      ],
+      "until_activation": [
+        {
+          "median_ns": 15232.0,
+          "p95_ns": 17920
+        },
+        {
+          "median_ns": 4800.0,
+          "p95_ns": 5248
+        },
+        {
+          "median_ns": 11264.0,
+          "p95_ns": 17088
+        },
+        null
+      ]
+    },
+    "P": {
+      "calls": 392,
+      "delay": [
+        {
+          "median_ns": 13664.0,
+          "p95_ns": 18176
+        },
+        {
+          "median_ns": 5760.0,
+          "p95_ns": 6400
+        },
+        {
+          "median_ns": 12800.0,
+          "p95_ns": 17600
+        },
+        {
+          "median_ns": 192.0,
+          "p95_ns": 256
+        }
+      ],
+      "longest": [
+        195,
+        0,
+        196,
+        1
+      ],
+      "ties": 0,
+      "longest13": 391,
+      "start_ties": 0,
+      "first42": 391,
+      "same_p": [
+        0,
+        0,
+        0,
+        392
+      ],
+      "next_on_join_p": [
+        0,
+        0,
+        0,
+        391
+      ],
+      "p_activated": [
+        392,
+        387,
+        392,
+        0
+      ],
+      "until_activation": [
+        {
+          "median_ns": 12640.0,
+          "p95_ns": 17856
+        },
+        {
+          "median_ns": 4800,
+          "p95_ns": 5312
+        },
+        {
+          "median_ns": 11648.0,
+          "p95_ns": 17280
+        },
+        null
+      ]
+    }
+  },
+  "inputs": {
+    "settle.jsonl": "7a7facfb9a66e532407b5fb611397681760699413bc7ba508c6336b1e8dbfb48",
+    "trace-run.jsonl": "79668c7e74536a0397947036dee5075be1b9778f46f1e5e4c7ba7e4929d7ad44",
+    "wakeups.jsonl.gz": "2e1e5af3736ed25e130bab4d9630188190e57e9838868e2297be32fbb04cb31d"
+  },
+  "sources": {
+    "protocol.md": "b0cfbbc72a4218fdbccc8f5b6962300495cce73713187c71119e5f075d979f12",
+    "observe.py": "1db0a009910aa1fe5004058653bbf7d1d24093a59d3b7282713e48d6e0e215b1",
+    "extract.py": "434b3bdc0b991d51310ac212ec81263955cbe755b0aea1ed72468d406e1571e5",
+    "score_trace.py": "1602e37d64298051188b5a6b93020c932e8b5f8630a0e0936cc75a7ef77f9812"
+  }
+}

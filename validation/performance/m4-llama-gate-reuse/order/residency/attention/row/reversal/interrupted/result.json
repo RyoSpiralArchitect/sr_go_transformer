@@ -1,0 +1,247 @@
+{
+  "replays": 0,
+  "load_order": [
+    "F",
+    "Z"
+  ],
+  "binaries": {
+    "F": "d2bda03f84fbd5a4f554a156298bec38c36174e1ffae5412f9a59e9266b10eb3",
+    "Z": "fa9c468af7a2fb99f36f3d01348f9a748b7c8b83622095b6c0e2f98ba3760472"
+  },
+  "protocol": "7702bcd4b1426492ccafbf4d79e8e4b90f9f317d7d641ee45c4c45db87fb148a",
+  "initial": {
+    "free_percent": 53,
+    "swapouts": 494668
+  },
+  "stopped": {
+    "free_percent": 41,
+    "swapouts": 549712
+  },
+  "files": {
+    "journal.jsonl": "6a8120727fb9f089a239c613a07dc483aa4091e2fd3ff221978318f17d4e78d0",
+    "settle.jsonl": "549d5ed9b285104d87921d1aa59b720b8f335ae0c01e3771c0d418730d7f1fcc"
+  },
+  "reference": {
+    "load_order": [
+      "Z",
+      "F"
+    ],
+    "environment": {
+      "power": "Now drawing from 'AC Power'",
+      "minimum_free": 43,
+      "initial_swapouts": 494668,
+      "loading_swapouts": {},
+      "final_swapouts": 494668,
+      "replays": 108
+    },
+    "first_target": {
+      "1": {
+        "F": {
+          "bytes": 4460096,
+          "allocations": 24,
+          "workspace_bytes": 652400
+        },
+        "Z": {
+          "bytes": 4329024,
+          "allocations": 23,
+          "workspace_bytes": 652400
+        }
+      },
+      "2": {
+        "Z": {
+          "bytes": 4328912,
+          "allocations": 22,
+          "workspace_bytes": 652400
+        },
+        "F": {
+          "bytes": 4459984,
+          "allocations": 23,
+          "workspace_bytes": 652400
+        }
+      }
+    },
+    "io": {
+      "F": [
+        0,
+        0
+      ],
+      "Z": [
+        11,
+        0
+      ]
+    },
+    "io_events": [
+      {
+        "batch": 1,
+        "cell": "short",
+        "arm": "Z",
+        "pair": 0,
+        "step": 1,
+        "faults": 7,
+        "inputs": 0
+      },
+      {
+        "batch": 1,
+        "cell": "target",
+        "arm": "Z",
+        "pair": 0,
+        "step": 4,
+        "faults": 1,
+        "inputs": 0
+      },
+      {
+        "batch": 1,
+        "cell": "target",
+        "arm": "Z",
+        "pair": 0,
+        "step": 7,
+        "faults": 1,
+        "inputs": 0
+      },
+      {
+        "batch": 1,
+        "cell": "dual",
+        "arm": "Z",
+        "pair": 0,
+        "step": 1,
+        "faults": 2,
+        "inputs": 0
+      }
+    ],
+    "by_phase": {
+      "F": {
+        "warm": {
+          "steps": 42,
+          "faults": 0,
+          "inputs": 0
+        },
+        "mixed": {
+          "steps": 280,
+          "faults": 0,
+          "inputs": 0
+        },
+        "repeat": {
+          "steps": 56,
+          "faults": 0,
+          "inputs": 0
+        }
+      },
+      "Z": {
+        "warm": {
+          "steps": 42,
+          "faults": 11,
+          "inputs": 0
+        },
+        "mixed": {
+          "steps": 280,
+          "faults": 0,
+          "inputs": 0
+        },
+        "repeat": {
+          "steps": 56,
+          "faults": 0,
+          "inputs": 0
+        }
+      }
+    },
+    "worst": {
+      "F": {
+        "batch": 2,
+        "pair": 12,
+        "step": 7,
+        "observed": {
+          "ns": 357437167,
+          "cpu": 676953000,
+          "faults": 0,
+          "inputs": 0
+        },
+        "partner": {
+          "ns": 203937000,
+          "cpu": 665186000,
+          "faults": 0,
+          "inputs": 0
+        }
+      },
+      "Z": {
+        "batch": 2,
+        "pair": 5,
+        "step": 4,
+        "observed": {
+          "ns": 621451209,
+          "cpu": 654144000,
+          "faults": 0,
+          "inputs": 0
+        },
+        "partner": {
+          "ns": 181736917,
+          "cpu": 614140000,
+          "faults": 0,
+          "inputs": 0
+        }
+      }
+    },
+    "ratios": {
+      "short": {
+        "total": {
+          "ratio": 0.9918155775108763,
+          "wins": 5,
+          "first": 1.0071072416293316,
+          "second": 0.9460027674400544
+        }
+      },
+      "target": {
+        "typical": {
+          "ratio": 0.9965855311689732,
+          "wins": 12,
+          "strata": {
+            "first": 1.03801246802088,
+            "second": 0.9722232433780269,
+            "before": 0.9974700633485571,
+            "after": 0.9965855311689732
+          }
+        },
+        "total": {
+          "ratio": 0.9867431175114618,
+          "wins": 13,
+          "strata": {
+            "first": 1.0192949436551737,
+            "second": 0.9627221282472457,
+            "before": 0.9855819240385025,
+            "after": 0.9978774132153156
+          }
+        },
+        "maximum": {
+          "ratio": 0.9717196673800967,
+          "wins": 14,
+          "strata": {
+            "first": 1.046336076186357,
+            "second": 0.9556113406649677,
+            "before": 0.9159242925651336,
+            "after": 1.0154948594237085
+          }
+        },
+        "cpu": {
+          "ratio": 0.990324477855489,
+          "wins": 16,
+          "strata": {
+            "first": 1.006079830550827,
+            "second": 0.9786915803775369,
+            "before": 0.9794344990081635,
+            "after": 0.9945528501077605
+          }
+        }
+      },
+      "dual": {
+        "total": {
+          "ratio": 1.0435354829436676,
+          "wins": 2,
+          "first": 1.0685013929471265,
+          "second": 1.0021115856450706
+        }
+      }
+    },
+    "protocol": "56c222dad66d2bd5ce4edabd2c7cbcac5347efe5faf9e2b85e090bd1e25effe6",
+    "journal_sha256": "c7b2c18f4594ce3f15d7fd3d55e69e163cdd54dcad868a38aeca4d58bfe22243",
+    "settle_sha256": "c28f2c997810c8ea90ed6bfaec5ba60c1376391ebb0be7528f0d31371776e531"
+  }
+}

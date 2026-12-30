@@ -1,0 +1,9 @@
+{
+  "cmd/monolith/monolith.go": "6b70a05360a9709094d85ac16110a560dde95fe7eba696cc83b2161304d21f97",
+  "cmd/monolith/qwen_qkv_test.go": "798533a8043ae57d7bcbe94d71ffc0a9926be50027fb7c80765ad24abeb8a582",
+  "cmd/monolith/pending_row_test.go": "d865d13966ab7b750211cd20ea189ce9ef4fa59a28ef2e98e6e007e9d048b495",
+  "cmd/monolith/dual_project_test.go": "d39b088765d71b6465ae815fa7d4d88f5fef7174d09b8f03b7af98ffe43642b1",
+  "cmd/monolith/attention_three_darwin_arm64.go": "93509cd149788e15378ae828c9bb3f8aef104235b31155416e8dca57b2725177",
+  "cmd/monolith/attention_three_darwin_arm64.s": "efa8b1aa4a028fe5902c8dc08ac43c1c33279d287bac3243dd016e39fc6a7dae",
+  "cmd/monolith/attention_three_test.go": "18f1104e05d0f8e061a937a4f45900e996167bdf52b945dc9d89be4a48da1b1b"
+}

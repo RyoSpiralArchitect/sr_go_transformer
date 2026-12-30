@@ -1,0 +1,31 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"sync/atomic"
+)
+
+// Written by the test client between fully released launches. Only the
+// engine goroutine touches dispatch state and its workspace.
+var requestControl atomic.Bool
+
+type streamDispatch struct {
+	control   bool
+	qkv, gate func(int, int)
+}
+
+func (d *streamDispatch) forward(m *Model, ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace, want []bool) ([]float32, error) {
+	if useZ := requestControl.Load(); d.control != useZ {
+		w.qkvFn, d.qkv = d.qkv, w.qkvFn
+		w.gateUpFn, d.gate = d.gate, w.gateUpFn
+		d.control = useZ
+	}
+	f := (*Model).prefillSelected
+	if d.control {
+		f = (*Model).prefillSelectedZ
+	}
+	return f(m, ctx, caches, chunks, executor, w, want)
+}

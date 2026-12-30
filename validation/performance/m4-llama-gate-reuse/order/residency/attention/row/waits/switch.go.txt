@@ -1,0 +1,55 @@
+
+// Exercise the exact replay entry point without loading a checkpoint.
+// This uses shapeModel's repeated immutable block and sparse vocabulary.
+func TestResidentSwitch(t *testing.T) {
+    if !q4AutoProjections || q4FFNFourDot == nil || runtime.GOMAXPROCS(0) != 4 {
+        t.Fatal("expected native Q4 and four Go Ps")
+    }
+    m, _ := shapeModel()
+    r := &trialResident{m: m, e: newKernelExecutor(4)}
+    defer r.e.close()
+    defer r.closeCaches()
+    for _, rows := range []int{2, 1} {
+        r.closeCaches()
+        r.work = decodeWorkspace{}
+        r.otherQKV, r.otherGate = nil, nil
+        r.first = make([]float32, rows*m.Config.Vocab)
+        for i:=0; i<rows; i++ {
+            c := m.NewCache()
+            r.caches = append(r.caches, c)
+            c.Pos=1024
+            c.ensurePages(c.Pos)
+            for layer := range m.Blocks {
+                keys, values := c.rowF16(layer, c.Pos-1)
+                for j := range keys {
+                    keys[j] = toF16(float32((j+i)%31-15)/16)
+                    values[j] = toF16(float32((j+layer+i)%17-8)/8)
+                }
+            }
+            r.first[i*m.Config.Vocab+117-2*i]=1
+        }
+        pre, positions, bytes := trialKV(r.caches)
+        var first trialSample
+        for index, name := range "ZNNZ" {
+            arm := string(name)
+            sample := r.decodeArm(t, arm)
+            if index == 0 { first = sample }
+            if len(sample.Ns)!=7 || len(sample.Signature.Logits)!=8 ||
+                !reflect.DeepEqual(sample.Signature, first.Signature) ||
+                sample.Workspace != first.Workspace || sample.Workspace <= 0 {
+                t.Fatal("output or backing mismatch", rows, index)
+            }
+            if r.work.projectionBlock!=nil || r.work.attention.w!=nil ||
+                r.e.linear.w!=nil || len(r.e.completed)!=0 {
+                t.Fatal("retained dispatch state")
+            }
+            // CHECK_WAVES
+        }
+        after, p, b := trialKV(r.caches)
+        if pre != after || !reflect.DeepEqual(p, positions) || b!=bytes {
+            t.Fatal("parent mutated")
+        }
+        fmt.Printf("switch %d %d %s %s\n",rows,first.Workspace,first.Signature.KV,first.Signature.Logits[7])
+        debug.FreeOSMemory()
+    }
+}

@@ -1,0 +1,66 @@
+
+// Exercise the stage overlay on the native shapes that the tiny HF fixture
+// cannot reach. Every non-reference call must also match the ordinary path.
+func TestPendingStageAttribution(t *testing.T) {
+    if !q4AutoProjections || q4FFNFourDot == nil || runtime.GOMAXPROCS(0)!=4 {
+        t.Fatal("native Q4 and four Go Ps required")
+    }
+    m,_:=shapeModel()
+    e:=newKernelExecutor(4)
+    defer e.close()
+    for _, rows:=range []int{1,2}{
+        var first [32]byte
+        for pass:=0;pass<3;pass++{
+            func(){
+                ctx:=context.Background()
+                ref:=pass==2
+                timer:=&contextSweepTiming{referenceKV:ref}
+                if pass>0{
+                    ctx=context.WithValue(ctx,contextSweepTimingKey{},timer)
+                }
+                caches:=make([]*KVCache,rows)
+                for i:=range caches{
+                    c:=m.NewCache()
+                    defer c.Close()
+                    c.Pos=1024
+                    c.ensurePages(c.Pos)
+                    caches[i]=c
+                }
+                chunks:=[][]int{{117},{115}}[:rows]
+                elapsed:=time.Now()
+                logits,err:=m.prefillBorrowed(ctx,caches,chunks,e,new(decodeWorkspace))
+                wall:=time.Since(elapsed)
+                if err!=nil{t.Fatal(err)}
+                h:=sha256.New()
+                if err:=binary.Write(h,binary.LittleEndian,logits);err!=nil{t.Fatal(err)}
+                for _,cache:=range caches{
+                    if cache.Pos!=1025{t.Fatal("position")}
+                    for layer:=range m.Blocks{
+                        k,v:=cache.rowF16(layer,1024)
+                        if binary.Write(h,binary.LittleEndian,k)!=nil || binary.Write(h,binary.LittleEndian,v)!=nil{
+                            t.Fatal("KV digest")
+                        }
+                    }
+                }
+                digest:=[32]byte(h.Sum(nil))
+                if pass==0{first=digest;return}
+                if digest!=first{t.Fatal("wrong stage output",rows,pass)}
+                joined:=0
+                if rows==1 && !ref{joined=28}
+                measured:=timer.LayerProjections.Elapsed+timer.JoinedQKVAttention.Elapsed+
+                    timer.Attention.Elapsed+timer.OutputProjection.Elapsed
+                if measured<=0 || measured>wall || timer.OutputProjection.Calls!=1 ||
+                    timer.LayerProjections.Calls!=196-3*joined || timer.JoinedQKVAttention.Calls!=joined ||
+                    timer.Attention.Calls!=28-joined ||
+                    (timer.JoinedQKVAttention.Elapsed>0)!=(joined>0) ||
+                    (timer.Attention.Elapsed>0)!=(joined==0) ||
+                    ref && timer.SharedKVCalls!=0 || !ref && timer.SharedKVCalls!=28 {
+                    t.Fatal("stage accounting",rows,pass,*timer)
+                }
+                fmt.Printf("stages %d %t %d %d %d %d %x\n",rows,ref,timer.LayerProjections.Calls,joined,
+                    timer.Attention.Calls,timer.OutputProjection.Calls,digest)
+            }()
+            debug.FreeOSMemory()
+        }
+    }
+}

@@ -1,0 +1,357 @@
+{
+  "ordinary": {
+    "same": [
+      {
+        "pair": 3,
+        "order": "AA",
+        "ratio": 1.1128618537982244
+      },
+      {
+        "pair": 6,
+        "order": "BB",
+        "ratio": 1.0745190684935848
+      },
+      {
+        "pair": 13,
+        "order": "BB",
+        "ratio": 1.0023259458796332
+      },
+      {
+        "pair": 16,
+        "order": "AA",
+        "ratio": 0.9983997608228837
+      }
+    ],
+    "total": {
+      "ratio": 0.9917594618586216,
+      "wins": 14,
+      "by_order": {
+        "AB": 0.9923791746357994,
+        "BA": 0.9761785623141277
+      }
+    },
+    "typical": {
+      "ratio": 0.9907275309568178,
+      "wins": 15,
+      "by_order": {
+        "AB": 0.9928799684666811,
+        "BA": 0.9763596686263305
+      }
+    },
+    "maximum": {
+      "ratio": 0.984305523701785,
+      "wins": 13,
+      "by_order": {
+        "AB": 0.9886062289198869,
+        "BA": 0.9666781457361251
+      }
+    },
+    "repeat": true,
+    "A": {
+      "steps": 112,
+      "over100": 36,
+      "isolated": 2
+    },
+    "B": {
+      "steps": 112,
+      "over100": 27,
+      "isolated": 7
+    }
+  },
+  "sharing": {
+    "same": [
+      {
+        "pair": 3,
+        "order": "BB",
+        "ratio": 0.9247244175955648
+      },
+      {
+        "pair": 6,
+        "order": "CC",
+        "ratio": 0.9157840323349199
+      },
+      {
+        "pair": 13,
+        "order": "CC",
+        "ratio": 0.9870889726256268
+      },
+      {
+        "pair": 16,
+        "order": "BB",
+        "ratio": 1.1215569194729302
+      }
+    ],
+    "total": {
+      "ratio": 0.9515784748872298,
+      "wins": 11,
+      "by_order": {
+        "BC": 0.9753213053821103,
+        "CB": 0.9439579858362779
+      }
+    },
+    "typical": {
+      "ratio": 0.9413682529616205,
+      "wins": 12,
+      "by_order": {
+        "BC": 0.9608431354015818,
+        "CB": 0.9413682529616205
+      }
+    },
+    "maximum": {
+      "ratio": 1.0233601913045596,
+      "wins": 7,
+      "by_order": {
+        "BC": 1.0968655873136828,
+        "CB": 0.9409592320042568
+      }
+    },
+    "repeat": true,
+    "C": {
+      "steps": 112,
+      "over100": 90,
+      "isolated": 5
+    },
+    "B": {
+      "steps": 112,
+      "over100": 85,
+      "isolated": 1
+    },
+    "advance": false
+  },
+  "cpu": {
+    "X": {
+      "comparisons": [
+        {
+          "replay": 1,
+          "peak": 1,
+          "middle": 6,
+          "step_ns": 2409874,
+          "gate_wall_ns": 1939080,
+          "gate_cpu_ns": 1905042,
+          "residual_ns": 34038
+        },
+        {
+          "replay": 2,
+          "peak": 2,
+          "middle": 7,
+          "step_ns": 1095250,
+          "gate_wall_ns": 534580,
+          "gate_cpu_ns": 481788,
+          "residual_ns": 52792
+        },
+        {
+          "replay": 3,
+          "peak": 6,
+          "middle": 5,
+          "step_ns": 12140416,
+          "gate_wall_ns": 2852831,
+          "gate_cpu_ns": 2777082,
+          "residual_ns": 75749
+        },
+        {
+          "replay": 4,
+          "peak": 1,
+          "middle": 6,
+          "step_ns": 29684042,
+          "gate_wall_ns": 9567326,
+          "gate_cpu_ns": 9184506,
+          "residual_ns": 382820
+        },
+        {
+          "replay": 5,
+          "peak": 1,
+          "middle": 4,
+          "step_ns": 18279500,
+          "gate_wall_ns": 8069920,
+          "gate_cpu_ns": 7887746,
+          "residual_ns": 182174
+        },
+        {
+          "replay": 6,
+          "peak": 2,
+          "middle": 6,
+          "step_ns": 3391166,
+          "gate_wall_ns": 945004,
+          "gate_cpu_ns": 991585,
+          "residual_ns": -46581
+        },
+        {
+          "replay": 7,
+          "peak": 1,
+          "middle": 4,
+          "step_ns": 4882041,
+          "gate_wall_ns": 2066001,
+          "gate_cpu_ns": 2089002,
+          "residual_ns": -23001
+        },
+        {
+          "replay": 8,
+          "peak": 1,
+          "middle": 6,
+          "step_ns": 1306167,
+          "gate_wall_ns": 817505,
+          "gate_cpu_ns": 372252,
+          "residual_ns": 445253
+        }
+      ],
+      "totals": {
+        "CPU": [
+          1362693208,
+          1358816755,
+          1370221210,
+          1372587142
+        ],
+        "Wall": [
+          1372448937,
+          1368318431,
+          1380294566,
+          1382359745
+        ],
+        "Tiles": [
+          100352,
+          100352,
+          100352,
+          100352
+        ],
+        "Jobs": [
+          1568,
+          1568,
+          1568,
+          1568
+        ]
+      },
+      "critical_cpu_fraction": 0.9888394853360533,
+      "unequal_steps": 0,
+      "over100": 6,
+      "medians": {
+        "step_ns": 4136603.5,
+        "gate_wall_ns": 2002540.5,
+        "gate_cpu_ns": 1997022.0,
+        "residual_ns": 64270.5
+      }
+    },
+    "Y": {
+      "comparisons": [
+        {
+          "replay": 1,
+          "peak": 2,
+          "middle": 1,
+          "step_ns": 2142958,
+          "gate_wall_ns": 162834,
+          "gate_cpu_ns": 126084,
+          "residual_ns": 36750
+        },
+        {
+          "replay": 2,
+          "peak": 6,
+          "middle": 5,
+          "step_ns": 3658667,
+          "gate_wall_ns": 1796080,
+          "gate_cpu_ns": 1474331,
+          "residual_ns": 321749
+        },
+        {
+          "replay": 3,
+          "peak": 7,
+          "middle": 4,
+          "step_ns": 14203250,
+          "gate_wall_ns": 1737749,
+          "gate_cpu_ns": 1655083,
+          "residual_ns": 82666
+        },
+        {
+          "replay": 4,
+          "peak": 5,
+          "middle": 3,
+          "step_ns": 597667,
+          "gate_wall_ns": 90748,
+          "gate_cpu_ns": 54544,
+          "residual_ns": 36204
+        },
+        {
+          "replay": 5,
+          "peak": 4,
+          "middle": 5,
+          "step_ns": 3904584,
+          "gate_wall_ns": 1604548,
+          "gate_cpu_ns": 821873,
+          "residual_ns": 782675
+        },
+        {
+          "replay": 6,
+          "peak": 7,
+          "middle": 6,
+          "step_ns": 17737958,
+          "gate_wall_ns": 3005250,
+          "gate_cpu_ns": 2678374,
+          "residual_ns": 326876
+        },
+        {
+          "replay": 7,
+          "peak": 1,
+          "middle": 7,
+          "step_ns": 10426667,
+          "gate_wall_ns": 2094544,
+          "gate_cpu_ns": 2096879,
+          "residual_ns": -2335
+        },
+        {
+          "replay": 8,
+          "peak": 1,
+          "middle": 7,
+          "step_ns": 12092416,
+          "gate_wall_ns": 1886622,
+          "gate_cpu_ns": 1541833,
+          "residual_ns": 344789
+        }
+      ],
+      "totals": {
+        "CPU": [
+          1415541960,
+          1414739798,
+          1414727377,
+          1416032183
+        ],
+        "Wall": [
+          1431044987,
+          1431984764,
+          1430632165,
+          1431991532
+        ],
+        "Tiles": [
+          100264,
+          100536,
+          100448,
+          100160
+        ],
+        "Jobs": [
+          1568,
+          1568,
+          1568,
+          1568
+        ]
+      },
+      "critical_cpu_fraction": 0.9879137631446127,
+      "unequal_steps": 53,
+      "over100": 7,
+      "medians": {
+        "step_ns": 7165625.5,
+        "gate_wall_ns": 1766914.5,
+        "gate_cpu_ns": 1508082.0,
+        "residual_ns": 202207.5
+      }
+    }
+  },
+  "sources": {
+    "protocol.md": "63c4f603143508d5bcd98b3c6bf03c0880ab5d2c1f8dda420396d09174f00c99",
+    "experiment.py": "3258395ce73c887f0a9598c643c9eda4fbaeb74450ebf2beddc52759ea1821be",
+    "share.go.txt": "b1fe026ec3e32b117238e60541448e0c045a4e4b60d18a88c4e3590f9ee409cf",
+    "clock.go.txt": "ad5e79e666ef25e23a4aae3ccda110c951f2117d5796d42075bff55cb09e94bd",
+    "cpu.go.txt": "c20313621a2a74f4400f2af4e52f211cdd3c6eae142b50527f9cca3eba8e8c22"
+  },
+  "journals": {
+    "ordinary": "d04cb2e489387e35314f6ac7e90ce99e0bf626a4272c81a7e3c9e6b8b92f0ba5",
+    "sharing": "52a4e52041e1b86e30b591d2d5b14b895ab4e51af5dc60e99d393912b4524951",
+    "cpu": "99ce3beb5671864e698955b971c36b493937faa40becec076f530b10bc542c74"
+  }
+}

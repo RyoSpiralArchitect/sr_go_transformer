@@ -1,0 +1,431 @@
+{
+  "environment": {
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 34,
+    "initial_swapouts": 71556,
+    "loading_swapouts": {},
+    "final_swapouts": 71556,
+    "replays": 64,
+    "blocked_before_launch": {
+      "batch": 2,
+      "pair": 5,
+      "arm": "F"
+    }
+  },
+  "orders": [
+    "MF",
+    "FM",
+    "FM",
+    "MF"
+  ],
+  "cells": {
+    "short": {
+      "pairs": [
+        {
+          "M": {
+            "typical": 91636375,
+            "total": 645980166,
+            "maximum": 95688458,
+            "cpu": 2183368000
+          },
+          "F": {
+            "typical": 90763375,
+            "total": 640872667,
+            "maximum": 95259000,
+            "cpu": 2216002000
+          }
+        },
+        {
+          "F": {
+            "typical": 99528792,
+            "total": 700268875,
+            "maximum": 112572416,
+            "cpu": 2332784000
+          },
+          "M": {
+            "typical": 94166667,
+            "total": 684812210,
+            "maximum": 117522209,
+            "cpu": 2305375000
+          }
+        },
+        {
+          "F": {
+            "typical": 94903917,
+            "total": 663840208,
+            "maximum": 96444125,
+            "cpu": 2259122000
+          },
+          "M": {
+            "typical": 94075875,
+            "total": 662687167,
+            "maximum": 96836208,
+            "cpu": 2265812000
+          }
+        },
+        {
+          "M": {
+            "typical": 92217084,
+            "total": 650585875,
+            "maximum": 96467708,
+            "cpu": 2216466000
+          },
+          "F": {
+            "typical": 96766292,
+            "total": 691794001,
+            "maximum": 122702875,
+            "cpu": 2309702000
+          }
+        }
+      ],
+      "arms": {
+        "F": {
+          "steps": 28,
+          "over100": 3,
+          "worst_ns": 122702875,
+          "median_of_medians_ns": 95835104.5,
+          "median_of_maxima_ns": 104508270.5,
+          "median_total_ns": 677817104.5,
+          "forwards_per_second": 10.382769123319665,
+          "allocation_counts": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "allocation_bytes": [
+            3671024,
+            3671024,
+            3671024,
+            3671024
+          ],
+          "user_ns": 8943219000,
+          "median_user_ns": 2241053000.0,
+          "system_ns": 174391000,
+          "median_system_ns": 43359000.0,
+          "cpu_ns": 9117610000,
+          "median_cpu_ns": 2284412000.0,
+          "wall_ns": 2696775751,
+          "busy_cores": 3.3809299852310932
+        },
+        "M": {
+          "steps": 28,
+          "over100": 1,
+          "worst_ns": 117522209,
+          "median_of_medians_ns": 93146479.5,
+          "median_of_maxima_ns": 96651958.0,
+          "median_total_ns": 656636521.0,
+          "forwards_per_second": 10.589753116312647,
+          "allocation_counts": [
+            10,
+            10,
+            11,
+            10
+          ],
+          "allocation_bytes": [
+            3671024,
+            3671024,
+            3671136,
+            3671024
+          ],
+          "user_ns": 8802966000,
+          "median_user_ns": 2200150000.0,
+          "system_ns": 168055000,
+          "median_system_ns": 41016000.0,
+          "cpu_ns": 8971021000,
+          "median_cpu_ns": 2241139000.0,
+          "wall_ns": 2644065418,
+          "busy_cores": 3.3928891996877213
+        }
+      }
+    },
+    "target": {
+      "pairs": [
+        {
+          "M": {
+            "typical": 102949542,
+            "total": 717273167,
+            "maximum": 108206667,
+            "cpu": 2454031000
+          },
+          "F": {
+            "typical": 103186750,
+            "total": 716292961,
+            "maximum": 106759875,
+            "cpu": 2507781000
+          }
+        },
+        {
+          "F": {
+            "typical": 104280708,
+            "total": 751565958,
+            "maximum": 124467792,
+            "cpu": 2591518000
+          },
+          "M": {
+            "typical": 109079542,
+            "total": 764946585,
+            "maximum": 115538750,
+            "cpu": 2572804000
+          }
+        },
+        {
+          "F": {
+            "typical": 103342625,
+            "total": 731208083,
+            "maximum": 110371708,
+            "cpu": 2543486000
+          },
+          "M": {
+            "typical": 104870000,
+            "total": 729881625,
+            "maximum": 108450542,
+            "cpu": 2526235000
+          }
+        },
+        {
+          "M": {
+            "typical": 104650583,
+            "total": 730618792,
+            "maximum": 107206459,
+            "cpu": 2496648000
+          },
+          "F": {
+            "typical": 101379041,
+            "total": 715633874,
+            "maximum": 106285083,
+            "cpu": 2507967000
+          }
+        }
+      ],
+      "arms": {
+        "F": {
+          "steps": 84,
+          "over100": 72,
+          "worst_ns": 128450542,
+          "median_of_medians_ns": 103264687.5,
+          "median_of_maxima_ns": 110304645.5,
+          "median_total_ns": 728704875.0,
+          "forwards_per_second": 9.602414323510462,
+          "allocation_counts": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            10,
+            10,
+            10
+          ],
+          "allocation_bytes": [
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671584,
+            3671472,
+            3671472,
+            3671472
+          ],
+          "user_ns": 30025301000,
+          "median_user_ns": 2498997500.0,
+          "system_ns": 435572000,
+          "median_system_ns": 36713000.0,
+          "cpu_ns": 30460873000,
+          "median_cpu_ns": 2537257500.0,
+          "wall_ns": 8747799998,
+          "busy_cores": 3.4821181333551565
+        },
+        "M": {
+          "steps": 84,
+          "over100": 78,
+          "worst_ns": 128603458,
+          "median_of_medians_ns": 104998520.5,
+          "median_of_maxima_ns": 108971729.5,
+          "median_total_ns": 733566042.0,
+          "forwards_per_second": 9.429170192328348,
+          "allocation_counts": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            11,
+            10,
+            11,
+            10
+          ],
+          "allocation_bytes": [
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671472,
+            3671584,
+            3671472,
+            3671584,
+            3671472
+          ],
+          "user_ns": 29745616000,
+          "median_user_ns": 2482372000.0,
+          "system_ns": 552840000,
+          "median_system_ns": 44069000.0,
+          "cpu_ns": 30298456000,
+          "median_cpu_ns": 2525680000.0,
+          "wall_ns": 8908525171,
+          "busy_cores": 3.401063073675857
+        }
+      }
+    },
+    "dual": {
+      "pairs": [
+        {
+          "M": {
+            "typical": 132034500,
+            "total": 935505710,
+            "maximum": 139246459,
+            "cpu": 3215433000
+          },
+          "F": {
+            "typical": 139180125,
+            "total": 1002269583,
+            "maximum": 159979625,
+            "cpu": 3399127000
+          }
+        },
+        {
+          "F": {
+            "typical": 137264208,
+            "total": 970512665,
+            "maximum": 143746708,
+            "cpu": 3350240000
+          },
+          "M": {
+            "typical": 140624166,
+            "total": 979755166,
+            "maximum": 141733542,
+            "cpu": 3364317000
+          }
+        },
+        {
+          "F": {
+            "typical": 142270333,
+            "total": 1083461042,
+            "maximum": 237678542,
+            "cpu": 3442678000
+          },
+          "M": {
+            "typical": 143400334,
+            "total": 1091961041,
+            "maximum": 200470167,
+            "cpu": 3594332000
+          }
+        },
+        {
+          "M": {
+            "typical": 137191500,
+            "total": 958668125,
+            "maximum": 139318667,
+            "cpu": 3318207000
+          },
+          "F": {
+            "typical": 135360000,
+            "total": 971944250,
+            "maximum": 145089833,
+            "cpu": 3344147000
+          }
+        }
+      ],
+      "arms": {
+        "F": {
+          "steps": 28,
+          "over100": 28,
+          "worst_ns": 237678542,
+          "median_of_medians_ns": 138222166.5,
+          "median_of_maxima_ns": 152534729.0,
+          "median_total_ns": 987106916.5,
+          "forwards_per_second": 6.951016982689937,
+          "allocation_counts": [
+            13,
+            14,
+            13,
+            13
+          ],
+          "allocation_bytes": [
+            7342048,
+            7342160,
+            7342048,
+            7342048
+          ],
+          "user_ns": 13326020000,
+          "median_user_ns": 3321873500.0,
+          "system_ns": 210172000,
+          "median_system_ns": 52719000.0,
+          "cpu_ns": 13536192000,
+          "median_cpu_ns": 3374683500.0,
+          "wall_ns": 4028187540,
+          "busy_cores": 3.360367874033988
+        },
+        "M": {
+          "steps": 28,
+          "over100": 28,
+          "worst_ns": 200470167,
+          "median_of_medians_ns": 138907833.0,
+          "median_of_maxima_ns": 140526104.5,
+          "median_total_ns": 969211645.5,
+          "forwards_per_second": 7.06020583109248,
+          "allocation_counts": [
+            13,
+            14,
+            14,
+            13
+          ],
+          "allocation_bytes": [
+            7342048,
+            7342160,
+            7342160,
+            7342048
+          ],
+          "user_ns": 13276732000,
+          "median_user_ns": 3291090000.0,
+          "system_ns": 215557000,
+          "median_system_ns": 50172000.0,
+          "cpu_ns": 13492289000,
+          "median_cpu_ns": 3341262000.0,
+          "wall_ns": 3965890042,
+          "busy_cores": 3.4020834811637473
+        }
+      }
+    }
+  },
+  "screen": null,
+  "journal": "38066065ec2f79ba489b3a7ca5c102576d811e0b2413feadc67ed2ed682b53d7",
+  "preflight": "29efbe75a953e569634bd26f097bad810f3a96cdf2ac1d4dd78101834b1de7c7",
+  "sources": {
+    "sequence.py": "7f39421e480960dd18e7708e3edde2a0a0fe20fd45ac2d441440da38cdb3c297",
+    "results.py": "6a4caed3f9a1e1a56bc7c57e8bc221da73f53781eafd61940b4f4e3c3cd90148",
+    "protocol.md": "7e0b0625e531c3192b5f08b72fe22a74aeca5379d1891d12a7088df482410aeb",
+    "../audit.py": "7839be119a05977f683e0c2fa237a1e2263a16d61495323bc48de70e6c9365da",
+    "../run.py": "fe4493104d09ab61ef1d78aa543d43ede46d3f06971e6bb202465f61fcef2c86",
+    "../../panel.py": "569103bb8f2b7bb2b983a840f567f50bb63054179e3a5fdb21b3e84223990fd5",
+    "../../../score.py": "94832e205c5467a795b6db53ac609063996d74c4b088be83b44e0b2e78713a82",
+    "../../../collect.py": "19719b85f7252297f4ad39d0fbff0940e7da8c1954fc1b1ec2f6cefd59c1c06a",
+    "../../../../channels/score_channels.py": "b06f97ed403dbea01d9aaa1d88972023760f0a4d78a2c76e37cbb0564aeabf05",
+    "../interrupted/M.json": "00c6f0ebb6ffd2feb4efe06a5c9a89b488b273ab0fe4b2edae3673ca0e097249",
+    "../interrupted/F.json": "1dabc65792ba9fecac6f0ca7857e651edf3e1e0e273c02f5ddd7a7929e212839"
+  }
+}

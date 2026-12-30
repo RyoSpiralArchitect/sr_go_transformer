@@ -1,0 +1,57 @@
+--- a/cmd/monolith/monolith.go
++++ b/cmd/monolith/monolith.go
+@@ -8196,2 +8196,5 @@
+-		attendSharedKVRows(w.Q[q:q+width], w.A[q:q+width], scores, w.rowCaches[0], w.attention.layer, head,
+-			func(p *kvPage) []uint16 { return p.F16 }, keys[kv:kv+sharedKVHeadDim], values[kv:kv+sharedKVHeadDim])
++		attendSharedKV[H](w.Q[q:q+width], w.A[q:q+width], scores, w.rowCaches[0], w.attention.layer, head,
++			func(p *kvPage) []uint16 { return p.F16 }, [1]pendingKVHead[H]{{
++				key:   (*[sharedKVHeadDim]H)(keys[kv:]),
++				value: (*[sharedKVHeadDim]H)(values[kv:]),
++			}})
+@@ -8387 +8390,2 @@
+-					attendSharedKV(w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData)
++					attendSharedKV[T](w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData,
++						[0]pendingKVHead[T]{})
+@@ -8395 +8399,2 @@
+-					attendSharedKV(w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData)
++					attendSharedKV[T](w.Q[start:start+width], w.A[start:start+width], scores, cache, job.layer, head, pageData,
++						[0]pendingKVHead[T]{})
+@@ -8507,0 +8513,10 @@
++// The zero-length specialization carries no pointers and needs no
++// last-row tests on ordinary attention. A lane can supply one extra head.
++type pendingKVHead[H attentionKVWord] struct {
++	key, value *[sharedKVHeadDim]H
++}
++
++type attentionTail[H attentionKVWord] interface {
++	[0]pendingKVHead[H] | [1]pendingKVHead[H]
++}
++
+@@ -8512,4 +8526,0 @@
+-func attendSharedKV[T attentionKVWord, S attentionScoreGroup](q, out []float32, scores S, cache *KVCache, layer, head int, pageData func(*kvPage) []T) {
+-	attendSharedKVRows(q, out, scores, cache, layer, head, pageData, []uint16(nil), []uint16(nil))
+-}
+-
+@@ -8518 +8529 @@
+-func attendSharedKVRows[T attentionKVWord, S attentionScoreGroup, H attentionKVWord](q, out []float32, scores S, cache *KVCache, layer, head int, pageData func(*kvPage) []T, pendingK, pendingV []H) {
++func attendSharedKV[H, T attentionKVWord, S attentionScoreGroup, P attentionTail[H]](q, out []float32, scores S, cache *KVCache, layer, head int, pageData func(*kvPage) []T, tail P) {
+@@ -8531,6 +8542,3 @@
+-	length := len(s0)
+-	if pendingK != nil {
+-		if len(scores) != 3 {
+-			panic("pending row requires three query heads")
+-		}
+-		length--
++	length := len(s0) - len(tail)
++	if len(tail) != 0 && len(scores) != 3 {
++		panic("pending row requires three query heads")
+@@ -8602,2 +8610,2 @@
+-	if pendingK != nil {
+-		k := (*[hd]H)(pendingK)
++	for i := 0; i < len(tail); i++ {
++		k := tail[i].key
+@@ -8684,2 +8692,2 @@
+-	if pendingK != nil {
+-		v := (*[hd]H)(pendingV)
++	for i := 0; i < len(tail); i++ {
++		v := tail[i].value

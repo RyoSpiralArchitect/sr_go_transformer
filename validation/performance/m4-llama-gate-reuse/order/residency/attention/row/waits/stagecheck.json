@@ -1,0 +1,51 @@
+{
+  "runtime": "ea955d03c4c0350b2d4120f54e8ff55a24fda142d4b8bed24cf89205da26e31f",
+  "overlay": "35b164feb1c08ed084e3764368e27113e18f44de4e1c8132b33a4ff0ee1bc3d4",
+  "fields": [
+    "rows",
+    "reference_kv",
+    "linear",
+    "joined",
+    "attention",
+    "head",
+    "logits_and_new_kv_sha256"
+  ],
+  "cases": [
+    [
+      "1",
+      "false",
+      "112",
+      "28",
+      "0",
+      "1",
+      "fdc2dd4f641de7683c7f324a1a55758ffe6d58007a9ebe4633639dd0ea750983"
+    ],
+    [
+      "1",
+      "true",
+      "196",
+      "0",
+      "28",
+      "1",
+      "fdc2dd4f641de7683c7f324a1a55758ffe6d58007a9ebe4633639dd0ea750983"
+    ],
+    [
+      "2",
+      "false",
+      "196",
+      "0",
+      "28",
+      "1",
+      "f9b21775872bc0c208ade26190ee8b5792e73c1cad570f753e6d30f9d718b6e8"
+    ],
+    [
+      "2",
+      "true",
+      "196",
+      "0",
+      "28",
+      "1",
+      "f9b21775872bc0c208ade26190ee8b5792e73c1cad570f753e6d30f9d718b6e8"
+    ]
+  ]
+}

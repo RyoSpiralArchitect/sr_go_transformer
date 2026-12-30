@@ -1,0 +1,41 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"sync/atomic"
+)
+
+// Set by the test client on an idle actor between completed and
+// released requests. N is the zero value and primes the prefix.
+const (
+	compactStream uint32 = iota
+	nativeStream
+	loanStream
+)
+
+var selectedStream atomic.Uint32
+
+type streamDispatch struct {
+	loan      bool
+	qkv, gate func(int, int)
+}
+
+func (d *streamDispatch) forward(m *Model, ctx context.Context, caches []*KVCache, chunks [][]int, executor *kernelExecutor, w *decodeWorkspace, want []bool) ([]float32, error) {
+	arm := selectedStream.Load()
+	if loan := arm == loanStream; loan != d.loan {
+		w.qkvFn, d.qkv = d.qkv, w.qkvFn
+		w.gateUpFn, d.gate = d.gate, w.gateUpFn
+		d.loan = loan
+	}
+	f := (*Model).prefillSelectedN
+	switch arm {
+	case nativeStream:
+		f = (*Model).prefillSelected
+	case loanStream:
+		f = (*Model).prefillSelectedZ
+	}
+	return f(m, ctx, caches, chunks, executor, w, want)
+}

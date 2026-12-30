@@ -1,0 +1,13 @@
+{"elapsed_ns":3339250,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.65625,"logical_cpus":10,"free_mib":18769}
+{"elapsed_ns":5026359667,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.603515625,"logical_cpus":10,"free_mib":18765}
+{"elapsed_ns":10069037875,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.87548828125,"logical_cpus":10,"free_mib":18764}
+{"elapsed_ns":15115569083,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.72509765625,"logical_cpus":10,"free_mib":18763}
+{"elapsed_ns":20166216958,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.5869140625,"logical_cpus":10,"free_mib":18762}
+{"elapsed_ns":25212734667,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.53955078125,"logical_cpus":10,"free_mib":18766}
+{"elapsed_ns":30239663708,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.416015625,"logical_cpus":10,"free_mib":18765}
+{"elapsed_ns":35269493625,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.22216796875,"logical_cpus":10,"free_mib":18764}
+{"elapsed_ns":40305726042,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.2041015625,"logical_cpus":10,"free_mib":18746}
+{"elapsed_ns":45339761042,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.02734375,"logical_cpus":10,"free_mib":18526}
+{"elapsed_ns":50367923333,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.18505859375,"logical_cpus":10,"free_mib":18076}
+{"elapsed_ns":55400048958,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.08984375,"logical_cpus":10,"free_mib":10888}
+{"elapsed_ns":60437855750,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":78,"swapouts":0},"load_one":5.24267578125,"logical_cpus":10,"free_mib":10899}

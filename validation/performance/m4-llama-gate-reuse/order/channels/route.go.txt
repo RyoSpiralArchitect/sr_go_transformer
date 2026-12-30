@@ -1,0 +1,108 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import "sync"
+
+// Only the disposable replay harness constructs these executors. The four
+// active workers persist across all seven forwards. Resolve all send targets
+// at setup so the sender does the same lookup on every route.
+type channelRoute struct {
+	arm      string
+	rotation int
+	ordinary []chan kernelJob
+	inbox    [4]chan kernelJob
+	gate     [4]chan kernelJob
+	ready    sync.WaitGroup
+}
+
+func newChannelExecutor(n int, arm string, rotation int) *kernelExecutor {
+	if n < 1 || (arm != "Q" && n != 4) || rotation < 0 || rotation > 3 {
+		panic("invalid routing dimensions")
+	}
+	e := &kernelExecutor{workers: n}
+	e.arm, e.rotation = arm, rotation
+	if n == 1 {
+		return e
+	}
+	switch arm {
+	case "Q", "S", "D", "P":
+	default:
+		panic("unknown channel arm")
+	}
+	e.completed = make(chan struct{}, n)
+	e.ordinary = make([]chan kernelJob, n)
+	if arm != "P" {
+		e.jobs = make(chan kernelJob, n)
+	}
+	for i := 0; i < n; i++ {
+		if arm != "Q" {
+			e.inbox[i] = make(chan kernelJob, 1)
+		}
+		e.ordinary[i] = e.jobs
+		if arm == "P" {
+			e.ordinary[i] = e.inbox[i]
+		}
+	}
+	for i := range e.gate {
+		e.gate[i] = e.jobs
+		if arm == "P" || arm == "D" {
+			e.gate[i] = e.inbox[(i+rotation)%4]
+		}
+	}
+	e.lifetime.Add(n)
+	e.ready.Add(n)
+	for i := 0; i < n; i++ {
+		if arm == "S" || arm == "D" {
+			go e.runEither(i)
+		} else {
+			go e.runSingle(i, e.ordinary[i])
+		}
+	}
+	e.ready.Wait()
+	return e
+}
+
+func (e *kernelExecutor) runSingle(id int, in <-chan kernelJob) {
+	defer e.lifetime.Done()
+	e.ready.Done()
+	for job := range in {
+		job.fn(job.lo, job.hi)
+		job = kernelJob{}
+		e.completed <- struct{}{}
+	}
+}
+
+func (e *kernelExecutor) runEither(id int) {
+	defer e.lifetime.Done()
+	e.ready.Done()
+	private := e.inbox[id]
+	for {
+		var job kernelJob
+		var ok bool
+		select {
+		case job, ok = <-e.jobs:
+		case job, ok = <-private:
+		}
+		if !ok {
+			return
+		}
+		job.fn(job.lo, job.hi)
+		job = kernelJob{}
+		e.completed <- struct{}{}
+	}
+}
+
+func (e *kernelExecutor) close() {
+	// All requests have joined. Each physical channel has one owner even
+	// when all four send targets alias the shared queue.
+	if e.jobs != nil {
+		close(e.jobs)
+	}
+	for _, inbox := range e.inbox {
+		if inbox != nil {
+			close(inbox)
+		}
+	}
+	e.lifetime.Wait()
+}

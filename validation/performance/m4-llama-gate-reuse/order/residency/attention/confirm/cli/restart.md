@@ -1,0 +1,5 @@
+# Cold-process restart after swap growth
+
+In the [first attempt](interrupted/journal.jsonl), M completed 64 tokens and F was stopped 22.10 seconds into its invocation. The system swap-out counter increased from 69,776 to 71,556 with 35% free memory. This is a system-wide observation. It does not identify which process caused it. No F completion was recorded. Retain the [preflight](interrupted/settle.jsonl) and the entire interrupted pair. Exclude its elapsed times.
+
+Keep the [original protocol](protocol.md), the executable and prompt digests in [config.json](config.json), order, output checks, sampling and the full timer. Allow one fresh four-process comparison in a new directory. Add a recovery window immediately before **each** launch. Require at least 50% free memory for 60 consecutive seconds on AC, sampled at five-second intervals. Keep the existing no-swap and power guards from before the first window through the end of the pair. Allow up to ten minutes per window and retain any incomplete sequence. The recovery windows are outside the measured times. Require any new completions to match the first M digest.

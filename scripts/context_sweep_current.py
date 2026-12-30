@@ -8,7 +8,7 @@ from context_sweep_timing import instrument_context_sweep as instrument_legacy
 
 QKV_GROUP = '\t\tif groupQwenProjections && b.QNorm == nil'
 COMPACT_QKV = '\t\tif compactAttentionBatch && fourOutputAttentionWeight(b.Q, d)'
-GATE_UP_GROUP = '\t\t\tw.projectQwenGateUp(executor, &m.Blocks[l])'
+GATE_UP_GROUP = '\t\t\tw.projectGroupedGateUp(executor, &m.Blocks[l])'
 
 
 def split_grouped_qkv(text):

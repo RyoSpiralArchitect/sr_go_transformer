@@ -1,0 +1,188 @@
+{
+  "power": "Now drawing from 'Battery Power'",
+  "timing": {
+    "arms": {
+      "B": {
+        "steps": 168,
+        "over100": 78,
+        "worst_ns": 121599541,
+        "median_of_maxima_ns": 108763729.5,
+        "median_of_medians_ns": 90619000.5,
+        "median_total_ns": 648373999.5
+      },
+      "H": {
+        "steps": 168,
+        "over100": 85,
+        "worst_ns": 129577042,
+        "median_of_maxima_ns": 106444458.5,
+        "median_of_medians_ns": 94956458.5,
+        "median_total_ns": 660740146.5
+      },
+      "S": {
+        "steps": 168,
+        "over100": 78,
+        "worst_ns": 134229542,
+        "median_of_maxima_ns": 106748708.5,
+        "median_of_medians_ns": 90586062.5,
+        "median_total_ns": 656611917.0
+      }
+    },
+    "comparisons": {
+      "B": {
+        "metrics": {
+          "typical": {
+            "ratio": 0.9962789453546183,
+            "wins": 15,
+            "passed": true,
+            "strata": {
+              "forward": 0.999939701046579,
+              "reverse": 0.981857329155251,
+              "S_before_reference": 0.9986435653993918,
+              "S_after_reference": 0.9888177521732608
+            }
+          },
+          "total": {
+            "ratio": 0.9996879383114947,
+            "wins": 13,
+            "passed": true,
+            "strata": {
+              "forward": 1.0008959837456703,
+              "reverse": 0.9961087541542101,
+              "S_before_reference": 1.0016127257130487,
+              "S_after_reference": 0.9958040853374649
+            }
+          },
+          "maximum": {
+            "ratio": 0.9837978222961834,
+            "wins": 13,
+            "passed": false,
+            "strata": {
+              "forward": 1.0048017857635372,
+              "reverse": 0.9750474426522808,
+              "S_before_reference": 0.9911531570141933,
+              "S_after_reference": 0.9824643604523944
+            }
+          }
+        },
+        "count_ok": true,
+        "passed": false
+      },
+      "H": {
+        "metrics": {
+          "typical": {
+            "ratio": 1.002678448648768,
+            "wins": 9,
+            "passed": true,
+            "strata": {
+              "forward": 0.998635127777507,
+              "reverse": 1.0312163179746836,
+              "S_before_reference": 1.0007437680770415,
+              "S_after_reference": 1.0043708749320288
+            }
+          },
+          "total": {
+            "ratio": 1.0108905505384642,
+            "wins": 8,
+            "passed": false,
+            "strata": {
+              "forward": 0.9992855676106828,
+              "reverse": 1.026499474168743,
+              "S_before_reference": 1.0157956545188185,
+              "S_after_reference": 1.0055804375100768
+            }
+          },
+          "maximum": {
+            "ratio": 1.0103090604845868,
+            "wins": 8,
+            "passed": false,
+            "strata": {
+              "forward": 1.0012387583249138,
+              "reverse": 1.029293918547265,
+              "S_before_reference": 1.0153085564946498,
+              "S_after_reference": 1.0101086252614266
+            }
+          }
+        },
+        "count_ok": true,
+        "passed": false
+      }
+    },
+    "controls": [
+      {
+        "panel": "forward",
+        "order": "BB",
+        "total_ratio": 0.8403144027523841
+      },
+      {
+        "panel": "forward",
+        "order": "HH",
+        "total_ratio": 1.0714209455847863
+      },
+      {
+        "panel": "forward",
+        "order": "SS",
+        "total_ratio": 1.0787748814202769
+      },
+      {
+        "panel": "reverse",
+        "order": "BB",
+        "total_ratio": 1.1510524231136798
+      },
+      {
+        "panel": "reverse",
+        "order": "HH",
+        "total_ratio": 0.9934475491071901
+      },
+      {
+        "panel": "reverse",
+        "order": "SS",
+        "total_ratio": 0.9502552175916578
+      }
+    ],
+    "criteria_met": false
+  },
+  "witness": {
+    "steps": 84,
+    "calls": 2352,
+    "helped": 465,
+    "untouched": 1887,
+    "chunks": 526,
+    "tiles_moved": 4208,
+    "tiles_total": 602112,
+    "steps_with_help": 46,
+    "chunks_per_step": {
+      "0": 38,
+      "1": 8,
+      "10": 1,
+      "12": 3,
+      "13": 1,
+      "14": 2,
+      "15": 2,
+      "18": 3,
+      "19": 1,
+      "2": 4,
+      "20": 2,
+      "21": 1,
+      "23": 1,
+      "28": 2,
+      "29": 2,
+      "3": 3,
+      "33": 1,
+      "37": 1,
+      "4": 1,
+      "5": 4,
+      "6": 2,
+      "7": 1
+    }
+  },
+  "journals": {
+    "forward": "bdbe18e8811d7355374e94aec186349c8166009c5c18bc616a9aa237f6145c2a",
+    "reverse": "99dc484b07434ed2cce42ee111328a6d37401ba688fd1a40d6db7dc816fbfac6",
+    "witness": "977805138e31643befa1a5033bbc0cffb186f1f3d2874c77bff6c010fbfb4f0d"
+  },
+  "sources": {
+    "protocol.md": "3a48130b33ef2ea170f2697c9bc42c6f262586b082fcde807d0c579da5208ed8",
+    "adaptive_panel.py": "633b59b6050534d421a2caaa515301376a0646a71142340c99dc93c71e09aa14",
+    "handoff.go.txt": "3bb4cd6192d362789246340926777ddf4713af1606a484751a1715e7c1cd4848"
+  }
+}

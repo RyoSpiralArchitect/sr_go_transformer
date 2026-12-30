@@ -1,0 +1,160 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"slices"
+	"testing"
+)
+
+func TestPendingRows(t *testing.T) {
+	for _, arm := range []string{"F", "R", "B", "D"} {
+		t.Run(arm, func(t *testing.T) { checkPendingRows(t, arm) })
+	}
+}
+func checkPendingRows(t *testing.T, arm string) {
+	const dim, kd = 3072, 1024
+	cfg := Config{Dim: dim, Heads: 24, KVHeads: 8, Layers: 2, Context: 97}
+	m := &Model{Config: cfg, hf: &hfConfig{}, Cos: make([]float32, 97*64), Sin: make([]float32, 97*64)}
+	for i := range m.Cos {
+		m.Cos[i], m.Sin[i] = float32(math.Cos(float64(i)/31)), float32(math.Sin(float64(i)/31))
+	}
+	weight := func(rows, seed int) *Param {
+		q := &q4Weights{Values: make([]byte, rows*dim/2), Scales: make([]float32, rows*dim/q8Block)}
+		for i := range q.Values {
+			q.Values[i] = byte((i*seed+i/31)%15 | ((i/7+seed)%15)<<4)
+		}
+		for i := range q.Scales {
+			q.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		return &Param{Rows: rows, Cols: dim, Q4: q}
+	}
+	b := Block{Q: weight(dim, 3), K: weight(kd, 7), V: weight(kd, 11)}
+	selectNativeQ4(true, b.Q, b.K, b.V)
+	setup := func() (*decodeWorkspace, *KVCache) {
+		cache := &KVCache{Model: m, format: "f16"}
+		for n := 0; n < 4; n++ {
+			p := newKVPage(4*pageTokens*kd, "f16")
+			for j := range p.F16 {
+				p.F16[j] = toF16(float32(j%31-15+n) / 64)
+			}
+			cache.Pages = append(cache.Pages, p)
+		}
+		w := &decodeWorkspace{G: make([]float32, 8192), N: make([]float32, dim), Q: make([]float32, dim), K: make([]float32, kd), V: make([]float32, kd), A: make([]float32, dim), Scores: make([]float32, 4*128), Logits: make([]float32, 8*128)}
+		for i := range w.G {
+			w.G[i] = -1
+		}
+		for i := range w.N {
+			w.N[i] = float32(i%47-23) / 32
+		}
+		w.rowCaches[0] = cache
+		return w, cache
+	}
+	a, left := setup()
+	f, right := setup()
+	e := newResidencyExecutor(4, arm)
+	defer e.close()
+	plan := inferenceAttentionPlan{lanes: 4, work: 200000, stride: 128, sharedKV: true}
+	compare := func() {
+		t.Helper()
+		if f.projectionBlock != nil || f.attention.w != nil || f.prefixFn == nil {
+			t.Fatal("borrowed state after join")
+		}
+		if 2*cap(f.tailPage) != map[string]int{"F": 131072, "R": 4096}[arm] {
+			t.Fatal("unexpected backing")
+		}
+		for i, p := range left.Pages {
+			if !slices.Equal(p.F16, right.Pages[i].F16) {
+				t.Fatalf("KV drift on page %d", i)
+			}
+		}
+		for i, v := range f.G {
+			if (i >= 2*kd || arm != "B") && v != -1 {
+				t.Fatalf("Gate overwrite at %d", i)
+			}
+		}
+	}
+	run := func(pos, layer int, reject bool) {
+		t.Helper()
+		a.positions[0], f.positions[0] = pos, pos
+		// Poison the uncommitted row in both caches so partial writes cannot
+		// hide behind matching data from an earlier successful projection.
+		for _, cache := range []*KVCache{left, right} {
+			keys, values := cache.rowF16(layer, pos)
+			for i := range keys {
+				keys[i], values[i] = 0x7e35, 0x7e72
+			}
+		}
+		a.N[17], f.N[17] = float32(pos+1)/100, float32(pos+1)/100
+		a.projectLlamaQKV(e, &b)
+		m.rope(a.Q, 1, 1, 24, pos, false)
+		m.rope(a.K, 1, 1, 8, pos, false)
+		want := left.store(layer, pos, a.K, a.V)
+		got := f.projectSelected(e, &b, layer, plan)
+		compare()
+		if reject {
+			if want == nil || got == nil || want.Error() != got.Error() {
+				t.Fatalf("rejection mismatch at %d: %v vs %v", pos, want, got)
+			}
+			return
+		}
+		if want != nil || got != nil {
+			t.Fatalf("position %d: %v vs %v", pos, want, got)
+		}
+		a.attend(e, cfg, layer, 1, plan)
+		exactWorkerFloats(t, a.Q, f.Q)
+		exactWorkerFloats(t, a.K, f.K)
+		exactWorkerFloats(t, a.V, f.V)
+		exactWorkerFloats(t, a.A, f.A)
+		if arm == "B" {
+			k, v := left.rowF16(layer, pos)
+			for i := range k {
+				if f.G[i] != float32(k[i]) || f.G[kd+i] != float32(v[i]) {
+					t.Fatalf("incorrect Gate code at %d", i)
+				}
+			}
+		}
+	}
+	// Include a whole interior page and both sides of each boundary.
+	for pos := 0; pos <= 96; pos++ {
+		if pos > 3 && pos < 30 || pos > 65 && pos < 94 {
+			continue
+		}
+		for layer := 0; layer < 2; layer++ {
+			b.K, b.V = b.V, b.K
+			run(pos, layer, false)
+		}
+	}
+	// Inject failures separately into both planes. Multiple failing lanes
+	// must still report the very first element in the serial ordering.
+	for _, p := range []*Param{b.K, b.V} {
+		prior := slices.Clone(p.Q4.Scales)
+		for j, bad := range []float32{1 << 24, float32(math.NaN()), float32(math.Inf(-1)), -1 << 24, float32(math.Inf(1))} {
+			lane := j % 4
+			for i := range p.Q4.Scales {
+				if j == 4 || i/(len(prior)/4) == lane {
+					p.Q4.Scales[i] = bad
+				}
+			}
+			pos := 62 + j
+			f.G = make([]float32, 8192)
+			for i := range f.G {
+				f.G[i] = -1
+			}
+			run(pos, 1, true)
+			copy(p.Q4.Scales, prior)
+			run(pos, 1, false)
+		}
+	}
+	// This counts allocations only within the joined kernel after warmup.
+	// Page provisioning and the surrounding decode path have separate costs.
+	if allocs := testing.AllocsPerRun(16, func() {
+		if err := f.projectSelected(e, &b, 1, plan); err != nil {
+			panic(err)
+		}
+	}); allocs != 0 {
+		t.Fatalf("warmed handoff allocated %.2f times per layer", allocs)
+	}
+	compare()
+}

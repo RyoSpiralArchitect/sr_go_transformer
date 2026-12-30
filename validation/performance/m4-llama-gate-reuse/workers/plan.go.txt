@@ -1,0 +1,48 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+type slotPlan struct {
+	active  bool
+	cuts    [5]int
+	cost    [4]int64
+	elapsed [4]int64
+}
+
+func (p *slotPlan) begin(uneven bool) {
+	p.cuts = [5]int{0, 64, 128, 192, 256}
+	slow, fast := 0, 0
+	for i, v := range p.cost {
+		if v > p.cost[slow] {
+			slow = i
+		}
+		if v < p.cost[fast] {
+			fast = i
+		}
+	}
+	if p.cost[fast] == 0 || 100*p.cost[slow] <= 108*p.cost[fast] {
+		return
+	}
+	for i := 1; i < 4; i++ {
+		if i > slow {
+			p.cuts[i] -= 4
+		}
+		if i > fast {
+			p.cuts[i] += 4
+		}
+	}
+	if !uneven {
+		p.cuts = [5]int{0, 64, 128, 192, 256}
+	}
+}
+
+func (p *slotPlan) observe() {
+	for i, ns := range p.elapsed {
+		v := max(int64(1), ns/int64(p.cuts[i+1]-p.cuts[i]))
+		if prev := p.cost[i]; prev > 0 {
+			v = min(2*prev, max(prev/2, v))
+			v = (3*prev + v + 2) / 4
+		}
+		p.cost[i] = v
+	}
+}

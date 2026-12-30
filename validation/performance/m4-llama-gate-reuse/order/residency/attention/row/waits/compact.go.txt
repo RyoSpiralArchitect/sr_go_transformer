@@ -1,0 +1,18 @@
+// The per-workspace callbacks can serve either admitted shape. Read the
+// current slice length on each invocation, even after reusing a larger buffer.
+// Keep the original four equal partitions of each two-row projection.
+func (w *decodeWorkspace) projectDual(e *kernelExecutor, b *Block, qkv bool) {
+	w.projectionBlock = b
+	if qkv {
+		if w.qkvFn == nil {
+			w.qkvFn = w.projectGroupedQKVRange
+		}
+		e.parallel(4, 2*3072*(3072+2*1024), w.qkvFn)
+	} else {
+		if w.gateUpFn == nil {
+			w.gateUpFn = w.projectGroupedGateUpRange
+		}
+		e.parallel(4, 2*3072*(2*8192), w.gateUpFn)
+	}
+	w.projectionBlock = nil
+}

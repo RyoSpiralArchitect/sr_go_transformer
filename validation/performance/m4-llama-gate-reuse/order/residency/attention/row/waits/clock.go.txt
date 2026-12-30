@@ -1,0 +1,38 @@
+// G only. Separate workers' writes by more than one 128-byte cache line.
+// The owner reads the stamps after the ordinary completion edge.
+type dispatchStamp struct {
+	entry, exit time.Time
+	worker int
+	_ [128]byte
+}
+
+type dispatchTiming struct {
+	n, work int
+	begin, sent, joined time.Time
+	send [4]time.Time
+	_ [128]byte
+	job [4]dispatchStamp
+}
+
+type dispatchJournal struct {
+	count int
+	dispatch [225]dispatchTiming
+}
+
+func (d *dispatchJournal) rows() [][20]int64 {
+	data := make([][20]int64, d.count)
+	for i := range data {
+		wave := &d.dispatch[i]
+		r := &data[i]
+		r[0], r[1] = int64(wave.n), int64(wave.work)
+		r[2], r[3] = wave.sent.Sub(wave.begin).Nanoseconds(), wave.joined.Sub(wave.begin).Nanoseconds()
+		for j := range wave.job {
+			job := &wave.job[j]
+			r[4+4*j] = wave.send[j].Sub(wave.begin).Nanoseconds()
+			r[5+4*j] = job.entry.Sub(wave.begin).Nanoseconds()
+			r[6+4*j] = job.exit.Sub(wave.begin).Nanoseconds()
+			r[7+4*j] = int64(job.worker)
+		}
+	}
+	return data
+}

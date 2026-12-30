@@ -1,0 +1,136 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+)
+
+// The harness creates a new, private directory for this pair only. The first
+// model creates the file, the second is opened after the first signals ready.
+// Do not change any slice until both size and all byte ranges have passed.
+func bindPacked(path string, params []*Param, want int) ([]byte, error) {
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err == nil {
+		for _, p := range params {
+			if _, err = file.Write(p.Q4.Values); err != nil {
+				file.Close()
+				return nil, err
+			}
+		}
+		if err = file.Sync(); err != nil {
+			file.Close()
+			return nil, err
+		}
+		if err = file.Close(); err != nil {
+			return nil, err
+		}
+	} else if !os.IsExist(err) {
+		return nil, err
+	}
+	file, err = os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() || info.Size() != int64(want) || info.Mode().Perm()&0077 != 0 {
+		return nil, errors.New("invalid packed storage")
+	}
+	all, err := syscall.Mmap(int(file.Fd()), 0, want, syscall.PROT_READ, syscall.MAP_SHARED)
+	if err != nil {
+		return nil, err
+	}
+	at := 0
+	for i, p := range params {
+		end := at + len(p.Q4.Values)
+		if end > len(all) || !bytes.Equal(p.Q4.Values, all[at:end]) {
+			syscall.Munmap(all)
+			return nil, fmt.Errorf("packed weight mismatch at parameter %d", i)
+		}
+		at = end
+	}
+	if at != len(all) {
+		syscall.Munmap(all)
+		return nil, errors.New("packed storage trailer")
+	}
+	at = 0
+	for _, p := range params {
+		end := at + len(p.Q4.Values)
+		p.Q4.Values = all[at:end:end]
+		at = end
+	}
+	return all, nil
+}
+
+func mapResident(t *testing.T, model *Model) func() {
+	t.Helper()
+	var packed []*Param
+	for _, p := range model.Params {
+		if p.Q4 != nil {
+			packed = append(packed, p)
+		}
+	}
+	root := os.Getenv("MONOLITH_FIXED_SNAPSHOTS")
+	if len(packed) != 28*7 || !filepath.IsAbs(root) || filepath.Base(root) != "snapshots" {
+		t.Fatal("wrong fixture for packed weights")
+	}
+	path := filepath.Join(filepath.Dir(root), ".shared-q4", "values.bin")
+	all, err := bindPacked(path, packed, 1344<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return func() {
+		if err := syscall.Munmap(all); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestBindPacked(t *testing.T) {
+	makeParams := func() []*Param {
+		return []*Param{
+			{Q4: &q4Weights{Values: []byte{2, 4}}},
+			{Q4: &q4Weights{Values: []byte{6, 8, 10}}},
+		}
+	}
+	path := filepath.Join(t.TempDir(), "values.bin")
+	left, right, bad := makeParams(), makeParams(), makeParams()
+	a, err := bindPacked(path, left, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer syscall.Munmap(a)
+	before := &bad[0].Q4.Values[0]
+	bad[1].Q4.Values[2]++
+	if _, err = bindPacked(path, bad, 5); err == nil || before != &bad[0].Q4.Values[0] {
+		t.Fatal("mismatch replaced a preceding weight")
+	}
+	if _, err = bindPacked(path, right, 4); err == nil {
+		t.Fatal("accepted wrong length")
+	}
+	b, err := bindPacked(path, right, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer syscall.Munmap(b)
+	if err = os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range makeParams() {
+		for _, q := range []*Param{left[i], right[i]} {
+			if !bytes.Equal(p.Q4.Values, q.Q4.Values) || len(q.Q4.Values) != cap(q.Q4.Values) {
+				t.Fatal("mapped view drift")
+			}
+		}
+	}
+}

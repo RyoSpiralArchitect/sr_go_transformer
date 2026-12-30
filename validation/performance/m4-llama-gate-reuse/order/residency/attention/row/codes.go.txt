@@ -1,0 +1,71 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+func TestPendingHalfCodes(t *testing.T) {
+	checkPendingHalfCodes[uint16](t)
+	checkPendingHalfCodes[float32](t)
+}
+
+func checkPendingHalfCodes[H attentionKVWord](t *testing.T) {
+	// No resident page is present. The single score and value must come
+	// entirely from the pending row even for negative zero and subnormals.
+	w := decodeWorkspace{
+		Q: make([]float32, 3072), A: make([]float32, 3072),
+		K: make([]float32, 1024), V: make([]float32, 1024),
+		Scores: make([]float32, 4), Logits: make([]float32, 8),
+	}
+	w.attention.plan.stride = 1
+	w.rowCaches[0] = &KVCache{Model: &Model{Config: Config{Dim: 3072, Heads: 24, KVHeads: 8}}, format: "f16"}
+	var k, v [laneKVWidth]H
+	// Include all 63,488 finite binary16 patterns on each plane.
+	for block := 0; block < 256; block++ {
+		if block&0x7f >= 0x7c {
+			continue
+		}
+		lane := block % 4
+		start := lane * laneKVWidth
+		for i := range k {
+			word := uint16(block<<8 | i)
+			w.K[start+i], w.V[start+i] = fromF16(word), fromF16(word^0x8000)
+		}
+		attendLlamaLane(&w, lane, k[:], v[:])
+		if w.badRow != [4]int{} {
+			t.Fatalf("valid values rejected at %d", block)
+		}
+		for i := range k {
+			word := uint16(block<<8 | i)
+			if k[i] != H(word) || v[i] != H(word^0x8000) || uint16(k[i]) != word || uint16(v[i]) != word^0x8000 {
+				t.Fatalf("half code lost at %#x", word)
+			}
+			for q := 0; q < 3; q++ {
+				at := (lane*6+3*(i/sharedKVHeadDim)+q)*sharedKVHeadDim + i%sharedKVHeadDim
+				if w.A[at] != w.V[start+i] {
+					t.Fatalf("incorrect pending value at %#x", word)
+				}
+			}
+		}
+	}
+	for _, sign := range []uint32{0, 1 << 31} {
+		for _, p := range [][]float32{w.K, w.V} {
+			for _, bits := range []uint32{0x477fefff, 0x477ff000, 0x7f800000, 0x7fc00000} {
+				w.badRow = [4]int{}
+				p[13] = math.Float32frombits(bits | sign)
+				attendLlamaLane(&w, 0, k[:], v[:])
+				want := 0
+				if bits >= 0x477ff000 {
+					want = 14
+				}
+				if w.badRow != [4]int{want, 0, 0, 0} {
+					t.Fatalf("incorrect validity at %#x", bits|sign)
+				}
+				p[13] = 0
+			}
+		}
+	}
+}

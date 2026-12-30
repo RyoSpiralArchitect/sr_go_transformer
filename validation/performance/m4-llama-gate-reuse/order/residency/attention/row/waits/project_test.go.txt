@@ -1,0 +1,76 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"math"
+	"runtime"
+	"testing"
+)
+
+func TestDualProjection(t *testing.T) {
+	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || q4FFNFourDot == nil || !q4AutoProjections {
+		t.Skip("requires native two-row Q4")
+	}
+	const d, k, h = 3072, 1024, 8192
+	weight := func(rows, seed int) *Param {
+		p := &Param{Rows: rows, Cols: d, Q4: &q4Weights{
+			Values: make([]byte, rows*d/2), Scales: make([]float32, rows*d/q8Block)}}
+		for i := range p.Q4.Values {
+			p.Q4.Values[i] = byte((i*seed+i/31)%15 | ((i/7+seed)%15)<<4)
+		}
+		for i := range p.Q4.Scales {
+			p.Q4.Scales[i] = float32(1+(i+seed)%29) / 1024
+		}
+		selectNativeQ4(true, p)
+		return p
+	}
+	b := Block{Q: weight(d, 1), K: weight(k, 3), V: weight(k, 5), Gate: weight(h, 7), Up: weight(h, 11)}
+	e := newKernelExecutor(4)
+	defer e.close()
+	w := &decodeWorkspace{
+		N: make([]float32, 2*d), Q: make([]float32, 2*d), K: make([]float32, 2*k),
+		V: make([]float32, 2*k), G: make([]float32, 2*h), U: make([]float32, 2*h)}
+	check := func() {
+		if w.projectionBlock != nil || e.dualProjection != nil || e.linear.w != nil || e.linear.x != nil || e.linear.y != nil {
+			t.Fatal("retained a borrowed descriptor")
+		}
+	}
+	for pass := 0; pass < 2; pass++ {
+		for i := range w.N {
+			w.N[i] = float32((i+pass)%29-14) / 16
+		}
+		if !dualGateUpOK(&b, w.N) {
+			t.Fatal("unexpected fallback")
+		}
+		w.projectDual(e, &b, true)
+		check()
+		w.projectDual(e, &b, false)
+		check()
+		for _, pair := range []struct {
+			actual []float32
+			weight *Param
+		}{{w.Q, b.Q}, {w.K, b.K}, {w.V, b.V}, {w.G, b.Gate}, {w.U, b.Up}} {
+			expected := make([]float32, len(pair.actual))
+			linearQ4FourInto(e, expected, w.N, pair.weight, 2)
+			for i, v := range expected {
+				if math.Float32bits(v) != math.Float32bits(pair.actual[i]) {
+					t.Fatal("two-row output mismatch", pass, pair.weight.Rows, i)
+				}
+			}
+		}
+		b.Gate, b.Up = b.Up, b.Gate
+		b.K, b.V = b.V, b.K
+	}
+	b.Up.q4Native = false
+	if dualGateUpOK(&b, w.N) {
+		t.Fatal("accepted a non-native weight")
+	}
+	b.Up.q4Native = true
+	for _, v := range []float32{math.MaxFloat32, float32(math.Inf(1)), float32(math.NaN())} {
+		w.N[len(w.N)-1] = v
+		if dualGateUpOK(&b, w.N) {
+			t.Fatal("missed unsafe second input row")
+		}
+	}
+}

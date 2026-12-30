@@ -1,0 +1,7 @@
+# M4 Gate/Up hybrid screen
+
+Compare the original fixed grouped B and eight-tile dynamic C binaries with H. For one Llama 3B Gate/Up dispatch, H gives each of four lanes 48 contiguous paired tiles. It shares the final 64 tiles in eight-tile claims, without an intermediate barrier. Retain the same 32 outputs per tile, four workers, Q4-mixed weights and immutable 1,024-token singleton FP16 KV. No CPU clocks, tracing or thread locking in the timed binaries.
+
+Use the existing memory and output checks, checking AC at both ends. Run two independent sets of three residents. Warm once in launch order BCH then HCB respectively. For set one schedule BCH CHB HBC, BB, BHC HCB CBH, CC, CBH HCB BHC, HH, HBC CHB BCH. Reverse each string for set two. Each of the six orders occurs four times. Compare H against B and C within each triplet. Report same-arm controls separately. Retain every attempt including failed checks. No warmup or control enters a mixed ratio.
+
+For each seven-forward replay compute the median, sum and maximum step time. Require the median of H/reference ratios to be at most 1.01 on both median step and total, against each reference. For the maximum require at most 0.98, at least 16/24 wins, and a median below 1 in each launch set and both relative orders. Require no extra steps above 100 ms in the mixed rows. Report the largest individual step as a separate descriptive statistic. Passing advances to a future end-to-end study only. Hold the production default.

@@ -1,0 +1,3 @@
+{"event":"before","offset":309750,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":52,"swapouts":421740},"initial":{"free_percent":59,"swapouts":421740},"binary":"85547347b5194e7d68339f55975701ccaa169bc1c7ea84994332ed1629e47445"}
+{"event":"running","offset":2053515625,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":52,"swapouts":421740}}
+{"event":"after","offset":3350593666,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":46,"swapouts":421740},"code":2}

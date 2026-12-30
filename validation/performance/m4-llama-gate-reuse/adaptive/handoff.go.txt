@@ -1,0 +1,30 @@
+	if b.Gate.Rows == 8192 && b.Gate.Cols == 3072 {
+		// 0: last eight tiles available, 1: owner reserved, 2: helper reserved.
+		for lane := lo; lane < hi; lane++ {
+			base := 64 * lane
+			linearQ4Range(&gate, base, base+48)
+			linearQ4Range(&up, base, base+48)
+			owned := atomic.CompareAndSwapUint32(&w.tailState[lane], 0, 1)
+			end := base + 56
+			if owned {
+				end += 8
+			}
+			linearQ4Range(&gate, base+48, end)
+			linearQ4Range(&up, base+48, end)
+			if !owned {
+				continue
+			}
+			// No polling while busy. A finisher may help one peer once.
+			for offset := 1; offset < 4; offset++ {
+				peer := (lane + offset) % 4
+				state := &w.tailState[peer]
+				if atomic.LoadUint32(state) == 0 && atomic.CompareAndSwapUint32(state, 0, 2) {
+					last := 64 * (peer + 1)
+					linearQ4Range(&gate, last-8, last)
+					linearQ4Range(&up, last-8, last)
+					break
+				}
+			}
+		}
+		return
+	}

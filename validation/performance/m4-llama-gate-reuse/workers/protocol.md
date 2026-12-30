@@ -1,0 +1,9 @@
+# Worker identity and load experiment
+
+Apple M4 on AC, standard power mode, four workers. Use the same Llama 3.2 3B Q4-mixed single-session 1,024-token FP16 KV snapshot as the AC crossover. Preserve every replay including warmups and controls. Compare all signatures with the original. Check power, at least 30% memory free and unchanged swap-out count throughout. Keep production untouched.
+
+First run two fresh diagnostic processes in succession. Each runs one warmup then 12 seven-forward replays. Use the fixed split, lock worker goroutines to OS threads and add thread CPU clocks as in the crossover. Count last finishes by executor worker ID and by range separately. Keep CPU and elapsed time per Gate/Up job, plus per-worker totals for the other parallel dispatches. Job count can vary per worker on the shared queue. Analyze worker IDs only within one process.
+
+For each step, count whether one worker is last on at least 14 of 28 Gate/Up calls. Compare occurrence for steps over 100 ms and the rest. Compare the last finisher with that of the previous layer within each step, by worker and range. Also report the CPU-heaviest job and mean CPU per job to distinguish uneven job counts and late starts. No slow samples means no conclusion about slow steps. Worker IDs do not identify physical cores.
+
+Then freeze a bounded uneven split using recent elapsed time per tile before ordinary measurements. Compare with archived fixed B and a matched equal split with the same feedback machinery. Run both launch directions with all six execution orders twice per direction, one warmup per arm and one same-arm pair per arm per direction. Compare the median of paired ratios for typical step, seven-forward total and maximum step. For further study require typical and total ratios at most 1.01, maximum at most 0.98, at least 16/24 maximum wins and improvement in both launch sets against both references. No extra steps over 100 ms. No merge.

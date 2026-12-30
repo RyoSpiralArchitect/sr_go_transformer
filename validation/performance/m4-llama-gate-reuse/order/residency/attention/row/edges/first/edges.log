@@ -1,0 +1,16 @@
+--- FAIL: TestLlamaRowEdges (0.74s)
+panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+
+goroutine 5 [running]:
+testing.tRunner.func1.2({0x10123c7a0, 0x76082bc3e18})
+	testing/testing.go:2123 +0x1a0
+testing.tRunner.func1()
+	testing/testing.go:2126 +0x2c8
+panic({0x10123c7a0?, 0x76082bc3e18?})
+	runtime/panic.go:859 +0x120
+github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith.TestLlamaRowEdges(0x7607dec0488)
+	github.com/RyoSpiralArchitect/sr_go_tranformer/cmd/monolith/row_edges_test.go:48 +0x33c8
+testing.tRunner(0x7607dec0488, 0x101266a50)
+	testing/testing.go:2193 +0xc4
+created by testing.(*T).Run in goroutine 1
+	testing/testing.go:2258 +0x3b8

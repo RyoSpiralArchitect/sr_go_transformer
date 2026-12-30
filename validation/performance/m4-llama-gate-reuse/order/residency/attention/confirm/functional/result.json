@@ -1,0 +1,164 @@
+{
+  "builds": {
+    "M": {
+      "revision": "8d8f0c73c9d7f6b7251e8a9d2bb642a24c1a3f04",
+      "go": "go version go1.27.1 darwin/arm64",
+      "runtime": "19a00896a5dfde157d5e593415f5ddc79a1df85980fba1dfb4547404ee7f5afd",
+      "executable": "09e742817fb503d1ec27f2d14c93b182bfb9c04b1ac098cd98d8948831ca4a4c",
+      "receipt": "shape 1023 4 1 0 0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410 5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096\nshape 1024 4 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60\nshape 2047 4 1 0 c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174 6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a\nshape 2048 4 1 0 be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891 61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa\nshape 1024 2 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60\nshape 1024 4 2 0 1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01\nresponse 1024 64 64 ed55b929e6eead958da4e2f15fb1669100fffd9b663597b607180fcf5f9eaf95\nPASS\n",
+      "result": {
+        "boundaries": [
+          {
+            "config": [
+              1023,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410",
+            "kv": "5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096"
+          },
+          {
+            "config": [
+              1024,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0",
+            "kv": "542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60"
+          },
+          {
+            "config": [
+              2047,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174",
+            "kv": "6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a"
+          },
+          {
+            "config": [
+              2048,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891",
+            "kv": "61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa"
+          },
+          {
+            "config": [
+              1024,
+              2,
+              1
+            ],
+            "scratch": 0,
+            "logits": "fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0",
+            "kv": "542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60"
+          },
+          {
+            "config": [
+              1024,
+              4,
+              2
+            ],
+            "scratch": 0,
+            "logits": "1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a",
+            "kv": "dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01"
+          }
+        ],
+        "response": {
+          "prompt": 1024,
+          "count": 64,
+          "distinct": 64,
+          "digest": "ed55b929e6eead958da4e2f15fb1669100fffd9b663597b607180fcf5f9eaf95"
+        }
+      }
+    },
+    "F": {
+      "revision": "509c08c4f57ee69bd3fd8df0539ebfcf2ef230a7",
+      "go": "go version go1.27.1 darwin/arm64",
+      "runtime": "9783bde6c26af78a155d87b67947ed8013ca58ccb5b91b97a309028a4d18de3c",
+      "executable": "d452367523fdd57fe99482b29e0298d46b0cb0d7252b7a07e1b88d37e228c356",
+      "receipt": "shape 1023 4 1 0 0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410 5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096\nshape 1024 4 1 131072 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60\nshape 2047 4 1 131072 c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174 6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a\nshape 2048 4 1 0 be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891 61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa\nshape 1024 2 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60\nshape 1024 4 2 0 1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01\nresponse 1024 64 64 ed55b929e6eead958da4e2f15fb1669100fffd9b663597b607180fcf5f9eaf95\nPASS\n",
+      "result": {
+        "boundaries": [
+          {
+            "config": [
+              1023,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410",
+            "kv": "5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096"
+          },
+          {
+            "config": [
+              1024,
+              4,
+              1
+            ],
+            "scratch": 131072,
+            "logits": "fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0",
+            "kv": "542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60"
+          },
+          {
+            "config": [
+              2047,
+              4,
+              1
+            ],
+            "scratch": 131072,
+            "logits": "c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174",
+            "kv": "6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a"
+          },
+          {
+            "config": [
+              2048,
+              4,
+              1
+            ],
+            "scratch": 0,
+            "logits": "be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891",
+            "kv": "61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa"
+          },
+          {
+            "config": [
+              1024,
+              2,
+              1
+            ],
+            "scratch": 0,
+            "logits": "fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0",
+            "kv": "542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60"
+          },
+          {
+            "config": [
+              1024,
+              4,
+              2
+            ],
+            "scratch": 0,
+            "logits": "1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a",
+            "kv": "dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01"
+          }
+        ],
+        "response": {
+          "prompt": 1024,
+          "count": 64,
+          "distinct": 64,
+          "digest": "ed55b929e6eead958da4e2f15fb1669100fffd9b663597b607180fcf5f9eaf95"
+        }
+      }
+    }
+  },
+  "inputs": {
+    "shape.go.txt": "0fd8e4c37fd815f061b89425e1c966bb2ccbcdc61ebacb17c3ea51f67460a453",
+    "check.py": "1f715cbc416f2162a9832b10d62be7eb1e104a211f8248f01ba201b39782cf6f",
+    "protocol.md": "783572f1ab277e56bb6edd1f0e03577d4da201f92fd7ab67e58489b224575772",
+    "../direct.py": "51224d14d29c4dd259a15e973058fdcfbbf6e4415df106144fa2c4c921e4af88"
+  }
+}
