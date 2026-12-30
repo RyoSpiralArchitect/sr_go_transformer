@@ -1,0 +1,28 @@
+Q8 pair follow-up on Linux, 2026-12-30. Independent of M4 and of the
+unchanged DP / PD Linux comparison. Freeze before any execution of V.
+A 64-token staggered pair spends its seven decoding ticks projecting two
+output rows instead of one when both prompts finish together. Isolate that
+cost on an Intel Core Ultra 9 285K with four pinned performance cores.
+
+Q8-mixed head only: signed 8-bit values, one FP32 scale per 64 columns,
+128256 outputs by 3072 features. Two input rows, 4 workers. Compare the
+existing linearQ8Into to a new four-output AVX2 dot that preserves the
+four scalar sums in each half, explicitly unfused on GOAMD64 v1 and v2.
+Use the same full matrix, input and destinations with exact independent
+output checks over all 256512 values at every measurement. Synthetic
+deterministic xorshift data, seed 42. Check 1 and 4 workers and one and two
+input rows. One conditioning pair, twelve rounds in repeated PV VP VP PV
+order in one process. Require at least 10% lower paired median elapsed and
+at least 9/12 pairs faster, every value bit-exact and guardrails satisfied.
+Check presence of AVX2 and the opt-in environment at startup. Test
+nonmatching shapes, unselected single rows, every block lane, extreme
+weights, order, scale contraction and output boundaries separately.
+
+Apply the same host guard as the Linux prompt experiment. A passing screen
+only motivates a separate normal binary experiment. Compare D with P plus V
+in fresh DP, PD waves using exactly the previous staggered schedule,
+before/after checks and acceptance thresholds. Change only the P binary
+and its MONOLITH_Q8_HEAD_AVX2=pair opt-in there. Do not mix the original
+D/P timing observations with the repeat. Preserve a miss on any condition.
+Assess the impact on the actual maximum token gap. No change to public
+defaults or claims about a different architecture based on this study.

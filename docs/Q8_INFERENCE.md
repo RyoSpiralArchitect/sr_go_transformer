@@ -86,6 +86,31 @@ calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.
 `HF_HUB_OFFLINE=1` works with verified cached snapshots in either format.
 
+## Linux amd64 paired vocabulary projection
+
+Set `MONOLITH_Q8_HEAD_AVX2=pair` before starting the process. This
+optional kernel handles exactly two selected logits rows with four kernel
+workers, a hidden width of 3,072 and a Q8 vocabulary matrix with 128,256
+rows. It applies to Q8 and Q4-mixed. A mixed tick with only one requested
+logit row still uses Go. The selector checks AVX2 and operating-system
+support for YMM state. It is compiled only for `GOAMD64=v1` and `v2`
+without `-tags=purego`. The two higher levels can fuse multiply-adds.
+Unsupported inputs and other settings keep the portable Q8 path.
+
+```sh
+HF_HUB_OFFLINE=1 MONOLITH_Q8_HEAD_AVX2=pair MONOLITH_Q4_FFN_AVX2=all+attention \
+  ./monolith infer local -path "$MODEL" -context 1152 \
+  -weight-format q4-mixed -weight-mib 8192 serve -kv-format f16 \
+  -threads 4 -kernel-workers 4 -max-batch 2 -kv-mib 256
+```
+
+Each half of a YMM register holds one input's four FP32 sums. Four output
+channels share the input loads and both inputs share weight conversion.
+The kernel adds no persistent storage. The [Intel comparison](../validation/performance/llama-pair-head-avx2)
+isolates the projection and seven decode steps. Its separate HTTP trial
+also enables [in-flight reuse](PREFIX_CACHE.md#in-flight-reuse) within one
+trust boundary. Prompt sharing is optional.
+
 ## Memory planning and larger models
 
 `check` and `inspect` report `weight_format`, `weight_bytes`,
