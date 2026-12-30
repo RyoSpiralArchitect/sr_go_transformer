@@ -8163,8 +8163,8 @@ func (w *decodeWorkspace) floatBytes() int64 {
 // joins every lane before changing KV or reusing scratch. A fixed executor
 // reuses its workers. Rounding to KV pages avoids per-token reallocation.
 type inferenceAttentionPlan struct {
-	lanes, stride, work int
-	sharedKV            bool
+	lanes, stride, work  int
+	sharedKV, threeHeads bool
 }
 
 func planInferenceAttention(e *kernelExecutor, c Config, rows, maxPos int) inferenceAttentionPlan {
@@ -8212,6 +8212,10 @@ func (w *decodeWorkspace) attend(e *kernelExecutor, c Config, layer, rows int, p
 }
 
 func attentionRange(job *attentionKernel, lo, hi int) {
+	if job.plan.threeHeads {
+		attentionThreeRange(job, lo, hi)
+		return
+	}
 	if job.plan.sharedKV {
 		if job.group == 7 {
 			attentionSevenKVRange(job, lo, hi)
@@ -8256,6 +8260,88 @@ type attentionScoreGroup interface{ [3][]float32 | [4][]float32 }
 
 // The Darwin arm64 kernel adds a value page to three or four 64-wide heads.
 var attentionSevenValuePage func(values *uint16, strideBytes, rows int, out, s0, s1, s2, s3 *float32)
+
+// On the measured FP16 path a group of three queries shares its keys
+// and values. Each worker keeps one score vector and borrows two from
+// the as-yet unwritten logits, under planSharedKVAttention's capacity check.
+var attentionThreeKeyPage func(keys *uint16, strideBytes, rows int, q, s0, s1, s2 *float32, scale float32)
+var attentionThreeValuePage func(values *uint16, strideBytes, rows int, out, s0, s1, s2 *float32)
+
+// Select the tested Llama geometry only on the automatic Q4 path.
+// Other formats and explicit kernel settings keep the existing planner.
+func (m *Model) nativeThreeAttention(format string) bool {
+	c := m.Config
+	return attentionThreeKeyPage != nil && attentionThreeValuePage != nil && q4AutoProjections &&
+		format == "f16" && c.Dim == 3072 && c.Hidden == 8192 && c.Heads == 24 && c.KVHeads == 8 &&
+		m.Position == nil && len(m.Blocks) > 0 && m.Blocks[0].Q != nil &&
+		fourOutputAttentionWeight(m.Blocks[0].Q, 3072)
+}
+
+func attentionThreeRange(job *attentionKernel, lo, hi int) {
+	w, plan := job.w, job.plan
+	groups := job.heads / 3
+	tasks := job.rows * groups
+	const width = 3 * sharedKVHeadDim
+	for lane := lo; lane < hi; lane++ {
+		begin, end := tasks*lane/plan.lanes, tasks*(lane+1)/plan.lanes
+		for task := begin; task < end; task++ {
+			// Walk all rows for one KV head before advancing to the next head.
+			head, row := task/job.rows, task%job.rows
+			length := w.positions[row] + 1
+			q := row*job.dim + head*width
+			a, b := lane*plan.stride, 2*lane*plan.stride
+			attendThree(w.Q[q:q+width], w.A[q:q+width], w.Scores[a:a+length],
+				w.Logits[b:b+length], w.Logits[b+plan.stride:b+plan.stride+length],
+				w.rowCaches[row], job.layer, head)
+		}
+	}
+}
+
+func attendThree(q, out, s0, s1, s2 []float32, cache *KVCache, layer, head int) {
+	const hd = sharedKVHeadDim
+	// Check the complete slices before handing raw pointers to assembly.
+	_ = q[3*hd-1]
+	_ = out[3*hd-1]
+	_ = s1[len(s0)-1]
+	_ = s2[len(s0)-1]
+	stride := cache.Model.Config.KVDim()
+	base := layer*2*pageTokens*stride + head*hd
+	length := len(s0)
+	pages := cache.Pages[:(length+pageTokens-1)/pageTokens]
+	scale := float32(1 / math.Sqrt(hd))
+	for pageIndex, page := range pages {
+		start := pageIndex * pageTokens
+		rows := min(pageTokens, length-start)
+		keys := page.F16[base:]
+		_ = keys[(rows-1)*stride+hd-1]
+		if rows >= 8 {
+			attentionThreeKeyPage(&keys[0], 2*stride, rows, &q[0], &s0[start], &s1[start], &s2[start], scale)
+		}
+		// Only the last page may end inside a group of eight positions.
+		for r := rows &^ 7; r < rows; r++ {
+			k := (*[hd]uint16)(keys[r*stride:])
+			var d0, d1, d2 float32
+			for j, h := range k {
+				v := fromF16(h)
+				d0 += q[j] * v
+				d1 += q[j+hd] * v
+				d2 += q[j+2*hd] * v
+			}
+			s0[start+r], s1[start+r], s2[start+r] = d0*scale, d1*scale, d2*scale
+		}
+	}
+	attentionProbabilities(s0)
+	attentionProbabilities(s1)
+	attentionProbabilities(s2)
+	clear(out)
+	for pageIndex, page := range pages {
+		start := pageIndex * pageTokens
+		rows := min(pageTokens, length-start)
+		values := page.F16[base+pageTokens*stride:]
+		_ = values[(rows-1)*stride+hd-1]
+		attentionThreeValuePage(&values[0], 2*stride, rows, &out[0], &s0[start], &s1[start], &s2[start])
+	}
+}
 
 // Each instantiation has a fixed storage width. The size comparison lets
 // the compiler select the conversion without a type switch in the dot loop.
@@ -8806,11 +8892,13 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	nativeThree := m.nativeThreeAttention(caches[0].format)
 	attention := planInferenceAttention(executor, c, n, maxPos)
-	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && n == sessions && minPos >= 1024 {
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" && (nativeThree || n == sessions && minPos >= 1024) {
 		switch c.Dim / c.Heads {
 		case sharedKVHeadDim:
 			attention = planSharedKVAttention(attention, c, caches[0].format, n, sessions*c.Vocab, upElements)
+			attention.threeHeads = attention.sharedKV && nativeThree
 		case 64:
 			// Three extra score vectors per lane borrow the as-yet unwritten logits.
 			attention.sharedKV = c.Heads == 14 && c.KVHeads == 2 && caches[0].format == "f16" &&
