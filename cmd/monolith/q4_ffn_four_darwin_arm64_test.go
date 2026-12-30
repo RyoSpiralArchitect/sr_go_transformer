@@ -103,7 +103,8 @@ func checkFourOutputFFN(t *testing.T, cols, rows int) {
 		{four, 2, 2, 1, true, int64(rows / 4)},
 		{four, 2, 1, 1, true, 0},
 		{four, 1, 1, 1, true, 0},
-		{four, 3, 2, 1, true, 0},
+		// A three-row prompt ends in one native pair and one single row.
+		{four, 3, 2, 1, true, int64(rows / 4)},
 		{one, 2, 2, 1, true, 0},
 		{nil, 2, 2, 1, true, 0},
 		{four, 2, 2, 1, false, 0},
@@ -117,7 +118,9 @@ func checkFourOutputFFN(t *testing.T, cols, rows int) {
 		if n := calls.Load(); n != tc.calls {
 			t.Fatalf("rows=%d sessions=%d calls=%d want %d", tc.n, tc.sessions, n, tc.calls)
 		}
-		linearIntoWithExecutor(tc.e, want, x, w, tc.n)
+		plain := *w
+		plain.q4Native = false
+		linearIntoWithExecutor(tc.e, want, x, &plain, tc.n)
 		for j, v := range want[:tc.n*rows] {
 			if math.Float32bits(got[j]) != math.Float32bits(v) {
 				t.Fatalf("rows=%d sessions=%d output %d", tc.n, tc.sessions, j)

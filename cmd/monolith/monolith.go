@@ -3865,6 +3865,17 @@ var q4NativeAttention bool
 // Limit automatic Darwin selection to large, block-aligned layer projections.
 var q4AutoProjections bool
 
+// Automatic Darwin builds can share each pair of Q4 weight rows across
+// eight inputs. Other builds keep the four-row Go task layout.
+// Pass the small descriptor by value so even inline jobs stay on the stack.
+var q4PromptRange func(job fp32Kernel, lo, hi int)
+
+func useQ4Prompt(w *Param, n int) bool {
+	return n > 2 && q4PromptRange != nil && w.q4Native &&
+		((w.Cols == 3072 && (w.Rows == 8192 || w.Rows == 3072 || w.Rows == 1024)) ||
+			(w.Cols == 8192 && w.Rows == 3072))
+}
+
 // Expanded Linux FMA builds match each row to its single-row projection even
 // when the compiler contracts different scalar expressions across batch shapes.
 var q4MatchSingleRows bool
@@ -4585,7 +4596,8 @@ func linearQ8WideInto(e *kernelExecutor, y, x []float32, w *Param, n int) {
 func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 	in, out := w.Cols, w.Rows
 	input := x[:n*in]
-	if q4AutoProjections && w.q4Native && n <= 2 {
+	prompt := useQ4Prompt(w, n)
+	if q4AutoProjections && w.q4Native && (n <= 2 || prompt) {
 		if !quantizedNarrowInputsFit(input) {
 			// Use the original row-specific overflow and NaN handling without
 			// changing a matrix shared by engines or other sessions.
@@ -4599,7 +4611,11 @@ func linearQ4Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 		return
 	}
 
-	tasks, work := ((n+3)/4)*((out+31)/32), n*in*out
+	panels := (n + 3) / 4
+	if prompt {
+		panels = (n + 7) / 8
+	}
+	tasks, work := panels*((out+31)/32), n*in*out
 	if e == nil {
 		parallel(tasks, work, func(lo, hi int) {
 			job := fp32Kernel{x: x, y: y, w: w, n: n}
@@ -4653,6 +4669,10 @@ func q4FFNFourRange(job *fp32Kernel, lo, hi int) {
 }
 
 func linearQ4Range(job *fp32Kernel, lo, hi int) {
+	if useQ4Prompt(job.w, job.n) {
+		q4PromptRange(*job, lo, hi)
+		return
+	}
 	if q4MatchSingleRows && job.n > 1 {
 		pairs := job.w.q4Native && job.w.Cols%64 == 0 && job.w.Rows%4 == 0
 		if job.n == 2 && pairs {
