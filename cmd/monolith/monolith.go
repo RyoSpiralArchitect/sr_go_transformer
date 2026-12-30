@@ -3769,13 +3769,14 @@ func parallel(n, work int, fn func(lo, hi int)) {
 // close must have a single caller,
 // and callbacks must not recursively dispatch work through this executor.
 type kernelExecutor struct {
-	workers   int
-	jobs      chan kernelJob
-	completed chan struct{}
-	lifetime  sync.WaitGroup
-	linear    fp32Kernel
-	linearFn  func(lo, hi int)
-	q4Fn      func(lo, hi int)
+	workers       int
+	pairedPrefill bool // Only the engine actor can opt into a mixed output head.
+	jobs          chan kernelJob
+	completed     chan struct{}
+	lifetime      sync.WaitGroup
+	linear        fp32Kernel
+	linearFn      func(lo, hi int)
+	q4Fn          func(lo, hi int)
 }
 
 type fp32Kernel struct {
@@ -4253,6 +4254,15 @@ func linearFP32Range(job *fp32Kernel, lo, hi int) {
 // Darwin arm64 registers its Q8 vocabulary kernel at startup. Keep the
 // portable path for other projections, small heads, partial blocks and batches.
 var q8NativeHead func(*kernelExecutor, []float32, []float32, *Param, int)
+
+// An optional one-row projection while the other session still fills its KV.
+var q8MixedHead func(*kernelExecutor, []float32, []float32, *Param, int)
+
+func useMixedQ8Head(e *kernelExecutor, w *Param, x []float32, rows, sessions, heads int) bool {
+	return heads == 1 && sessions == 2 && rows == 2 && q8MixedHead != nil &&
+		e != nil && e.pairedPrefill && e.workers == 4 && w.Q8 != nil && w.Rows == 128256 && w.Cols == 3072 &&
+		quantizedNarrowInputsFit(x[:w.Cols])
+}
 
 func linearHeadInto(e *kernelExecutor, y, x []float32, head *Param, rows int) {
 	if q8NativeHead != nil && head.Q8 != nil && (rows == 1 || rows == 2) &&
@@ -9063,7 +9073,13 @@ func (m *Model) prefillSelected(ctx context.Context, caches []*KVCache, chunks [
 		if m.output != nil {
 			head = m.output
 		}
-		linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
+		// Only one session wants logits on a mixed two-row tick. The other
+		// row continues its prompt. Preserve the single-session path.
+		if useMixedQ8Head(executor, head, w.N, n, sessions, heads) {
+			q8MixedHead(executor, w.Logits[:c.Vocab], w.N[:d], head, heads)
+		} else {
+			linearHeadInto(executor, w.Logits[:heads*c.Vocab], w.N[:heads*d], head, heads)
+		}
 	}
 	// Expand backwards: each compact source index is <= its destination index.
 	// Clearing unused rows also prevents a later caller from seeing stale logits.
@@ -10874,9 +10890,31 @@ func (e *Engine) alignPrompts(lead, next *engineSession) bool {
 	return true
 }
 
+// Called only for a pair with equal committed histories. A long final
+// chunk can still share all but its last ID. Leave one row per prompt
+// for the next tick so logits and sampling stay independent. Avoid the
+// extra forward on short tails and never split an existing decode tick.
+func sharedPromptRows(a, b []int, finalA, finalB bool) int {
+	n := len(a)
+	if n != len(b) || finalA != finalB {
+		return 0
+	}
+	if finalA {
+		if n < 16 {
+			return 0
+		}
+		n--
+	}
+	if !slices.Equal(a[:n], b[:n]) {
+		return 0
+	}
+	return n
+}
+
 func (e *Engine) run() {
 	defer close(e.done)
 	executor := newKernelExecutor(e.Config.KernelWorkers)
+	executor.pairedPrefill = e.Config.CoalescePrefill
 	var workspace decodeWorkspace
 	if executor.workers > 1 {
 		e.stats.KernelWorkers.Store(int64(executor.workers))
@@ -11061,10 +11099,16 @@ func (e *Engine) run() {
 		// tokens have different histories. Never coalesce a logit or decode row.
 		work := n
 		if paired {
-			paired = !wantLogits[0] && !wantLogits[1] && slices.Equal(chunks[0], chunks[1])
+			shared := sharedPromptRows(chunks[0], chunks[1], wantLogits[0], wantLogits[1])
+			paired = shared > 0
 			if paired {
 				work = 1
-				total -= counts[1]
+				total = shared
+				for i := range sessions {
+					counts[i] = shared
+					chunks[i] = chunks[i][:shared]
+					wantLogits[i] = false
+				}
 			}
 		}
 		tick := e.stats.Ticks.Load() + 1
@@ -12695,7 +12739,7 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 	memory := f.Int64("kv-mib", 256, "hard KV page budget in MiB")
 	prefixMemory := f.Int64("prefix-cache-mib", 0, "immutable prefix cache allowance within -kv-mib; 0 disables")
 	prefixTail := f.Bool("prefix-cache-tail", false, "reuse matching tokens within a partial KV page; requires -prefix-cache-mib")
-	coalesce := f.Bool("coalesce-prefill", false, "reuse exact in-flight prompt chunks between two active requests in a trusted server")
+	coalesce := f.Bool("coalesce-prefill", false, "reuse aligned prompt rows and optimize mixed two-request batches in a trusted server")
 	tracePath := f.String("trace", "", "new Go execution trace file for this serve invocation (process-wide)")
 	workers := f.Int("kernel-workers", 0, "reusable compute workers per engine (1..256); 0 captures min(threads,256), 1 runs inline")
 	threads := threadFlag(f)
