@@ -135,6 +135,12 @@ For completed requests, add these to computed input rows and restored
 prefix rows to recover logical prompt usage. The peak tick count covers
 rows sent to the model. Prefix hit counts refer only to retained snapshots.
 
+The [Llama 3B experiment](../validation/performance/llama-inflight-prefill)
+reduced time to the second request's first token in all 12 matched M4
+pairs. With unrelated prompts, the median paired ratio for the leader's
+largest inter-token gap was 1.107, above the 1.10 limit. This remains an
+experimental option. The study also records the extra live KV pages.
+
 ## Validation
 
 Race-enabled tests check exact logits, KV rows and completions, divergent tails,

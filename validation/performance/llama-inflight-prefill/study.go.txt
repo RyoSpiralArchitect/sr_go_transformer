@@ -1,0 +1,139 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Paired observation plan. The order field records the admission order,
+// separately from the order in which the first token of each stream arrives.
+type studyCase struct {
+	Group  string
+	Round  int
+	Arm    string
+	Order  string
+	Length int
+	Delay  int
+	Chunk  int
+	Limit  int
+}
+type studyReceipt struct {
+	Case   studyCase
+	Times  [2][]int64
+	IDs    [2]string
+	Text   [2]string
+	Reason [2]string
+	Prompt [2]string
+	Chunks [][2]int
+	Stats  EngineStats
+}
+
+func TestConcurrentStudy(t *testing.T) {
+	dir := os.Getenv("CONCURRENT_INPUT")
+	var plan []studyCase
+	b, err := os.ReadFile(os.Getenv("CONCURRENT_PLAN"))
+	checkGate(err)
+	checkGate(json.Unmarshal(b, &plan))
+	if len(plan) == 0 {
+		t.Fatal("empty schedule")
+	}
+	m, tok, _ := gateLoad(t)
+	one := func(p studyCase) {
+		t.Helper()
+		if len(p.Order) < 1 || len(p.Order) > 2 || p.Delay < 0 || p.Delay > 1 || p.Limit <= 0 || p.Length+p.Limit > m.Config.Context || p.Delay >= len(p.Order) {
+			t.Fatal("bad case")
+		}
+		runtime.GC()
+		pages := 2 * ((p.Length + p.Limit + pageTokens - 1) / pageTokens)
+		c := EngineConfig{MaxBatch: 2, Queue: 4, CacheBytes: int64(pages) * 3670016, StreamBuffer: 64, PrefillChunk: p.Chunk, MixedPrefillChunk: 1, TokenBudget: 64, KernelWorkers: 4}
+		selectStudy(p, &c)
+		e, err := newEngine(m, tok, c)
+		checkGate(err)
+		e.studyDelay = p.Delay
+		s := defaultSampling()
+		s.Temperature, s.RepeatPenalty, s.MaxTokens, s.Seed = 0, 1, p.Limit, 1
+		result := studyReceipt{Case: p}
+		var streams [2]*CompletionStream
+		var events [2]<-chan TokenEvent
+		for i, letter := range p.Order {
+			prompt, err := os.ReadFile(filepath.Join(dir, string(letter)+strconv.Itoa(p.Length)+".txt"))
+			checkGate(err)
+			streams[i], err = e.Stream(context.Background(), string(prompt), s)
+			checkGate(err)
+			ids := streams[i].request.IDs
+			if len(ids) != p.Length {
+				t.Fatalf("prompt length %d", len(ids))
+			}
+			result.Prompt[i] = gateSHA(ids)
+			events[i] = streams[i].Events
+		}
+		if len(e.queue) != len(p.Order) || len(e.admission) != len(p.Order) {
+			t.Fatal("missing staged requests")
+		}
+		var ids [2][]int
+		var pieces [2]strings.Builder
+		start := time.Now()
+		go e.run()
+		defer e.Close()
+		for events[0] != nil || events[1] != nil {
+			i := 0
+			var event TokenEvent
+			var ok bool
+			select {
+			case event, ok = <-events[0]:
+			case event, ok = <-events[1]:
+				i = 1
+			}
+			stamp := time.Since(start).Nanoseconds()
+			if !ok {
+				events[i] = nil
+				continue
+			}
+			result.Times[i] = append(result.Times[i], stamp)
+			ids[i] = append(ids[i], event.TokenID)
+			pieces[i].WriteString(event.Text)
+		}
+		generated := 0
+		for i, stream := range streams[:len(p.Order)] {
+			z, err := stream.Wait()
+			checkGate(err)
+			<-stream.Released()
+			if len(ids[i]) == 0 || len(ids[i]) > p.Limit || !slices.Equal(z.TokenIDs, ids[i]) ||
+				z.Text != pieces[i].String() || z.PromptTokens != p.Length || z.CompletionTokens != len(ids[i]) ||
+				(z.FinishReason != "eos" && (z.FinishReason != "length" || len(ids[i]) != p.Limit)) {
+				t.Fatal("stream and terminal result differ")
+			}
+			result.IDs[i] = gateSHA(ids[i])
+			result.Text[i] = fmt.Sprintf("%x", sha256.Sum256([]byte(z.Text)))
+			result.Reason[i] = z.FinishReason
+			generated += len(ids[i])
+		}
+		st := e.Stats()
+		result.Stats = st
+		result.Chunks = e.studyRows[:e.studyTick]
+		gatePrint(result)
+		n := int64(len(p.Order))
+		if st.Ticks != int64(e.studyTick) || st.GeneratedTokens != int64(generated) ||
+			st.Completed != n || st.Submitted != n || st.Released != n || st.Canceled != 0 || st.Failed != 0 ||
+			st.Rejected != 0 || st.Active != 0 || st.KVReservedBytes != 0 || st.KVAllocatedBytes > c.CacheBytes ||
+			st.Queue != 0 || st.AdmissionUsed != 0 || st.Computing != 0 || st.SlowConsumers != 0 || st.KernelWorkers != 4 {
+			t.Fatal("unexpected lifetime or budget")
+		}
+	}
+	for _, p := range plan {
+		one(p)
+	}
+}

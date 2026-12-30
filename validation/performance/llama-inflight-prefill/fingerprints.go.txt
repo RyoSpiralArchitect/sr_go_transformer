@@ -1,0 +1,24 @@
+package main
+import (
+ "crypto/sha256"
+ "fmt"
+)
+func selectStudy(p studyCase,c *EngineConfig) {
+ if p.Arm!="ARM"{panic("unexpected trial")}
+ FLAG
+}
+type studyFingerprints struct{
+ Logits []string
+ KV string
+ End int
+}
+func (p *studyFingerprints)add(c *KVCache,logits []float32,max int) {
+ if len(logits)!=128256||c.Pos<=0 {panic("unexpected width or position")}
+ p.Logits=append(p.Logits,floatDigest(logits))
+ if len(p.Logits)==max {
+  h:=sha256.New()
+  hashGateKV(h,c,0)
+  p.KV=fmt.Sprintf("%x",h.Sum(nil))
+  p.End=c.Pos
+ }
+}
