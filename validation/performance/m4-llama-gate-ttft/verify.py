@@ -353,7 +353,7 @@ def verify_exclusions(data, seen):
         require(len(host) == 1 and host[0]["available"] < 56, "unexplained deferral in " + name)
 
 
-def verify_decision(decision):
+def verify_decision(decision, *, publication=False):
     stages = decision["stages"]
     misses = [stage + ":" + key for stage in STAGES
               for key, cell in stages[stage].items() if not cell["passed"]]
@@ -361,6 +361,8 @@ def verify_decision(decision):
             and sorted(decision["missing_criteria"]) == sorted(misses)
             and decision["status"] == ("candidate" if misses else "passed"),
             "inconsistent decision")
+    if publication:
+        require(not misses, "publication requires all timing checks to pass: " + ", ".join(misses))
 
 
 def main():
@@ -406,7 +408,7 @@ def main():
                     separated = sum(r["separate"] for r in rows)
                     print(f"  {arm} median first-token skew {skew:.3f} ms, "
                           f"disjoint arrivals {separated}/{len(rows)}")
-    verify_decision(decision)
+    verify_decision(decision, publication=sys.argv[1:] == ["HEAD"])
     verify_exclusions(data, seen)
     for key, ms in cohort_times(data, seen).items():
         print(f"Prequeued {key}, later first token {ms:.3f} ms")

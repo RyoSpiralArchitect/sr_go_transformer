@@ -208,7 +208,7 @@ Set `MONOLITH_Q4_FFN_NEON` before starting the CLI or server to choose a mode.
 
 | Setting | Q4 attention | Gated Q4 FFN | GPT-2 Q4 MLP |
 | --- | --- | --- | --- |
-| Unset (automatic) | One or two rows, plus selected prompt shapes | One or two rows, plus selected prompt shapes | One or two rows |
+| Unset (automatic) | One or two rows, plus selected prompt shapes | One or two rows, plus selected prompt shapes | One or two rows, plus selected prompt shapes |
 | `0` | Go | Go | Go |
 | `1` | Go | Two rows | Go |
 | `all` | Go | One or two rows | Go |
@@ -224,8 +224,11 @@ selection. Automatic Q4 selection requires the usual fused multiply-add behavior
 
 #### Llama prompt processing and first-token latency
 
-For three or more input rows, automatic dispatch also recognizes these Q4
-layer shapes (input → output) in the Llama 3.2 3B decoder.
+With three or more input rows, automatic Q4 projection dispatch uses the
+matrix dimensions. The table shows where the eligible shapes occur in
+Llama 3.2 3B. Other models can use the same kernels for matching layer
+projections. For example, GPT-2 with `n_embd=3072` and `n_inner=8192`
+matches both MLP shapes.
 
 | Projection | Shape |
 | --- | --- |

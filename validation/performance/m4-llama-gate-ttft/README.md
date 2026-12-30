@@ -151,8 +151,8 @@ three seconds, with a final sample after shutdown.
 
 Across the HTTP and supplementary measurements, six attempts failed a
 power check, two crossed the available-memory limit and one registered
-new swapouts. Another run was deferred before launching a server because
-the initial memory check failed. The machine also fell below the disk
+new swapouts. One server launch was deferred at 54% available memory,
+below the 56% start threshold. The machine also fell below the disk
 floor once during preparation, before a timed run. Each failed host check
 invalidated the entire attempt. All reported pairs came from complete
 runs. The archive retains the observations from the excluded attempts.
@@ -319,10 +319,11 @@ criteria above.
 - The 64-token series uses the default 16-row chunk with caching disabled.
   Each fresh process does one conditioning request followed by four pairs
   per concurrency. All conditioning records remain in the archive.
-- AC power, at least 4 GiB free disk, at least 42% reported available
-  memory and no new swapouts were checked during timing. This is a shared
-  machine. The comparison retains slow requests, admission skew and changes
-  in tick count. Small sample counts support a local decision only.
+- Starting a run required at least 56% reported available memory. During
+  the run the floor was 42%. Every sample also required AC power, at least
+  4 GiB free disk and no new swapouts since the first sample. This is a
+  shared machine. The comparison retains slow requests, admission skew and
+  changes in tick count. Small sample counts support a local decision only.
 
 ## Verify the archived results
 
@@ -337,8 +338,10 @@ python3 -B -S "$study/verify.py"
 python3 -B -S -m unittest discover -s "$study"
 ```
 
-Use `verify.py HEAD` to check the publication commit, or
-`verify.py --check-source` to check a local source tree against the selected
+An archived experiment may record missed criteria with `status=candidate`.
+For publication, `verify.py HEAD` requires all 24 timing checks to pass
+and verifies that the committed runtime matches the selected build.
+Use `verify.py --check-source` to compare a local source tree with that
 build. Later runtime changes can legitimately differ from this snapshot.
 
 [Measurements](measurements.json.gz) is a compressed JSON object. The

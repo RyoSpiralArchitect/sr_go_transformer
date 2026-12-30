@@ -3,11 +3,16 @@
 """Contract tests for the pinned M4 first-token study. No model or network."""
 
 import copy
+import gzip
+import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 import verify as v
 
@@ -74,6 +79,34 @@ class ReceiptTests(unittest.TestCase):
     def test_verify(self):
         subprocess.run([sys.executable, "-B", "-S", str(v.HERE / "verify.py")],
                        check=True, stdout=subprocess.PIPE)
+
+    def test_candidate_can_be_archived_but_not_published(self):
+        data = copy.deepcopy(self.data)
+        decision = copy.deepcopy(self.decision)
+        request = next(r for r in data["waves"]["longBK0"]["obs"]
+                       if r.get("arm") == "K" and "streams" in r)
+        for stream in request["streams"]:
+            stream["times"] = [t * 10 for t in stream["times"]]
+            stream["end"] *= 10
+        decision["stages"]["BK"] = v.assess("BK", v.compare(data, "BK", {}))
+        decision["missing_criteria"] = ["BK:cold-1024-x2"]
+        decision["status"] = "candidate"
+        # Reseal the copy so publication must check the actual timing decision.
+        with tempfile.TemporaryDirectory() as name:
+            study = v.Path(name) / "validation" / "performance" / v.HERE.name
+            shutil.copytree(v.HERE, study)
+            archive = study / "measurements.json.gz"
+            archive.write_bytes(gzip.compress(json.dumps(data).encode()))
+            decision["sha256"][archive.name] = v.sha256(archive.read_bytes()).hexdigest()
+            (study / "decision.json").write_text(json.dumps(decision))
+            sources = data["builds"]["K"]["source"]
+            with patch.object(v, "HERE", study), redirect_stdout(io.StringIO()):
+                with patch.object(sys, "argv", ["verify.py"]):
+                    v.main()
+                with patch.object(sys, "argv", ["verify.py", "HEAD"]), \
+                        patch.object(v, "committed_sources", return_value=sources):
+                    with self.assertRaisesRegex(ValueError, "publication requires"):
+                        v.main()
 
     def test_bad_revision(self):
         decision = copy.deepcopy(self.decision)
