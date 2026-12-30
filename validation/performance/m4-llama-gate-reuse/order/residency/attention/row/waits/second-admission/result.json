@@ -1,0 +1,27 @@
+{
+  "preflight": {
+    "free_percent": 69,
+    "swapouts": 2526653
+  },
+  "before_load": {
+    "free_percent": 53,
+    "swapouts": 2526653
+  },
+  "after_load": {
+    "free_percent": 55,
+    "swapouts": 2799605
+  },
+  "swapout_delta": 272952,
+  "replays": 0,
+  "files": {
+    "Z.json": "0c1875aec4a0b73b2c6dea62edb5bcc5eeb2b97b94498e0489b9fa6bb8e85632",
+    "N.json": "7282daf58252b16a89d6ed3a8164e1ea09eef7a2f16bd7f196711df6408c9a7f",
+    "settle.jsonl": "042425bc92b663c3057e12ff20cdff1187a797f3045a25a88148e62ab3cf0bc2",
+    "journal.jsonl.gz": "7071bc0ba52756e3a0bb142579d0e4c1a386b3cf85de42cf6ebaa2beaf7e8558"
+  },
+  "load_order": "ZN",
+  "free_mib": [
+    4417,
+    290
+  ]
+}

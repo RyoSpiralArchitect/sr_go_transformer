@@ -1,0 +1,11 @@
+// A lane owns the same contiguous range in both rows and projections.
+// Preserve the division and float32 conversion in the ordinary decoder.
+func (w *decodeWorkspace) activateDualRange(lo, hi int) {
+	for row := 0; row < 2; row++ {
+		first, end := row*8192+lo*2048, row*8192+hi*2048
+		gate, up := w.G[first:end], w.U[first:end]
+		for i, v := range gate {
+			gate[i] = float32(float64(v)/(1+math.Exp(-float64(v)))) * up[i]
+		}
+	}
+}

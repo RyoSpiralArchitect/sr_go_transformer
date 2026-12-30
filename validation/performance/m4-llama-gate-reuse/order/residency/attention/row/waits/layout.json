@@ -1,0 +1,279 @@
+{
+  "binaries": {
+    "Z": "94b2dc7ec2e3efccef6b536ba4c2b2a13cf0af042e67a2817cd3046fa2d59360",
+    "N": "0270920e545ce6f703728bcb503b5ceb40e3f3656c37e3eaf54d0914c650658b"
+  },
+  "symbols": {
+    "(*Model).prefillSelected": {
+      "Z": {
+        "symbol_bytes": 10752,
+        "zeros": 2,
+        "nops": 4,
+        "mnemonics": 2682,
+        "mnemonic_sha256": "5c8488f9ac4ab59f47dbfebf61ad0188c7c746acb9382f560a84742e9efce4dd"
+      },
+      "N": {
+        "symbol_bytes": 11424,
+        "zeros": 2,
+        "nops": 4,
+        "mnemonics": 2850,
+        "mnemonic_sha256": "6ceda6f4dd205e1fb33adca6f43a432a6ddea7c0218378f9a2d88759929ed8a9"
+      },
+      "same_words": false,
+      "removed": {
+        "BLT": 1
+      },
+      "added": {
+        "MOVD": 48,
+        "CMP": 19,
+        "BLS": 2,
+        "STP": 1,
+        "ADD": 5,
+        "MOVB": 2,
+        "CBZ": 2,
+        "BGT": 1,
+        "ORR": 2,
+        "CALL": 5,
+        "LDP": 6,
+        "CBNZ": 4,
+        "JMP": 20,
+        "BNE": 11,
+        "MOVBU": 8,
+        "MOVHU": 2,
+        "CMPW": 5,
+        "TBZ": 10,
+        "BGE": 3,
+        "CSET": 4,
+        "BCS": 2,
+        "MOVK": 2,
+        "AND": 1,
+        "MADD": 2,
+        "FMOVS": 2
+      }
+    },
+    "(*kernelExecutor).run": {
+      "Z": {
+        "symbol_bytes": 224,
+        "zeros": 1,
+        "nops": 0,
+        "mnemonics": 55,
+        "mnemonic_sha256": "e656805aabfa837d659fafeb4ef615ab4d54c78f07fdfac2d05fa9c4cc2b13d5"
+      },
+      "N": {
+        "symbol_bytes": 224,
+        "zeros": 1,
+        "nops": 0,
+        "mnemonics": 55,
+        "mnemonic_sha256": "e656805aabfa837d659fafeb4ef615ab4d54c78f07fdfac2d05fa9c4cc2b13d5"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "(*kernelExecutor).parallel": {
+      "Z": {
+        "symbol_bytes": 288,
+        "zeros": 0,
+        "nops": 0,
+        "mnemonics": 72,
+        "mnemonic_sha256": "0060127438a93e17eba59dab1ce9ce93891f41af625aaec0841574b02409b1b1"
+      },
+      "N": {
+        "symbol_bytes": 288,
+        "zeros": 0,
+        "nops": 0,
+        "mnemonics": 72,
+        "mnemonic_sha256": "0060127438a93e17eba59dab1ce9ce93891f41af625aaec0841574b02409b1b1"
+      },
+      "same_words": true,
+      "removed": {},
+      "added": {}
+    },
+    "(*kernelExecutor).parallelDenseOrFourOutput": {
+      "Z": {
+        "symbol_bytes": 368,
+        "zeros": 2,
+        "nops": 0,
+        "mnemonics": 90,
+        "mnemonic_sha256": "6ecaebad80245a0a90b78d497cf4ce4f0e6bd0b21495550a83e953b1a66d4b45"
+      },
+      "N": {
+        "symbol_bytes": 368,
+        "zeros": 2,
+        "nops": 0,
+        "mnemonics": 90,
+        "mnemonic_sha256": "6ecaebad80245a0a90b78d497cf4ce4f0e6bd0b21495550a83e953b1a66d4b45"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "(*kernelExecutor).parallelDenseOrFourOutput.func1": {
+      "Z": {
+        "symbol_bytes": 128,
+        "zeros": 1,
+        "nops": 0,
+        "mnemonics": 31,
+        "mnemonic_sha256": "72d6d912cd8b87e1144ab1a975f8ebc3287ef967f9a9337d5ecadeca5c807b9f"
+      },
+      "N": {
+        "symbol_bytes": 128,
+        "zeros": 1,
+        "nops": 0,
+        "mnemonics": 31,
+        "mnemonic_sha256": "72d6d912cd8b87e1144ab1a975f8ebc3287ef967f9a9337d5ecadeca5c807b9f"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "(*decodeWorkspace).projectAndAttendRow": {
+      "Z": {
+        "symbol_bytes": 1056,
+        "zeros": 2,
+        "nops": 2,
+        "mnemonics": 260,
+        "mnemonic_sha256": "52b33ebf5d61d6688cb5153f3c452abf3783c4c39f84483b34c4dfa3766a548d"
+      },
+      "N": {
+        "symbol_bytes": 1056,
+        "zeros": 2,
+        "nops": 2,
+        "mnemonics": 260,
+        "mnemonic_sha256": "52b33ebf5d61d6688cb5153f3c452abf3783c4c39f84483b34c4dfa3766a548d"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "(*decodeWorkspace).projectAndAttendRowRange": {
+      "Z": {
+        "symbol_bytes": 512,
+        "zeros": 2,
+        "nops": 1,
+        "mnemonics": 125,
+        "mnemonic_sha256": "930e63463378ff888f584a1e0ed4be9491d082d54b52c740754cc3d62b02499d"
+      },
+      "N": {
+        "symbol_bytes": 512,
+        "zeros": 2,
+        "nops": 1,
+        "mnemonics": 125,
+        "mnemonic_sha256": "930e63463378ff888f584a1e0ed4be9491d082d54b52c740754cc3d62b02499d"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "(*decodeWorkspace).projectGroupedGateUpRange": {
+      "Z": {
+        "symbol_bytes": 336,
+        "zeros": 2,
+        "nops": 0,
+        "mnemonics": 82,
+        "mnemonic_sha256": "82c6575765bb7978547b3bbc5fdfa0cebea0296ac03bf84a55e6303d876790f1"
+      },
+      "N": {
+        "symbol_bytes": 608,
+        "zeros": 2,
+        "nops": 0,
+        "mnemonics": 150,
+        "mnemonic_sha256": "69b4a2cc424fec9ef1ba43db44a712d9156eb38cd5b024a81eb8df8bd1a6f427"
+      },
+      "same_words": false,
+      "removed": {
+        "MOVB": 1
+      },
+      "added": {
+        "MOVD": 21,
+        "CMP": 1,
+        "STP": 14,
+        "LDP": 4,
+        "BNE": 1,
+        "ADD": 13,
+        "ORR": 1,
+        "FLDPQ": 4,
+        "FSTPQ": 4,
+        "LSL": 2,
+        "CALL": 3,
+        "RET": 1
+      }
+    },
+    "linearQ4Into": {
+      "Z": {
+        "symbol_bytes": 1056,
+        "zeros": 2,
+        "nops": 3,
+        "mnemonics": 259,
+        "mnemonic_sha256": "6edb914984bbc72c133ec5ff95f59b063e388931103290f6f85a24fb910a5f86"
+      },
+      "N": {
+        "symbol_bytes": 1056,
+        "zeros": 2,
+        "nops": 3,
+        "mnemonics": 259,
+        "mnemonic_sha256": "6edb914984bbc72c133ec5ff95f59b063e388931103290f6f85a24fb910a5f86"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "linearQ4Into.func2": {
+      "Z": {
+        "symbol_bytes": 96,
+        "zeros": 3,
+        "nops": 0,
+        "mnemonics": 21,
+        "mnemonic_sha256": "19aeb1f2c73dc9fde45f7f082336aa3765e48706d4fdb3c8f849125f11372bf3"
+      },
+      "N": {
+        "symbol_bytes": 96,
+        "zeros": 3,
+        "nops": 0,
+        "mnemonics": 21,
+        "mnemonic_sha256": "19aeb1f2c73dc9fde45f7f082336aa3765e48706d4fdb3c8f849125f11372bf3"
+      },
+      "same_words": false,
+      "removed": {},
+      "added": {}
+    },
+    "linearQ4Range": {
+      "Z": {
+        "symbol_bytes": 176,
+        "zeros": 3,
+        "nops": 0,
+        "mnemonics": 41,
+        "mnemonic_sha256": "e8e288e5fe7fed8aa8e20cb2e2d06cbd39f9d9b5814962fd21307e21897c54bd"
+      },
+      "N": {
+        "symbol_bytes": 176,
+        "zeros": 3,
+        "nops": 0,
+        "mnemonics": 41,
+        "mnemonic_sha256": "e8e288e5fe7fed8aa8e20cb2e2d06cbd39f9d9b5814962fd21307e21897c54bd"
+      },
+      "same_words": true,
+      "removed": {},
+      "added": {}
+    },
+    "linearQ4OutputQuadDirectRange": {
+      "Z": {
+        "symbol_bytes": 2080,
+        "zeros": 2,
+        "nops": 1,
+        "mnemonics": 517,
+        "mnemonic_sha256": "fd87c9e01c679d977921c23a8e32c24ea03aed95f1ff6633cbf7857dd4b4c9f1"
+      },
+      "N": {
+        "symbol_bytes": 2080,
+        "zeros": 2,
+        "nops": 1,
+        "mnemonics": 517,
+        "mnemonic_sha256": "fd87c9e01c679d977921c23a8e32c24ea03aed95f1ff6633cbf7857dd4b4c9f1"
+      },
+      "same_words": true,
+      "removed": {},
+      "added": {}
+    }
+  }
+}

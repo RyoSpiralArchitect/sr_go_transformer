@@ -1,0 +1,258 @@
+--- a/scripts/context_sweep_current.py
++++ b/scripts/context_sweep_current.py
+@@ -8,10 +8,42 @@
+
+ QKV_GROUP = '\t\tif groupQwenProjections && b.QNorm == nil'
+ COMPACT_QKV = '\t\tif compactAttentionBatch && fourOutputAttentionWeight(b.Q, d)'
+-GATE_UP_GROUP = '\t\t\tw.projectQwenGateUp(executor, &m.Blocks[l])'
++GATE_UP_GROUP = '\t\t\tw.projectGroupedGateUp(executor, &m.Blocks[l])'
++JOIN = '\t\tif groupLlamaGateUp && attention.sharedKV && attention.lanes == 4 &&'
++ATTEND = 'w.attend(executor, c, l, n, attention)'
++DUAL = 'w.projectDual(executor, &m.Blocks[l], true)'
++
++
++def once(text, key, value):
++    if text.count(key) != 1:
++        raise ValueError('context sweep expected a unique site: '+key)
++    return text.replace(key, value)
++
++
++def extract_joined(text):
++    """Temporarily lower the two nested branches for the older site matcher."""
++    start = text.index(JOIN)
++    nested = text.index('\t'+QKV_GROUP, start)
++    end = text.index('\n\t\t}', text.index(ATTEND, nested)) + len('\n\t\t}')
++    joined = text[start:nested]
++    if joined.count('w.projectAndAttendRow(') != 1 or not joined.endswith('\t\t} else {\n'):
++        raise ValueError('unexpected single-row QKV and attention route')
++    # The compact fallback contains the original three four-output calls.
++    arm = text.index('\t\t\t\tif groupDual &&', nested)
++    tail = text.index('\n\t\t\t} else {', arm)
++    dual = text[arm:tail]
++    calls = [line.lstrip() for line in dual.splitlines() if 'linearQ4FourInto(' in line]
++    if dual.count(DUAL) != 1 or len(calls) != 3:
++        raise ValueError('unexpected two-row QKV route')
++    fallback = '\n'.join('\t\t\t'+line for line in calls)
++    ordinary = text[nested:arm] + '\n'.join('\t'+line for line in fallback.splitlines()) + text[tail:end]
++    ordinary = '\n'.join(line[1:] for line in ordinary.splitlines()[:-1])
++    return text[:start]+ordinary+text[end:], joined, dual, fallback
+
+
+ def split_grouped_qkv(text):
++    if JOIN in text:
++        text = extract_joined(text)[0]
+     start = text.index(QKV_GROUP)
+     fallback = '\t\t} else ' + COMPACT_QKV.lstrip()
+     end = text.index(fallback, start)
+@@ -21,27 +53,58 @@
+     return prefix, text[:start] + COMPACT_QKV + text[end + len(fallback):]
+
+
++def restore_joined(measured, joined, dual, fallback):
++    # A fused single-row call cannot be split at the end of QKV. Time
++    # the whole interval once and keep it out of the attention-only sum.
++    opening = '\t\t\tif err := w.projectAndAttendRow('
++    joined = once(joined, opening,
++                  '\t\t\tvar joinedStart time.Time\n'
++                  '\t\t\tif timing != nil { joinedStart = time.Now() }\n'+opening)
++    joined = once(joined, '\t\t} else {\n',
++                  '\t\t\tif timing != nil {\n'
++                  '\t\t\t\ttiming.JoinedQKVAttention.Elapsed += time.Since(joinedStart)\n'
++                  '\t\t\t\ttiming.JoinedQKVAttention.Calls++\n'
++                  '\t\t\t\ttiming.SharedKVCalls++\n'
++                  '\t\t\t}\n\t\t} else {\n')
++    begin = '\t\tvar projectionStartQ time.Time'
++    end = 'contextSweepTimedAttention(timing, w, executor, c, l, n, attention)'
++    first = measured.index(begin)
++    last = measured.index(end, first)+len(end)
++    nested = '\n'.join('\t'+line for line in measured[first:last].splitlines())
++    nested = once(nested, '\n'.join('\t'+line for line in fallback.splitlines()), dual)
++    return measured[:first]+joined+nested+'\n\t\t}'+measured[last:]
++
++
+ def instrument_context_sweep(runtime, compare_shared_kv=False):
+     original = runtime.read_text()
+     if QKV_GROUP not in original:
+         instrument_legacy(runtime, compare_shared_kv)
+         return
+-
+     prefix, legacy = split_grouped_qkv(original)
+     with TemporaryDirectory() as temporary:
+         staged = Path(temporary) / runtime.name
+         staged.write_text(legacy)
+         instrument_legacy(staged, compare_shared_kv)
+         measured = staged.read_text()
+-    if measured.count(COMPACT_QKV) != 1 or measured.count(GATE_UP_GROUP) != 1:
+-        raise ValueError('context sweep expected one grouped QKV and Gate/Up route')
++    measured = once(measured, COMPACT_QKV, prefix)
++    gate = GATE_UP_GROUP
++    if JOIN in original:
++        _, joined, dual, fallback = extract_joined(original)
++        measured = restore_joined(measured, joined, dual, fallback)
++        # Both routes count two projections. The paired call also includes SwiGLU.
++        gate = ('\t\t\tif dualGate {\n'
++                '\t\t\t\tw.projectDual(executor, &m.Blocks[l], false)\n'
++                '\t\t\t} else {\n\t'+GATE_UP_GROUP+'\n\t\t\t}')
++        measured = once(measured,
++                        '\t\tif dualGate {\n\t\t\tw.projectDual(executor, &m.Blocks[l], false)\n'
++                        '\t\t} else if groupGateUp {', '\t\tif dualGate || groupGateUp {')
+     timed_gate_up = '\n'.join((
+         '\t\t\tvar projectionStartGateUp time.Time',
+         '\t\t\tif timing != nil { projectionStartGateUp = time.Now() }',
+-        GATE_UP_GROUP,
++        gate,
+         '\t\t\tif timing != nil {',
+         '\t\t\t\ttiming.LayerProjections.Elapsed += time.Since(projectionStartGateUp)',
+         '\t\t\t\ttiming.LayerProjections.Calls += 2',
+         '\t\t\t}',
+     ))
+-    runtime.write_text(measured.replace(COMPACT_QKV, prefix).replace(GATE_UP_GROUP, timed_gate_up))
++    runtime.write_text(once(measured, GATE_UP_GROUP, timed_gate_up))
+--- a/scripts/context_sweep_timing.py
++++ b/scripts/context_sweep_timing.py
+@@ -89,6 +89,10 @@
+         raise ValueError('incomplete stage replay')
+     wall = {False: [], True: []}
+     stage_names = ('layer_projections', 'attention', 'output_projection')
++    joined_key = 'joined_qkv_attention'
++    joined = any(r.get('timing', {}).get(joined_key, {}).get('calls', 0) for r in replays)
++    if joined:
++        stage_names += (joined_key,)
+     parts = {mode: {key: [] for key in (*stage_names, 'other')} for mode in wall}
+     shared_calls = []
+     workspaces = {mode: [] for mode in wall}
+@@ -104,9 +108,18 @@
+         wall[enabled].append(total_ms/len(steps))
+         if timed:
+             measured = 0
++            spans = replay['timing']
++            combined = spans.get(joined_key, {'calls': 0, 'elapsed_ns': 0})
++            split = spans['attention']['calls']
++            layers = split + combined['calls']
++            if (layers <= 0 or combined['calls'] < 0 or split < 0 or
++                    (not combined['calls'] and combined['elapsed_ns'] != 0) or
++                    (joined and spans['layer_projections']['calls'] + 3*combined['calls'] != 7*layers)):
++                raise ValueError('inconsistent joined QKV and attention counts')
+             for key in stage_names:
+-                span = replay['timing'][key]
+-                if span['elapsed_ns'] < 0 or span['calls'] < 1:
++                span = combined if key == joined_key else spans[key]
++                empty = key in ('attention', joined_key) and span['calls'] == 0 and span['elapsed_ns'] == 0
++                if not empty and (span['elapsed_ns'] < 0 or span['calls'] < 1):
+                     raise ValueError('invalid stage interval')
+                 ms = span['elapsed_ns']/1_000_000
+                 parts[enabled][key].append(ms/len(steps))
+@@ -116,7 +129,7 @@
+             parts[enabled]['other'].append(max(0, total_ms-measured)/len(steps))
+         if compare_shared_kv:
+             count = replay['timing'].get('shared_kv_calls', 0)
+-            if count not in (0, replay['timing']['attention']['calls']) or (count and not enabled):
++            if count not in (0, layers) or count < combined['calls'] or (count and not enabled):
+                 raise ValueError('unexpected shared KV dispatch count')
+             if enabled:
+                 shared_calls.append(count)
+@@ -132,7 +145,9 @@
+                     candidate_over_reference=timed/control,
+                     reference_stage_ms_per_call=reference, candidate_stage_ms_per_call=stages,
+                     paired_total_ratios=[b/a for a, b in zip(wall[False], wall[True])],
+-                    paired_attention_ratios=[b/a for a, b in zip(parts[False]['attention'], parts[True]['attention'])],
++                    # The combined path has no observable QKV/attention boundary.
++                    paired_attention_ratios=None if joined else [
++                        b/a for a, b in zip(parts[False]['attention'], parts[True]['attention'])],
+                     reference_workspace_bytes=max(workspaces[False]),
+                     candidate_workspace_bytes=max(workspaces[True]),
+                     shared_kv_calls_per_candidate_replay=shared_calls[0])
+--- a/scripts/context_sweep_timing_test.py
++++ b/scripts/context_sweep_timing_test.py
+@@ -39,9 +39,16 @@
+                 instrument_context_sweep(source)
+             self.assertIn('w.projectQwenQKV', modified[
+                 modified.index('projectionStartQ = time.Now()'):modified.index('time.Since(projectionStartQ)')])
+-            self.assertIn('w.projectQwenGateUp', modified[
++            self.assertIn('w.projectGroupedGateUp', modified[
+                 modified.index('projectionStartGateUp = time.Now()'):modified.index('time.Since(projectionStartGateUp)')])
+             self.assertEqual(modified.count('timing.LayerProjections.Calls += 2'), 1)
++            self.assertEqual(modified.count('timing.JoinedQKVAttention.Calls++'), 1)
++            self.assertIn('w.projectAndAttendRow(', modified[
++                modified.index('joinedStart = time.Now()'):modified.index('time.Since(joinedStart)')])
++            self.assertIn('w.projectDual(executor, &m.Blocks[l], true)', modified[
++                modified.index('projectionStartQ = time.Now()'):modified.index('time.Since(projectionStartQ)')])
++            self.assertIn('w.projectDual(executor, &m.Blocks[l], false)', modified[
++                modified.index('projectionStartGateUp = time.Now()'):modified.index('time.Since(projectionStartGateUp)')])
+             _, legacy = split_grouped_qkv(original)
+             legacy = legacy.replace('linearHeadInto(executor, w.Logits', 'linearIntoWithExecutor(executor, w.Logits')
+             # Simulate the direct-only source of earlier builds.
+@@ -93,6 +100,31 @@
+             self.assertEqual(modified.count('!timing.referenceKV'), 1)
+             self.assertEqual(modified.count('attention = planSharedKVAttention('), 1)
+
++    def test_no_attention_only_ratio_for_joined_stages(self):
++        samples = self.samples()
++        template = copy.deepcopy(samples[1]['timing'])
++        for r in samples:
++            r['decode']['workspace_bytes'] = 1024
++            if 'timing' in r:
++                r['path'] = 'candidate'
++                r['timing'].update(
++                    layer_projections=dict(elapsed_ns=4_200_000, calls=112),
++                    attention=dict(elapsed_ns=0, calls=0),
++                    joined_qkv_attention=dict(elapsed_ns=6_300_000, calls=28),
++                    shared_kv_calls=28)
++            else:
++                r.update(path='reference', timing=copy.deepcopy(template))
++        s = summarize_stages(samples, compare_shared_kv=True)
++        self.assertIsNone(s['paired_attention_ratios'])
++        self.assertEqual(s['candidate_stage_ms_per_call']['joined_qkv_attention'], .9)
++        self.assertEqual(s['reference_stage_ms_per_call']['joined_qkv_attention'], 0)
++        self.assertEqual(s['candidate_stage_ms_per_call']['other'], .25)
++        for key, n in [('attention', 1), ('joined_qkv_attention', 27), ('layer_projections', 196)]:
++            broken = copy.deepcopy(samples)
++            broken[1]['timing'][key]['calls'] = n
++            with self.assertRaises(ValueError):
++                summarize_stages(broken, compare_shared_kv=True)
++
+     def test_shared_kv_comparison_records_both_stages_and_dispatch(self):
+         replays = self.samples()
+         template = replays[1]['timing']
+--- a/testdata/probes/context_sweep_stage_replay_test.go
++++ b/testdata/probes/context_sweep_stage_replay_test.go
+@@ -61,7 +61,8 @@
+		}
+		if timing != nil {
+			layerCalls := len(m.Blocks) * contextSweepSteps
+-			if timing.LayerProjections.Calls != 7*layerCalls || timing.Attention.Calls != layerCalls ||
++			joined := timing.JoinedQKVAttention.Calls
++			if timing.LayerProjections.Calls+3*joined != 7*layerCalls || timing.Attention.Calls+joined != layerCalls ||
+				timing.OutputProjection.Calls != contextSweepSteps {
+				return results, fmt.Errorf("stage replay %d recorded unexpected call counts", i)
+			}
+@@ -72,7 +73,8 @@
+			for _, seconds := range r.Seconds {
+				total += seconds
+			}
+-			timed := timing.LayerProjections.Elapsed + timing.Attention.Elapsed + timing.OutputProjection.Elapsed
++			timed := timing.LayerProjections.Elapsed + timing.Attention.Elapsed + timing.OutputProjection.Elapsed +
++				timing.JoinedQKVAttention.Elapsed
+			if timed <= 0 || timed.Seconds() > total+time.Nanosecond.Seconds() {
+				return results, fmt.Errorf("stage replay %d recorded invalid elapsed intervals", i)
+			}
+--- a/testdata/probes/context_sweep_timing.go
++++ b/testdata/probes/context_sweep_timing.go
+@@ -14,11 +14,12 @@
+ }
+
+ type contextSweepTiming struct {
+-	LayerProjections contextSweepSpan `json:"layer_projections"`
+-	Attention        contextSweepSpan `json:"attention"`
+-	OutputProjection contextSweepSpan `json:"output_projection"`
+-	SharedKVCalls    int              `json:"shared_kv_calls,omitempty"`
+-	referenceKV      bool
++	JoinedQKVAttention contextSweepSpan `json:"joined_qkv_attention"`
++	LayerProjections   contextSweepSpan `json:"layer_projections"`
++	Attention          contextSweepSpan `json:"attention"`
++	OutputProjection   contextSweepSpan `json:"output_projection"`
++	SharedKVCalls      int              `json:"shared_kv_calls,omitempty"`
++	referenceKV        bool
+ }
+
+ type contextSweepTimingKey struct{}

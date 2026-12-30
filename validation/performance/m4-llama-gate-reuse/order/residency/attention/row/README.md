@@ -6,6 +6,10 @@ the main CLI completion byte for byte. The independent binaries missed
 the two-session limit and recorded asymmetric major faults. Keep the
 current default. No speed improvement is established.
 
+The [two-session follow-up](waits/README.md) measures Go scheduler
+delay, worker entry and owner joins separately, then tests fewer
+projection barriers with the same single-row workspace.
+
 The [earlier handoff](../README.md) runs each lane's QKV projection,
 rotary transforms, FP16 conversion and attention in a single job. It
 shadows all 32 rows in the current layer's last page. One lane needs

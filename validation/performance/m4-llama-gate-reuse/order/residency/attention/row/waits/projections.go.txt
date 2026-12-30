@@ -1,0 +1,41 @@
+// The existing two-row kernel partitions each weight into 32-output tiles.
+// Retain each quarter and remove barriers only between independent matrices.
+// The owner clears both borrowed pointers before returning to the layer.
+func (w *decodeWorkspace) projectDual(e *kernelExecutor, b *Block, qkv bool) {
+	first, output, rows := b.Gate, w.G, 2*8192
+	if qkv {
+		first, output, rows = b.Q, w.Q, 3072+2*1024
+	}
+	w.projectionBlock = b
+	e.dualProjection = w
+	e.parallelDenseOrFourOutput(fp32Kernel{x: w.N, y: output, w: first, n: 2}, 4, 2*rows*3072)
+	e.dualProjection = nil
+	w.projectionBlock = nil
+}
+
+func (w *decodeWorkspace) projectDualRange(first *Param, lo, hi int) {
+	b := w.projectionBlock
+	if first == b.Q {
+		q := fp32Kernel{x: w.N, y: w.Q, w: b.Q, n: 2}
+		k := fp32Kernel{x: w.N, y: w.K, w: b.K, n: 2}
+		v := fp32Kernel{x: w.N, y: w.V, w: b.V, n: 2}
+		q4FFNFourRange(&q, 24*lo, 24*hi)
+		q4FFNFourRange(&k, 8*lo, 8*hi)
+		q4FFNFourRange(&v, 8*lo, 8*hi)
+		return
+	}
+	gate := fp32Kernel{x: w.N, y: w.G, w: b.Gate, n: 2}
+	up := fp32Kernel{x: w.N, y: w.U, w: b.Up, n: 2}
+	q4FFNFourRange(&gate, 64*lo, 64*hi)
+	q4FFNFourRange(&up, 64*lo, 64*hi)
+}
+
+func dualGateUpOK(b *Block, input []float32) bool {
+	// Preserve both original linearDecodeFFN range checks.
+	for _, p := range [2]*Param{b.Gate, b.Up} {
+		if !fourOutputAttentionWeight(p, 8192) || !quantizedNarrowInputsFit(input) {
+			return false
+		}
+	}
+	return true
+}

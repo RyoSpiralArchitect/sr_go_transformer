@@ -1,0 +1,274 @@
+{
+  "Z": {
+    "runtime": "3f270561477318ab05ed963d7e4efa6f41189eccce75d0a0b73d2f216e3afab3",
+    "layout": {
+      "workspace": {
+        "size": 18848,
+        "heap": 19072,
+        "rounds": [
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          }
+        ]
+      },
+      "executor": {
+        "size": 120,
+        "heap": 128,
+        "rounds": [
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          }
+        ]
+      }
+    },
+    "probe": "414575fb1a972d2f1f6d2af6d6e052a381b3421b020dee6f6ce930a1bfae387c",
+    "single": [
+      "route false 1023 4 1 0 0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410 5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096",
+      "route true 1024 4 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60",
+      "route true 2047 4 1 0 c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174 6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a",
+      "route false 2048 4 1 0 be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891 61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa",
+      "route false 1024 2 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60",
+      "route false 1024 4 2 0 1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01"
+    ],
+    "dual": [
+      "dual 1023 1024 4 1288192 d1903635f5b4981e81db2fdf0e52603c5b8172813f278a4694de2ed7c389ab1d 6ab30f930f81ddde3f5c91a8723d42cfeb270fcfe8a00d33511b843a74b40583",
+      "dual 1024 1024 4 1288192 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707",
+      "dual 1024 1031 4 1288704 8f6734be62fb89aef9674f57fc0a3348762bc86db7b0e6ddbcb2a5972471bf48 8178407ee874633a918286fcdbc037f23dcc908f470e7f1b6ee82f81733b6bd5",
+      "dual 2047 2047 4 1304576 58dcca3840406c7dfe04e35d0d4b55d6fdeccee1484a5ffb6d988cc0ae5500e1 6679e9810f236de1a94b5a27e1506b86ca99be44f88eff3a3693374816e30054",
+      "dual 2047 2048 4 1304576 1db30cbd80101e2119622b8ea0e9c9a451f54b2cefe1bfd1a017593546adbcf5 a572a466ab559df4063e816f4e1f22da83b4cec66b47b8af9e04903f22d78af6",
+      "dual 1024 1024 2 1304576 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707",
+      "dual 1024 0 4 1304576 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 822010f93680c014fb8ba6626c5826fd3144746dd13c7a48231add77fff20ffc",
+      "dual 1024 1024 4 1304576 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707"
+    ]
+  },
+  "N": {
+    "runtime": "ea955d03c4c0350b2d4120f54e8ff55a24fda142d4b8bed24cf89205da26e31f",
+    "layout": {
+      "workspace": {
+        "size": 18848,
+        "heap": 19072,
+        "rounds": [
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 2441216,
+            "Mallocs": 128
+          }
+        ]
+      },
+      "executor": {
+        "size": 120,
+        "heap": 128,
+        "rounds": [
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          },
+          {
+            "Objects": 0,
+            "Bytes": 0,
+            "Mallocs": 0
+          },
+          {
+            "Objects": 128,
+            "Bytes": 16384,
+            "Mallocs": 128
+          }
+        ]
+      }
+    },
+    "probe": "58115e1a3ac487f2a99c72d78f3dc47a0faca85c4bf3e5b32c737e4452b717b6",
+    "single": [
+      "route false 1023 4 1 0 0c0bbc6f5626957781d2525118fe1fe41b143d02d602949dd8df65855ed4d410 5876eec4b0a04dfcce99e7e82d0b1d5c8d7db636c6df2fb3ce62f28bb1b69096",
+      "route true 1024 4 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60",
+      "route true 2047 4 1 0 c52c928f0498e24ea2cffd7f96d51f1880b9e40bfd90f211662e4e2f76b04174 6856f092c3e778332e6382623cd82333f08da954955b7a91b60107c610a6143a",
+      "route false 2048 4 1 0 be4a991a54dbca2110c19c9d5d7dbd12114f04011cf2b3ced79933cc7b4f0891 61c888ab32d7b63611cb7f784795dba38ac8ccf9a4e34b995b0d7806347d20fa",
+      "route false 1024 2 1 0 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 542ccf84333898b253168ae43da41d217cf56c8ef1c263c17660b4b4f12afb60",
+      "route false 1024 4 2 0 1d3a14969b90bc022e0a291b2e0722c8dddbb9773d292ac6e5279ffc5794d83a dac53c43d2ca05e4fba39a2cd81da234f6986eac04a999551f6fcaf089827b01"
+    ],
+    "dual": [
+      "dual 1023 1024 4 1288192 d1903635f5b4981e81db2fdf0e52603c5b8172813f278a4694de2ed7c389ab1d 6ab30f930f81ddde3f5c91a8723d42cfeb270fcfe8a00d33511b843a74b40583",
+      "dual 1024 1024 4 1288192 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707",
+      "dual 1024 1031 4 1288704 8f6734be62fb89aef9674f57fc0a3348762bc86db7b0e6ddbcb2a5972471bf48 8178407ee874633a918286fcdbc037f23dcc908f470e7f1b6ee82f81733b6bd5",
+      "dual 2047 2047 4 1304576 58dcca3840406c7dfe04e35d0d4b55d6fdeccee1484a5ffb6d988cc0ae5500e1 6679e9810f236de1a94b5a27e1506b86ca99be44f88eff3a3693374816e30054",
+      "dual 2047 2048 4 1304576 1db30cbd80101e2119622b8ea0e9c9a451f54b2cefe1bfd1a017593546adbcf5 a572a466ab559df4063e816f4e1f22da83b4cec66b47b8af9e04903f22d78af6",
+      "dual 1024 1024 2 1304576 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707",
+      "dual 1024 0 4 1304576 fcdb7ee4da8aa8c26cafbabe17e91d160ebef7d13446b2ec74abaa3ec7cb9be0 822010f93680c014fb8ba6626c5826fd3144746dd13c7a48231add77fff20ffc",
+      "dual 1024 1024 4 1304576 40b64cc81392460e13f4526cc572d5ffb8add5393152d3b1d87a3050d07e0991 12f33e3ab290d5f270fcc1b9f694d4c76f23de00174d896c036294195287a707"
+    ]
+  }
+}

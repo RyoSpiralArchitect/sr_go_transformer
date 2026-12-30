@@ -1,0 +1,32 @@
+{
+  "build": {
+    "arm": "P",
+    "base": "8d8f0c73c9d7f6b7251e8a9d2bb642a24c1a3f04",
+    "runtime": "0169f32e44982da93abb53b09b1ae2731eacf574e7221c5586cbcde096a77872",
+    "binary": "03a3c83fef60a00ac4a282ee1e9e4f3311e49c146c3965630a7b65107ad59b55",
+    "patch": "dbd88be01a5d107e3a91ad35315ae791091d780f7c205234bba51aefb89522b7",
+    "config": "149c1e949a119910844bba71b8529a6361e44cce43d78b0b9af5863f1581745f",
+    "protocol": "99d6fdc610c6c222ad88c17cb58626ee2dad7c4bec093d262e6bde123fefaffe"
+  },
+  "signature": {
+    "raw": "d4804aa09f268c57462406f12859e339bc83f8f55189f6286fbbb78d10f82c17",
+    "ids": "492dc0477b3dd78a02cf6cc626f9a29a9a07a2bb4a7876d38d403646c79f8e31",
+    "text": "7e4ba9d20f1d080b55d0a94933e11cafd6851ddedc675bdc21050c86dae9786f",
+    "prompt": 1024,
+    "completion": 64,
+    "finish": "length"
+  },
+  "first": "2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c",
+  "peak_rss_bytes": 2197012480,
+  "environment": {
+    "power": "Now drawing from 'AC Power'",
+    "minimum_free": 63,
+    "initial_swapouts": 2404921,
+    "loading_swapouts": {},
+    "final_swapouts": 2404921
+  },
+  "files": {
+    "settle.jsonl": "57240bddbd50db33e6b64cb9221cf2fc07d334ec9d557a0dda27146d7e9bd9fc",
+    "journal.jsonl": "b327cc33270f6b5b039a1a9b923a40ceac61e63bd62dc3e19dca0978a31d33bb"
+  }
+}

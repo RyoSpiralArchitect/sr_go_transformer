@@ -1,0 +1,63 @@
+// Consume each quarter of the two-row projections on the same worker.
+// Each lane owns two KV heads in both sessions. It reuses its three score
+// vectors serially, borrowing the beginning of Gate for the four FP16 planes.
+func (w *decodeWorkspace) projectAndAttendPair(e *kernelExecutor, b *Block, layer int, plan inferenceAttentionPlan) error {
+	w.badRow = [4]int{}
+	w.attention = attentionKernel{w: w, rows: 2, layer: layer, plan: plan}
+	w.projectDual(e, b, true)
+	w.attention = attentionKernel{}
+
+	// Every recorded error is one plus the index in row-major order. Select
+	// by row first, even when a lower lane first failed in the second row.
+	for row := 0; row < 2; row++ {
+		pos := w.positions[row]
+		for _, bad := range w.badRow {
+			if bad > 0 && (bad-1)/1024 == row {
+				return fmt.Errorf("FP16 KV range exceeded at layer %d position %d element %d; use -kv-format f32", layer, pos, (bad-1)%1024)
+			}
+		}
+		// Commit complete rows in exactly the original cache.store order.
+		key, value := w.rowCaches[row].rowF16(layer, pos)
+		off := row * 2048
+		for i := range key {
+			key[i], value[i] = uint16(w.G[off+i]), uint16(w.G[off+1024+i])
+		}
+	}
+	return nil
+}
+
+func (w *decodeWorkspace) attendPairLane(lane int) {
+	stride := w.attention.plan.stride
+	for row := 0; row < 2; row++ {
+		cache, pos := w.rowCaches[row], w.positions[row]
+		q := row*3072 + lane*laneQWidth
+		k := row*1024 + lane*laneKVWidth
+		cache.Model.rope(w.Q[q:q+laneQWidth], 1, 1, 6, pos, false)
+		cache.Model.rope(w.K[k:k+laneKVWidth], 1, 1, 2, pos, false)
+		off := row*2048 + lane*laneKVWidth
+		keys, values := w.G[off:off+laneKVWidth], w.G[off+1024:off+1024+laneKVWidth]
+		for i := 0; i < laneKVWidth; i++ {
+			key, value := w.K[k+i], w.V[k+i]
+			if math.Float32bits(key)&0x7fffffff >= 0x477ff000 || math.Float32bits(value)&0x7fffffff >= 0x477ff000 {
+				w.badRow[lane] = k + i + 1
+				return
+			}
+			keys[i], values[i] = float32(toF16(key)), float32(toF16(value))
+		}
+		length := pos + 1
+		scores := [3][]float32{
+			w.Scores[lane*stride : lane*stride+length],
+			w.Logits[2*lane*stride : 2*lane*stride+length],
+			w.Logits[(2*lane+1)*stride : (2*lane+1)*stride+length],
+		}
+		const width = 3 * sharedKVHeadDim
+		for h := 0; h < 2; h++ {
+			idx, kv := q+h*width, h*sharedKVHeadDim
+			attendSharedKV[float32](w.Q[idx:idx+width], w.A[idx:idx+width], scores, cache, w.attention.layer, 2*lane+h,
+				func(p *kvPage) []uint16 { return p.F16 }, [1]pendingKVHead[float32]{{
+					key:   (*[sharedKVHeadDim]float32)(keys[kv:]),
+					value: (*[sharedKVHeadDim]float32)(values[kv:]),
+				}})
+		}
+	}
+}

@@ -1,0 +1,38 @@
+// Prime both callbacks with the one-row paths and reuse the exact same
+// backing arrays in both directions. Capacity alone must never select a path.
+single := func() {
+	const cols, small = 896, 128
+	makeWeight := func(rows int) *Param {
+		_, p, _ := linearFixture(1, cols, rows)
+		weight := quantizeQ4TestParam(t, p)
+		selectNativeQ4(true, weight)
+		return weight
+	}
+	qwen := Block{Q: makeWeight(cols), K: makeWeight(small), V: makeWeight(small)}
+	w.N, w.Q, w.K, w.V = w.N[:cols], w.Q[:cols], w.K[:small], w.V[:small]
+	for i := range w.N {
+		w.N[i] = float32((i+7)%31-15) / 32
+	}
+	w.projectQwenQKV(e, &qwen)
+	check()
+	match := func(actual []float32, p *Param) {
+		expected := make([]float32, len(actual))
+		linearQ4Into(e, expected, w.N, p, 1)
+		for i, v := range actual {
+			if math.Float32bits(v) != math.Float32bits(expected[i]) {
+				t.Fatal("single-row callback mismatch after resize", p.Rows, i)
+			}
+		}
+	}
+	match(w.Q, qwen.Q)
+	match(w.K, qwen.K)
+	match(w.V, qwen.V)
+	w.N, w.G, w.U = w.N[:d], w.G[:h], w.U[:h]
+	w.projectGroupedGateUp(e, &b)
+	check()
+	match(w.G, b.Gate)
+	match(w.U, b.Up)
+	w.N, w.Q, w.K, w.V = w.N[:2*d], w.Q[:2*d], w.K[:2*k], w.V[:2*k]
+	w.G, w.U = w.G[:2*h], w.U[:2*h]
+}
+single()

@@ -1,0 +1,13 @@
+{"elapsed_ns":3550875,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":4.70166015625,"logical_cpus":10,"free_mib":4347}
+{"elapsed_ns":5029588750,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":4.56494140625,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":10083611542,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":4.279296875,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":15137110917,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":4.0166015625,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":20191694584,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":3.69482421875,"logical_cpus":10,"free_mib":4347}
+{"elapsed_ns":25243357292,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":3.55908203125,"logical_cpus":10,"free_mib":4347}
+{"elapsed_ns":30298013542,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":3.51416015625,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":35348188750,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":3.392578125,"logical_cpus":10,"free_mib":4347}
+{"elapsed_ns":40390710500,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":61,"swapouts":2404921},"load_one":3.20068359375,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":45429387292,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":3.2646484375,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":50476351875,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":3.2431640625,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":55529667792,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":3.0634765625,"logical_cpus":10,"free_mib":4346}
+{"elapsed_ns":60583882917,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":3.05810546875,"logical_cpus":10,"free_mib":4345}

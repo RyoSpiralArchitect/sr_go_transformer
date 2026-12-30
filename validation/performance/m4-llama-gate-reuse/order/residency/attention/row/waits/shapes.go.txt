@@ -1,0 +1,94 @@
+// Append to the existing one-block synthetic Llama fixture.
+func TestDualShapes(t *testing.T) {
+	if !q4AutoProjections || q4FFNFourDot == nil || runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("expected native Q4 and four Go Ps")
+	}
+	m, _ := shapeModel()
+	executor := newKernelExecutor(4)
+	defer executor.close()
+	w := new(decodeWorkspace)
+	for _, test := range [][3]int{
+		{1023, 1024, 4}, {1024, 1024, 4}, {1024, 1031, 4}, {2047, 2047, 4},
+		{2047, 2048, 4}, {1024, 1024, 2}, {1024, 0, 4}, {1024, 1024, 4},
+	} {
+		verifyDualRows(t, m, w, executor, test)
+		debug.FreeOSMemory()
+	}
+}
+
+func verifyDualRows(t *testing.T, m *Model, w *decodeWorkspace, e *kernelExecutor, test [3]int) {
+	t.Helper()
+	if test[2] != 4 {
+		e = newKernelExecutor(test[2])
+		defer e.close()
+	}
+	rows := 2
+	if test[1] == 0 {
+		rows = 1
+	}
+	caches := make([]*KVCache, rows)
+	for i := range caches {
+		c := m.NewCache()
+		defer c.Close()
+		caches[i] = c
+		c.Pos = test[i]-1
+		c.ensurePages(c.Pos)
+		for layer := range m.Blocks {
+			keys, values := c.rowF16(layer, c.Pos-1)
+			for j := range keys {
+				keys[j] = toF16(float32((j+i)%31-15)/16)
+				values[j] = toF16(float32((j+layer+i)%17-8)/8)
+			}
+		}
+	}
+	chunks := [][]int{{117}, {115}}[:rows]
+	for _, stop := range []int{4, 31, 0} {
+		ctx := context.Context(context.Background())
+		if stop != 0 {
+			ctx = &prefillCancelContext{Context: ctx, cancelAt: stop}
+		}
+		resetPolicyCounts()
+		logits, err := m.prefillBorrowed(ctx, caches, chunks, e, w)
+		checkPolicy(t, e, test, stop)
+		if w.projectionBlock != nil || w.attention.w != nil || e.linear.w != nil || len(e.completed) != 0 {
+			t.Fatal("retained layer state")
+		}
+		if stop == 0 {
+			if err != nil {
+				t.Fatal(err)
+			}
+			logit, kv := sha256.New(), sha256.New()
+			for _, value := range logits {
+				if !finite(float64(value)) {
+					t.Fatal("nonfinite logit")
+				}
+			}
+			if len(logits) != rows*m.Config.Vocab || binary.Write(logit, binary.LittleEndian, logits) != nil {
+				t.Fatal("output geometry")
+			}
+			for i, c := range caches {
+				if c.Pos != test[i] {
+					t.Fatal("bad position")
+				}
+				for layer := range m.Blocks {
+					for _, pos := range []int{c.Pos-2, c.Pos-1} {
+						keys, values := c.rowF16(layer, pos)
+						if binary.Write(kv,binary.LittleEndian,keys)!=nil || binary.Write(kv,binary.LittleEndian,values)!=nil {
+							t.Fatal("KV digest")
+						}
+					}
+				}
+			}
+			fmt.Printf("dual %d %d %d %d %x %x\n", test[0], test[1], test[2], w.floatBytes(), logit.Sum(nil), kv.Sum(nil))
+			return
+		}
+		if err != context.Canceled {
+			t.Fatal("expected cancellation", stop, err)
+		}
+		for i, c := range caches {
+			if c.Pos != test[i]-1 {
+				t.Fatal("cancelled position advanced")
+			}
+		}
+	}
+}

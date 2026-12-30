@@ -1,0 +1,15 @@
+{"elapsed_ns":3142584,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":10.9755859375,"logical_cpus":10,"free_mib":3536}
+{"elapsed_ns":5030312500,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":10.3369140625,"logical_cpus":10,"free_mib":3536}
+{"elapsed_ns":10061667209,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":9.7490234375,"logical_cpus":10,"free_mib":3535}
+{"elapsed_ns":15102080667,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":9.44873046875,"logical_cpus":10,"free_mib":3535}
+{"elapsed_ns":20152670875,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":8.77197265625,"logical_cpus":10,"free_mib":4819}
+{"elapsed_ns":25176480417,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":8.2294921875,"logical_cpus":10,"free_mib":4819}
+{"elapsed_ns":30207839667,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.810546875,"logical_cpus":10,"free_mib":4818}
+{"elapsed_ns":35229607959,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.50537109375,"logical_cpus":10,"free_mib":4816}
+{"elapsed_ns":40273863750,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.384765625,"logical_cpus":10,"free_mib":4816}
+{"elapsed_ns":45302286084,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.11328125,"logical_cpus":10,"free_mib":4816}
+{"elapsed_ns":50335495584,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.26416015625,"logical_cpus":10,"free_mib":4818}
+{"elapsed_ns":55369512625,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":7.24267578125,"logical_cpus":10,"free_mib":4817}
+{"elapsed_ns":60399543084,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":62,"swapouts":2404921},"load_one":6.90283203125,"logical_cpus":10,"free_mib":4811}
+{"elapsed_ns":65439713375,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":63,"swapouts":2404921},"load_one":6.669921875,"logical_cpus":10,"free_mib":4760}
+{"elapsed_ns":70462435167,"power":"Now drawing from 'AC Power'","low_power":0,"memory":{"free_percent":63,"swapouts":2404921},"load_one":6.2158203125,"logical_cpus":10,"free_mib":4759}
