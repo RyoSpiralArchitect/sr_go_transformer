@@ -10874,6 +10874,27 @@ func (e *Engine) alignPrompts(lead, next *engineSession) bool {
 	return true
 }
 
+// Called only for a pair with equal committed histories. A long final
+// chunk can still share all but its last ID. Leave one row per prompt
+// for the next tick so logits and sampling stay independent. Avoid the
+// extra forward on short tails and never split an existing decode tick.
+func sharedPromptRows(a, b []int, finalA, finalB bool) int {
+	n := len(a)
+	if n != len(b) || finalA != finalB {
+		return 0
+	}
+	if finalA {
+		if n < 16 {
+			return 0
+		}
+		n--
+	}
+	if !slices.Equal(a[:n], b[:n]) {
+		return 0
+	}
+	return n
+}
+
 func (e *Engine) run() {
 	defer close(e.done)
 	executor := newKernelExecutor(e.Config.KernelWorkers)
@@ -11061,10 +11082,16 @@ func (e *Engine) run() {
 		// tokens have different histories. Never coalesce a logit or decode row.
 		work := n
 		if paired {
-			paired = !wantLogits[0] && !wantLogits[1] && slices.Equal(chunks[0], chunks[1])
+			shared := sharedPromptRows(chunks[0], chunks[1], wantLogits[0], wantLogits[1])
+			paired = shared > 0
 			if paired {
 				work = 1
-				total -= counts[1]
+				total = shared
+				for i := range sessions {
+					counts[i] = shared
+					chunks[i] = chunks[i][:shared]
+					wantLogits[i] = false
+				}
 			}
 		}
 		tick := e.stats.Ticks.Load() + 1
