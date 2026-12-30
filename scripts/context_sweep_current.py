@@ -44,4 +44,10 @@ def instrument_context_sweep(runtime, compare_shared_kv=False):
         '\t\t\t\ttiming.LayerProjections.Calls += 2',
         '\t\t\t}',
     ))
+    if "if useMixedQ8Head(" in measured:
+        args = "executor, w.Logits[:c.Vocab], w.N[:d], head, heads"
+        site = f"q8MixedHead({args})"
+        if measured.count(site) != 1:
+            raise ValueError("context sweep expected one mixed head call")
+        measured = measured.replace(site, f"contextSweepTimedProjection(timing, true, q8MixedHead, {args})")
     runtime.write_text(measured.replace(COMPACT_QKV, prefix).replace(GATE_UP_GROUP, timed_gate_up))

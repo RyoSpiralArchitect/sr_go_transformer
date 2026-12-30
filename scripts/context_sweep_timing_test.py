@@ -34,6 +34,7 @@ class ContextStageTests(unittest.TestCase):
                 self.assertNotIn('contextSweepTimedProjection', section)
             self.assertEqual(modified.count('linearDecodeFFN(e, y, x, w, n, sessions)'), 3)
             self.assertEqual(modified.count('contextSweepTimedProjection(timing, true, linearHeadInto,'), 1)
+            self.assertEqual(modified.count('contextSweepTimedProjection(timing, true, q8MixedHead,'), 1)
             self.assertEqual(modified.count('contextSweepTimedAttention(timing,'), 1)
             with self.assertRaises(ValueError):
                 instrument_context_sweep(source)
