@@ -1,0 +1,17 @@
+Apple M4 direct check of baseline B and the combined build K.
+Use the same control and crossing as BP and PK. Use two fresh waves, BK
+then KB. Measure empty-prefix TTFT at one and two sessions for 64 input
+tokens (16-token chunks) and 1024 input tokens (64-token chunks). Reuse
+1023 prompt tokens in the cache series. Keep the two 64-token and eight
+8-token response pairs per concurrency per wave. Keep startup and short
+conditioning observations separate, retain all traces and report tails.
+Verify the same output digests, scratch and logical cache budgets.
+Use identical AC, swap, memory, disk and request checks.
+
+Require the same >30% reduction in paired median cold TTFT for each cell
+and improvement in both 1024-token orders. Protect single-session warmed
+8- and 64-token generation against >3% median paired first-to-last
+slowdown. Require at least 3% faster pooled median paired first-to-last
+on both lengths at two sessions and a majority of faster 8-token pairs.
+This independent end-to-end comparison does not erase any intermediate
+misses. Keep the three experiments separate. No timing-based retries.

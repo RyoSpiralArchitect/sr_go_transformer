@@ -21,8 +21,11 @@ model calls derive the worker count from GOMAXPROCS; engines keep their fixed
 executor. The score stride rounds `maxPos` up to a 32-token KV page, capped at
 the model's selected context limit.
 
-Score storage is therefore `lanes * stride * 4` bytes instead of
-`rows * maxPos * 4`. One lane never shares writable scratch with another.
+Dedicated score storage is `lanes * stride * 4` bytes. Each lane owns its
+writable slices until the workers join. For [Llama 3.2 3B on Apple silicon](Q4_INFERENCE.md#llama-prompt-processing-and-first-token-latency),
+three queries can share a page of FP16 keys and values. The extra two
+score vectors per lane fit in the already reserved logits buffer. The
+model writes logits after attention has finished and clears skipped outputs.
 Existing capacity accounting includes this storage and retained capacities
 under the same 512 MiB workspace budget, plus the reserved public output copy.
 There are no expanded attention probabilities or extra KV copies.

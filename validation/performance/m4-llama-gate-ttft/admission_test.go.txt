@@ -1,0 +1,128 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+	"testing"
+	"time"
+)
+
+// Reproduce the two admission schedules seen with simultaneous HTTP clients.
+// Use the real scheduler and page pool without interleaving an HTTP handler.
+func TestGateAdmissionReplay(t *testing.T) {
+	delay, err := strconv.Atoi(os.Getenv("GATE_DELAY"))
+	checkGate(err)
+	if delay != 0 && delay != 1 {
+		t.Fatal("GATE_DELAY must be 0 or 1")
+	}
+	m, tok, ids := gateLoad(t)
+	_, both := gatePrompt(t, m, tok, ids, 1024)
+	if gateSHA(both) != "86d3461b64553f246cbd72edf746d767d6c507f3a02ca61c41fc882cf068a865" {
+		t.Fatal("input drift")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	c := m.Config
+	pool := pagePool{Format: "f16", PageElements: 2 * pageTokens * c.Layers * c.KVDim(), Limit: 66}
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens = 0, 1, 8
+	inputs := [2]*engineSession{}
+	var active []*engineSession
+	var final [2]string
+	cumulative := sha256.New()
+	for i, seq := range both {
+		inputs[i] = &engineSession{Request: &engineRequest{IDs: seq, Sampling: s}, History: slices.Clone(seq), RNG: RNG{s.Seed}}
+	}
+	ticks, rotation, peak := 0, 0, 0
+	for ticks == 0 || len(active) > 0 {
+		if ticks > 50 {
+			t.Fatal("unexpected tick count")
+		}
+		for i, at := range []int{0, delay} {
+			if at != ticks {
+				continue
+			}
+			req := inputs[i]
+			pages := (len(req.Request.IDs) + s.MaxTokens + pageTokens - 1) / pageTokens
+			if pages+pool.Reserved > pool.Limit {
+				t.Fatal("reservation overflow")
+			}
+			pool.Reserved += pages
+			peak = max(peak, pool.Reserved)
+			req.Cache = m.NewCache()
+			req.Cache.pool, req.Cache.reserved = &pool, pages
+			active = append(active, req)
+		}
+		n := len(active)
+		counts := make([]int, n)
+		scheduleTokens(active, counts, 64, 64, 1, rotation%n)
+		rotation = (rotation + 1) % n
+		want := make([]bool, n)
+		before := make([]int, n)
+		caches := make([]*KVCache, n)
+		chunks := make([][]int, n)
+		for i, a := range active {
+			caches[i], before[i] = a.Cache, a.Cache.Pos
+			want[i] = a.Cursor+counts[i] >= len(a.Request.IDs)
+			if a.Cursor < len(a.Request.IDs) {
+				chunks[i] = a.Request.IDs[a.Cursor : a.Cursor+counts[i]]
+			} else {
+				chunks[i] = a.Output[len(a.Output)-1:]
+			}
+		}
+		start := time.Now()
+		z, err := m.prefillSelected(context.Background(), caches, chunks, e, ws, want)
+		elapsed := time.Since(start)
+		checkGate(err)
+		for i, a := range active {
+			if a.Cache.Pos != before[i]+counts[i] {
+				t.Fatal("cursor mismatch")
+			}
+			hashGateKV(cumulative, a.Cache, before[i])
+		}
+		gatePrint(map[string]any{"tick": ticks, "before": before, "chunks": counts, "logits": floatDigest(z), "kv": fmt.Sprintf("%x", cumulative.Sum(nil)), "reserved": pool.Reserved, "pages": pool.Allocated, "workspace": ws.floatBytes(), "forward_ns": elapsed})
+		alive := active[:0]
+		for i, a := range active {
+			if a.Cursor < len(a.Request.IDs) {
+				a.Cursor += counts[i]
+			}
+			if want[i] {
+				token, err := sampleWithBlocked(z[i*c.Vocab:(i+1)*c.Vocab], a.History, s, &a.RNG, tok.blockedID())
+				checkGate(err)
+				if tok.isEOS(token) {
+					t.Fatal("unexpected EOS")
+				}
+				a.Output = append(a.Output, token)
+				a.History = append(a.History, token)
+			}
+			if len(a.Output) < s.MaxTokens {
+				alive = append(alive, a)
+			} else {
+				h := sha256.New()
+				hashGateKV(h, a.Cache, 0)
+				slot := 0
+				if a == inputs[1] {
+					slot = 1
+				}
+				final[slot] = fmt.Sprintf("%x", h.Sum(nil))
+				a.Cache.Close()
+			}
+		}
+		active = alive
+		ticks++
+	}
+	digests := [2]string{gateSHA(inputs[0].Output), gateSHA(inputs[1].Output)}
+	gatePrint(map[string]any{"delay": delay, "ticks": ticks, "pages": pool.Allocated, "peak": peak, "page_bytes": 2 * pool.PageElements, "free": len(pool.Free), "reserved": pool.Reserved, "live": final, "ids": digests})
+	if digests != [2]string{"2f5455b416315694307170b48c3b92c6890499e779595d63881a9172d46e359c", "50b0258e555fbc9c87918a7ba78aac627995fd7a3ae76ccc38447ff127552205"} ||
+		ticks != 39+7*delay || peak != 66 || pool.Allocated != 66-2*delay || pool.Reserved != 0 || len(pool.Free) != pool.Allocated {
+		t.Fatal("schedule or output mismatch")
+	}
+}

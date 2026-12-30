@@ -56,6 +56,8 @@ for non-greedy generation while preserving seeded output and RNG behavior.
 lanes, with exact-output checks and a measured Mistral 7B comparison.
 [Bounded prompt prefill](docs/PROMPT_PREFILL.md) groups direct-generation inputs
 across reusable workers with explicit scratch limits.
+On Apple silicon, [Llama 3.2 3B prompt processing](docs/Q4_INFERENCE.md#llama-prompt-processing-and-first-token-latency)
+reuses Q4 weights across eight input rows and FP16 KV data across three query heads.
 [Selective output heads](docs/SELECTIVE_HEAD.md) skip vocabulary projection for
 unfinished prompt chunks in direct generation and serving.
 For smaller resident weights, see [Q8 inference](docs/Q8_INFERENCE.md), including
