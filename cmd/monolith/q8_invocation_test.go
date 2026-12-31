@@ -28,7 +28,7 @@ func TestQ8InvocationWideAndIndependentOwners(t *testing.T) {
 	x, dense, _ := linearFixture(4, 513, 259)
 	w := quantizeTestParam(t, dense)
 	want := make([]float32, 4*w.Rows)
-	baselineLinearQ8Into(nil, want, x, w, 4)
+	q8ExpectedInto(nil, want, x, w, 4)
 	var wg sync.WaitGroup
 	for i := 0; i < 4; i++ {
 		wg.Add(1)
@@ -51,7 +51,7 @@ func TestQ8InvocationWideAndIndependentOwners(t *testing.T) {
 		x[i] = math.MaxFloat32 / 4
 	}
 	y := make([]float32, len(want))
-	baselineLinearQ8Into(e, want, x, w, 4)
+	q8ExpectedInto(e, want, x, w, 4)
 	linearQ8Into(e, y, x, w, 4)
 	for i := range y {
 		if math.Float32bits(y[i]) != math.Float32bits(want[i]) {
@@ -75,7 +75,7 @@ func TestQ8InvocationExact(t *testing.T) {
 						guarded[i] = -777
 					}
 					got := guarded[1 : len(guarded)-1]
-					baselineLinearQ8Into(e, want, x, w, rows)
+					q8ExpectedInto(e, want, x, w, rows)
 					linearQ8Into(e, got, x, w, rows)
 					assertQ4InvocationCleared(t, e)
 					if guarded[0] != -777 || guarded[len(guarded)-1] != -777 {

@@ -211,7 +211,10 @@ jobs:
           MONOLITH_Q4_FFN_AVX2=all+attention go test -race -count=1 -run '^TestQ4(Attention|FFN)' ./cmd/monolith
           MONOLITH_Q8_HEAD_AVX2=pair go test -race -count=1 -run '^TestQ8HeadAVX2' ./cmd/monolith
           if /lib64/ld-linux-x86-64.so.2 --help | grep -F 'x86-64-v3 (supported, searched)' >/dev/null; then
-            MONOLITH_Q4_FFN_AVX2=all+attention GOAMD64=v3 go test -count=1 -run '^TestQ4' ./cmd/monolith
+            MONOLITH_Q4_FFN_AVX2=all+attention GOAMD64=v3 go test -count=1 -run '^Test(Q4|.*Q8|.*LowBit)' ./cmd/monolith
+            GOAMD64=v3 go test -tags=purego -count=1 -run 'Q8|LowBit' ./cmd/monolith
+          else
+            echo 'Skipping GOAMD64=v3 checks on this runner (v3 support not detected).'
           fi
           MONOLITH_Q4_FFN_AVX2=all+attention go test -tags=purego -run '^TestQ4' ./cmd/monolith
       - name: Exercise native Q4 opt-in on macOS
@@ -223,5 +226,8 @@ jobs:
       - name: Exercise the pure Go Q4 and Q8 paths on macOS
         if: runner.os == 'macOS'
         run: MONOLITH_Q4_FFN_NEON=all+attention go test -tags=purego -run '^TestQ[48]' ./cmd/monolith
+      - name: Check Q8 rounding without inlining on macOS
+        if: runner.os == 'macOS'
+        run: go test -gcflags=-l -count=1 -run '^TestQ8(UnscaledProductRounding|HeadNEONTiles|HeadNEONDispatch)$' ./cmd/monolith
       - name: Exercise CLI and deterministic resume
         run: ./scripts/smoke.sh
