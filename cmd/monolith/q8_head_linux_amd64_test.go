@@ -77,9 +77,17 @@ func TestQ8HeadAVX2OptInAndFallback(t *testing.T) {
 		w := quantizeTestParam(t, dense)
 		e := newKernelExecutor(4)
 		for n := 1; n <= 2; n++ {
-			got, want := make([]float32, n*out), make([]float32, n*out)
+			buf, want := make([]float32, n*out+2), make([]float32, n*out)
+			got := buf[1 : len(buf)-1]
+			buf[0], buf[len(buf)-1] = 37, 43
+			for i := range got {
+				got[i] = float32(math.NaN())
+			}
 			linearQ8Into(e, want, x, w, n)
 			linearQ8HeadPairAVX2(e, got, x, w, n)
+			if buf[0] != 37 || buf[len(buf)-1] != 43 {
+				t.Fatal("out of range store")
+			}
 			exactWorkerFloats(t, got, want)
 		}
 		e.close()

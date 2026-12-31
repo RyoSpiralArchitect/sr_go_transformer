@@ -1,0 +1,76 @@
+//go:build !purego && !amd64.v3
+
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"runtime"
+	"testing"
+	"time"
+)
+
+func TestHeadCost(t *testing.T) {
+	if os.Getenv("HEAD_COST") != "1" {
+		t.Skip("manual")
+	}
+	if q8NativeHead == nil || !q4HasAVX2() || runtime.GOMAXPROCS(0) != 4 {
+		t.Fatal("requires AVX2 with four Ps")
+	}
+	const d = 3072
+	const out = 128256
+	w := newInferenceParamFormat("output", out, d, true, "q8")
+	var rnd uint32 = 42
+	rand := func() uint32 { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd }
+	for i := range w.Q8.Values {
+		w.Q8.Values[i] = int8(rand() >> 24)
+	}
+	for i := range w.Q8.Scales {
+		w.Q8.Scales[i] = float32(1+rand()%2048) / 65536
+	}
+	x := make([]float32, 2*d)
+	for i := range x {
+		x[i] = float32(int(rand()>>16)-32768) / 1357
+	}
+	y := make([]float32, out*2+2)
+	y[0], y[len(y)-1] = 37, 43
+	ref := make([]float32, out*2)
+	e := newKernelExecutor(4)
+	defer e.close()
+	for _, workers := range []int{1, 4} {
+		pool := newKernelExecutor(workers)
+		for _, rows := range []int{1, 2} {
+			linearQ8Into(pool, ref[:out*rows], x, w, rows)
+			linearHeadInto(pool, y[1:1+rows*out], x, w, rows)
+			exactWorkerFloats(t, y[1:1+rows*out], ref[:rows*out])
+		}
+		pool.close()
+	}
+	if y[0] != 37 || y[len(y)-1] != 43 {
+		t.Fatal("wide store")
+	}
+	runtime.GC()
+	for round := -1; round < 12; round++ {
+		order := "PV"
+		if round%4 == 1 || round%4 == 2 {
+			order = "VP"
+		}
+		for _, arm := range order {
+			start := time.Now()
+			if arm == 'P' {
+				linearQ8Into(e, y[1:1+out*2], x, w, 2)
+			} else {
+				linearHeadInto(e, y[1:1+out*2], x, w, 2)
+			}
+			ns := time.Since(start).Nanoseconds()
+			exactWorkerFloats(t, y[1:1+out*2], ref)
+			b, err := json.Marshal(map[string]any{"round": round, "arm": string(arm), "ns": ns, "rows": out, "values": out * 2, "first": math.Float32bits(y[1]), "last": math.Float32bits(y[len(y)-2])})
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Println(string(b))
+		}
+	}
+}

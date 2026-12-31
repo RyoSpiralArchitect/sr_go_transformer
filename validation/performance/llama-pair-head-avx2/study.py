@@ -12,11 +12,14 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "llama-inflight-prefill"))
 import audit as prefill
+import integration
 from intel import intel_order, prepare
 from stagger import require
 from verify_http import screen, summarize, verify_http
 
 PREVIOUS = "b054afb3be865c1698183dc9bde09dfac39514b9bc2734a03b226197ebb47b23"
+MEASURED = "611e313a16a1eb741b96381477a62b7ba7508fbd36560911822a0522964ee06a"
+REVIEWED = "824ac7b787ec1a7351cd16b05a9feb09a456219ada70a1947cdf9b1d0ea2645b"
 PROBE = "0c563e8f5ff3fb10e9f9544bd8efc621b51731329e496d0a680ef4ccc421de62"
 SERVER = "1a69d61078160b0812edc84de95ea424aa702e49d5f9527372b7a1067396d67b"
 DECODE = "913497582d9dfe2b45fdbd54637197da878d8860f541132ffa48205334578a0c"
@@ -125,10 +128,14 @@ def compute(data):
     return dict(head=measured, http=http, decode=repeat), sorted(misses)
 
 
+COVERAGE = "ebdb410590e90fcd7867a16c5d2ac601f285ac979d644bf51c4a45ef0788917a"
+
+
 def verify(data, decision, release=False):
     results, misses = compute(data)
     require(results == decision["results"] and misses == decision["misses"] and
             decision["status"] == ("candidate" if misses else "passed"), "decision drift")
+    prefill.host_samples.verify(data, HERE, COVERAGE)
     if release:
         require(not misses, "unmet performance criteria " + ", ".join(misses))
     return results
@@ -138,8 +145,12 @@ def load():
     record = prefill.read(HERE / "decision.json")
     for name in ("measurements.json.gz", "protocol.txt", "cost_test.go.txt",
                  "protocol-decode.txt", "decode_test.go.txt"):
-        require(sha256((HERE / name).read_bytes()).hexdigest() == record["files"][name],
+        folder = HERE / "measured" if name == "cost_test.go.txt" else HERE
+        require(sha256((folder / name).read_bytes()).hexdigest() == record["files"][name],
                 "changed file " + name)
+    require(prefill.digest(HERE / "cost_test.go.txt") ==
+            "1560f439f711ee3299666056adbe62b939cd3403166936faafcdcd22727b058f",
+            "changed guarded probe")
     data = json.loads(gzip.decompress((HERE / "measurements.json.gz").read_bytes()))
     return data, record
 
@@ -154,8 +165,7 @@ if __name__ == "__main__":
     data, record = load()
     results = verify(data, record, release=args == ["HEAD"])
     if args:
-        read = prefill.committed_sources if args == ["HEAD"] else prefill.current_sources
-        require(read(HERE.parents[2]) == data["source"], "different production sources")
+        integration.verify(HERE.parents[2], data["source"], MEASURED, REVIEWED, args == ["HEAD"])
     print("Q8 probe", results["head"])
     print("Fixed-KV decode", results["decode"])
     for group, metrics in results["http"].items():

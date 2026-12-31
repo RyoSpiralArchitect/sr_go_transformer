@@ -84,8 +84,20 @@ python3 -B -S -m unittest discover -s "$k"
 counters and digests. [Decision](decision.json) records every ratio and
 criterion. The verifier checks the previous checkpoint and outputs,
 complete schedules, host guards, numerical checks and performance rules.
-Use `--check-source` to check working files or `HEAD` to require both a
-passing decision and the measured committed production files.
+Use `--check-source` to check working files or `HEAD` to check committed
+files and require a passing historical decision. Both commands identify
+the exact measured source inventory or the separately pinned integration.
+The latter moves one prompt-reuse counter to the point of copying. The
+checker reverses that edit in memory and requires the original digest
+and every other production file to match. Timings refer to the measured
+revision. The integrated counter change has no new timing claim.
+
+The [historical cost probe](measured/cost_test.go.txt) reused its output
+buffer. A missed store could retain a correct value from an earlier call.
+The repeat procedure below uses the [guarded probe](cost_test.go.txt)
+which poisons every active output before each call and checks the prefix
+and the full unused suffix afterwards. These checks stay outside the
+timer. The historical measurements and decision are unchanged.
 
 ## Repeat with local weights
 

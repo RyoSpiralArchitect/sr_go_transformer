@@ -1,5 +1,8 @@
 //go:build !purego && !amd64.v3
 
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
 package main
 
 import (
@@ -35,21 +38,49 @@ func TestHeadCost(t *testing.T) {
 		x[i] = float32(int(rand()>>16)-32768) / 1357
 	}
 	y := make([]float32, out*2+2)
-	y[0], y[len(y)-1] = 37, 43
 	ref := make([]float32, out*2)
+	// Reset before every call, outside the timer. The suffix starts
+	// immediately after the active rows, including the one-row case.
+	reset := func(rows int) {
+		y[0] = 37
+		for i := 1; i < len(y); i++ {
+			y[i] = 43
+			if i <= rows*out {
+				y[i] = float32(math.NaN())
+			}
+		}
+	}
+	check := func(rows int) {
+		t.Helper()
+		if y[0] != 37 {
+			t.Fatal("leading store")
+		}
+		for _, v := range y[1+rows*out:] {
+			if v != 43 {
+				t.Fatal("wide store")
+			}
+		}
+		for _, v := range ref[:rows*out] {
+			if math.IsNaN(float64(v)) {
+				t.Fatal("incomplete reference")
+			}
+		}
+		exactWorkerFloats(t, y[1:1+rows*out], ref[:rows*out])
+	}
 	e := newKernelExecutor(4)
 	defer e.close()
 	for _, workers := range []int{1, 4} {
 		pool := newKernelExecutor(workers)
 		for _, rows := range []int{1, 2} {
+			for i := range ref {
+				ref[i] = float32(math.NaN())
+			}
 			linearQ8Into(pool, ref[:out*rows], x, w, rows)
+			reset(rows)
 			linearHeadInto(pool, y[1:1+rows*out], x, w, rows)
-			exactWorkerFloats(t, y[1:1+rows*out], ref[:rows*out])
+			check(rows)
 		}
 		pool.close()
-	}
-	if y[0] != 37 || y[len(y)-1] != 43 {
-		t.Fatal("wide store")
 	}
 	runtime.GC()
 	for round := -1; round < 12; round++ {
@@ -58,6 +89,7 @@ func TestHeadCost(t *testing.T) {
 			order = "VP"
 		}
 		for _, arm := range order {
+			reset(2)
 			start := time.Now()
 			if arm == 'P' {
 				linearQ8Into(e, y[1:1+out*2], x, w, 2)
@@ -65,7 +97,7 @@ func TestHeadCost(t *testing.T) {
 				linearHeadInto(e, y[1:1+out*2], x, w, 2)
 			}
 			ns := time.Since(start).Nanoseconds()
-			exactWorkerFloats(t, y[1:1+out*2], ref)
+			check(2)
 			b, err := json.Marshal(map[string]any{"round": round, "arm": string(arm), "ns": ns, "rows": out, "values": out * 2, "first": math.Float32bits(y[1]), "last": math.Float32bits(y[len(y)-2])})
 			if err != nil {
 				t.Fatal(err)
