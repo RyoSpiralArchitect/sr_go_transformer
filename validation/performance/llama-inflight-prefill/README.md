@@ -117,8 +117,9 @@ between samples, the minimum duration implied by serial observations,
 and Go test completion or both server exits. Relative times use whole
 seconds from the first M4 reading or the last Intel readiness reading.
 The three-second sampling loop allows a four-second difference after
-timestamp rounding. Interrupted launches in the mixed head archive retain
-their exceptional shutdown interval and failed status.
+timestamp rounding. One rejected launch in the mixed head archive has
+a 5.32 second interval while loading. This interval and the failure remain
+visible. No completed run receives this exception.
 
 The earlier M4 preflight logs have step numbers and measurements, but
 no timestamps. The last five eligible readings can be checked. Their

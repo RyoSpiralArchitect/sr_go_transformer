@@ -1,0 +1,235 @@
+{
+  "files": {
+    "candidate.patch.gz": "cd380c79f949f8ce2ada3c2f1faaab3d4efddb490bc232be41f349e6875b5267",
+    "measurements.json.gz": "f42b71073492986ea395c5b2873ee7cdf3c2f095f19788a8403be1f2aa349ff6",
+    "mixed_test.go.txt": "1579249a8804ecdfff9ae11d1830bfe309d38fecf91b3f85121cca1136bc0a90",
+    "prepare_test.py": "0e884cf78ff55b076c27d465e1c95526611a71c279bef9001ad8b9af03bbd113",
+    "protocol.txt": "d7bcbf89345fb75685fec67066e022f2b517a19a786e1eba09c3de62be23ac89",
+    "screen.patch.gz": "cb2e59029056479fc74e17d36a6fb68c5003b1906ce5bef0fd380752348a0659"
+  },
+  "misses": [
+    "64/different/gap",
+    "64/reverse/D/BA/5/issue-lag",
+    "64/single/gap",
+    "64/single/lead_gap"
+  ],
+  "results": {
+    "64": {
+      "different": {
+        "follow": {
+          "after_ms": 6147.6587500000005,
+          "before_ms": 6401.455374499999,
+          "ratio": 0.9300704995758458,
+          "total": 8,
+          "wins": 4,
+          "worst": 1.9213056169525373
+        },
+        "gap": {
+          "after_ms": 207.452042,
+          "before_ms": 180.8278335,
+          "ratio": 1.1017015912978558,
+          "total": 8,
+          "wins": 3,
+          "worst": 2.669877637238587
+        },
+        "last": {
+          "after_ms": 7166.705146,
+          "before_ms": 7309.7535,
+          "ratio": 0.9479465769116584,
+          "total": 8,
+          "wins": 5,
+          "worst": 1.9432657076200823
+        },
+        "lead": {
+          "after_ms": 4508.3292705,
+          "before_ms": 5022.1474165,
+          "ratio": 0.8987967525238979,
+          "total": 8,
+          "wins": 4,
+          "worst": 1.8117887574393412
+        },
+        "lead_gap": {
+          "after_ms": 153.07941599999998,
+          "before_ms": 157.314667,
+          "ratio": 1.0421253427177382,
+          "total": 8,
+          "wins": 3,
+          "worst": 2.669877637238587
+        },
+        "lead_last": {
+          "after_ms": 5717.3134580000005,
+          "before_ms": 6013.0869999999995,
+          "ratio": 0.9147729883626563,
+          "total": 8,
+          "wins": 4,
+          "worst": 1.8682585499043445
+        },
+        "lead_span": {
+          "after_ms": 965.3903335,
+          "before_ms": 1018.6392705000001,
+          "ratio": 1.0025088176955537,
+          "total": 8,
+          "wins": 4,
+          "worst": 2.087355680348504
+        },
+        "skew": {
+          "after_ms": 1383.398979,
+          "before_ms": 1477.0180415,
+          "ratio": 1.0208420736040984,
+          "total": 8,
+          "wins": 4,
+          "worst": 2.1953633981752807
+        }
+      },
+      "matching": {
+        "follow": {
+          "after_ms": 3611.5890415,
+          "before_ms": 5586.9949375,
+          "ratio": 0.5721100385848508,
+          "total": 12,
+          "wins": 11,
+          "worst": 1.241834440575844
+        },
+        "gap": {
+          "after_ms": 195.9914995,
+          "before_ms": 170.92174999999997,
+          "ratio": 0.9824509922379715,
+          "total": 12,
+          "wins": 7,
+          "worst": 2.4564532944950597
+        },
+        "last": {
+          "after_ms": 4840.7027290000005,
+          "before_ms": 6644.015520499999,
+          "ratio": 0.6688679745581493,
+          "total": 12,
+          "wins": 11,
+          "worst": 1.2715841932492427
+        },
+        "lead": {
+          "after_ms": 3657.336063,
+          "before_ms": 4072.5648125,
+          "ratio": 0.7873480360965537,
+          "total": 12,
+          "wins": 11,
+          "worst": 1.6167462683785987
+        },
+        "lead_gap": {
+          "after_ms": 195.9914995,
+          "before_ms": 167.80935399999998,
+          "ratio": 1.0337678038754614,
+          "total": 12,
+          "wins": 5,
+          "worst": 2.4544157954605788
+        },
+        "lead_last": {
+          "after_ms": 4840.287042,
+          "before_ms": 5107.150333,
+          "ratio": 0.8476241162065443,
+          "total": 12,
+          "wins": 9,
+          "worst": 1.5590255338942962
+        },
+        "lead_span": {
+          "after_ms": 1029.1567505,
+          "before_ms": 1015.8273750000001,
+          "ratio": 1.0053968010843222,
+          "total": 12,
+          "wins": 6,
+          "worst": 1.2947453600882508
+        },
+        "skew": {
+          "after_ms": 0.5214375,
+          "before_ms": 1445.493,
+          "ratio": 0.00032553273227653294,
+          "total": 12,
+          "wins": 12,
+          "worst": 0.0005100431763698371
+        }
+      },
+      "single": {
+        "follow": {
+          "after_ms": 2740.409604,
+          "before_ms": 2694.8046875,
+          "ratio": 1.0167673004113298,
+          "total": 8,
+          "wins": 3,
+          "worst": 1.2942378470349498
+        },
+        "gap": {
+          "after_ms": 164.144229,
+          "before_ms": 130.53256199999998,
+          "ratio": 1.155998770204503,
+          "total": 8,
+          "wins": 2,
+          "worst": 1.336369842354649
+        },
+        "last": {
+          "after_ms": 3749.922854,
+          "before_ms": 3571.587646,
+          "ratio": 1.012999845988881,
+          "total": 8,
+          "wins": 3,
+          "worst": 1.2521972845499336
+        },
+        "lead": {
+          "after_ms": 2740.409604,
+          "before_ms": 2694.8046875,
+          "ratio": 1.0167673004113298,
+          "total": 8,
+          "wins": 3,
+          "worst": 1.2942378470349498
+        },
+        "lead_gap": {
+          "after_ms": 164.144229,
+          "before_ms": 130.53256199999998,
+          "ratio": 1.155998770204503,
+          "total": 8,
+          "wins": 2,
+          "worst": 1.336369842354649
+        },
+        "lead_last": {
+          "after_ms": 3749.922854,
+          "before_ms": 3571.587646,
+          "ratio": 1.012999845988881,
+          "total": 8,
+          "wins": 3,
+          "worst": 1.2521972845499336
+        },
+        "lead_span": {
+          "after_ms": 1009.51325,
+          "before_ms": 876.7829585,
+          "ratio": 1.0813528556009997,
+          "total": 8,
+          "wins": 2,
+          "worst": 1.2603178348419966
+        }
+      }
+    },
+    "mixed": {
+      "seven": {
+        "after_ms": 589.351375,
+        "before_ms": 639.361229,
+        "by_order": [
+          0.9022716999134407,
+          0.9204526023831584
+        ],
+        "ratio": 0.9204526023831584,
+        "total": 16,
+        "wins": 14
+      },
+      "slowest": {
+        "after_ms": 94.663979,
+        "before_ms": 103.3110835,
+        "by_order": [
+          0.9032456114527112,
+          0.9528616583078094
+        ],
+        "ratio": 0.9452634568756049,
+        "total": 16,
+        "wins": 11
+      }
+    }
+  },
+  "status": "candidate"
+}

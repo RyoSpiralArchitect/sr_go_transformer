@@ -129,6 +129,9 @@ jobs:
       - name: Replay the Llama in-flight prefill candidate and its failed controls
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/llama-inflight-prefill
+      - name: Replay the Apple mixed prefill and decode study
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/llama-mixed-head
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-key-scores
