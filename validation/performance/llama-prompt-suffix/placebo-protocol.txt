@@ -1,0 +1,11 @@
+Additional negative control after the staggered actor stop. Do not retry
+or replace any observation, remove a failure or open the HTTP stage.
+Measure variability for unrelated prompts in exactly the same arm P of
+the original actor probe. Only the receipt label changes. X and Y use
+the same executable, logic, sampler, chunks, inputs and timing boundaries.
+Use the same AC, memory, swap, disk and load checks. Condition twice
+on AC prompts, then run XY YX YX XY in three blocks, alternating AC and
+CA in each block. Report all 12 pairs, the largest leader gap ratios in
+each block of four pairs, and second-run over first-run changes. Count
+pairs outside [0.90,1.10] on leader gap. Descriptive only. No causal
+attribution to host, arm, worker or input order. No release decision.

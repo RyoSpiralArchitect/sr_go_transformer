@@ -1,0 +1,36 @@
+2026-12-30. Independent diagnostic for the last paired prompt chunk.
+This has no effect on existing HTTP gates. Test the final chunk only.
+The hypothesis is that copying additional KV for non-terminal matches costs
+less than recomputing the last two full 16-row chunks. A 15-row forward
+saves most arithmetic but the 8-row prompt kernel on M4 may favor a
+multiple of eight. Include the four-row Go case. Test all three.
+
+One resident Llama 3.2 3B model per host, 4 workers/Go Ps, FP16 KV,
+Q4-mixed as in #121. M4 uses the #121 runtime and the reference M4
+checkpoint. Linux, only if idle, uses the #122 runtime with AVX2 pair
+and Q4 all+attention and its own checkpoint. Do not mix hosts.
+Use the same inputs A and B as in #121, 64 IDs with 63 in common.
+Stage 48 IDs in three 16-row calls, copying each committed chunk.
+Reset both independent cache positions to 48 per observation. Their
+first 48 rows must be unchanged. Compare these arms:
+P runs two 16-row chunks together. E runs 8 shared then 2 x 8.
+Q runs 12 shared then 2 x 4. T runs 15 shared then 2 x 1.
+In split cases copy only committed rows before both logit requests.
+Measure all forwards for that suffix, KV copy, and order checks, excluding
+model setup, first 48 positions, output selection, digesting, HTTP and
+scheduler overhead. Record both parts separately. Never time sampling.
+Independent from actor and HTTP timings. No claim for time to first token
+until a new actor and a separate fresh production HTTP study both pass.
+
+Run PETQ once for conditioning. Use a balanced Williams design
+PETQ EQPT QTEP TPQE (each arm follows every other arm once).
+Repeat this four-row matrix twice, first AB then BA.
+Freeze the machine-readable design now. Require 8 full observations per
+arm, 8 exact logit and committed KV digests per prompt across all arms
+and orders, plus first-token parity with historical checks. Check retained
+workspace after the conditioning baseline. For a candidate require median
+paired duration <=0.95 of P, at least 6/8 wins and both orders <1.
+If several qualify, shortlist the smallest median ratio per host.
+Report every arm and order even if none passes. Never pool data, trim
+outliers or rerun on a timing failure. Same guards and interruption rules
+as the original host. Never time this while another trial runs.
