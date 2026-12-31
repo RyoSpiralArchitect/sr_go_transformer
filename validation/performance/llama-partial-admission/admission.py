@@ -10,8 +10,11 @@ import sys
 import admission_check as check
 import admission_clients as clients
 from stagger import require
+import integration
 
 HERE = Path(__file__).resolve().parent
+MEASURED = "78eeae751a19258022ca02c4748fc315361ab7ec8ecdb1cb85bea76cb2b9c828"
+REVIEWED = "6ad4cf61103f7b5ccd00be9751a283a814370fa2a573b864b57f214ee86da22d"
 FILES = ("protocol.txt", "inputs.json", "measurements.json.gz", "stage_admission.py",
          "admission_check.py", "admission_clients.py", "make_partial_inputs.py")
 INPUTS = "29d00c2e0dc4ab849fce07da16aa84dd3889c9d7f230b5c1349039341d256781"
@@ -39,7 +42,7 @@ def compute(data):
     combined = {}
     for i, record in enumerate(data["http"]):
         audit.guard(record, "m4")
-        pairs, late = clients.verify(record["rows"], i, seen)
+        pairs, late = clients.verify(record["rows"], i, seen, historical=True)
         combined.update(pairs)
         result["wave" + str(i)] = check.summarize(pairs)
         issues.extend("http/" + k for k in late)
@@ -49,10 +52,14 @@ def compute(data):
     return result, sorted(issues)
 
 
+COVERAGE = "572221b9598a50c827c75c52a98b3a6c10d9ae20395161e58b3355cdf36e3476"
+
+
 def verify(data, decision, release=False):
     results, issues = compute(data)
     require(results == decision["results"] and issues == decision["misses"] and
             decision["status"] == ("candidate" if issues else "passed"), "decision drift")
+    audit.host_samples.verify(data, HERE, COVERAGE)
     if release:
         require(not issues, "unmet performance criteria " + ", ".join(issues))
     return results
@@ -64,8 +71,12 @@ def load():
     record = audit.read(paths[0])
     require((paths[0].name == "decision.json") == (record["status"] == "passed"),
             "wrong publication status")
+    require(record["files"]["measurements.json.gz"] ==
+            "bbe7314270b3c7603b975ff2b797db79d76092f3150d53c7d365bd047ba97f15",
+            "unrecognized historical archive")
     for name in FILES:
-        require(audit.digest(HERE / name) == record["files"][name], "changed file " + name)
+        folder = HERE / "measured" if name == "admission_clients.py" else HERE
+        require(audit.digest(folder / name) == record["files"][name], "changed file " + name)
     data = json.loads(gzip.decompress((HERE / "measurements.json.gz").read_bytes()))
     return data, record
 
@@ -77,8 +88,7 @@ if __name__ == "__main__":
     data, record = load()
     result = verify(data, record, release=args == ["HEAD"])
     if args:
-        read_sources = audit.committed_sources if args == ["HEAD"] else audit.current_sources
-        require(read_sources(HERE.parents[2]) == data["source"], "different production sources")
+        integration.verify(HERE.parents[2], data["source"], MEASURED, REVIEWED, args == ["HEAD"])
     for label, groups in result.items():
         for group, metrics in sorted(groups.items()):
             print(label, group, *(f"{k}={metrics[k]['ratio']:.4f}"

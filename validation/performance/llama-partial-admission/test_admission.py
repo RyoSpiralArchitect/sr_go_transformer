@@ -3,8 +3,12 @@
 """Check admission accounting, paired evidence and publication boundaries."""
 
 from copy import deepcopy
+from hashlib import sha256
 import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import admission as audit
 
@@ -23,6 +27,23 @@ class AdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, reason):
             audit.compute(self.data)
 
+    def test_truncated_telemetry(self):
+        run = self.data["http"][0]
+        run["host"] = run["host"][:2] + run["host"][-1:]
+        with self.assertRaisesRegex(ValueError, "host"):
+            audit.verify(self.data, self.record)
+
+    def test_wall_offsets_are_part_of_the_record(self):
+        run = self.data["actor"]
+        clock = audit.audit.read(audit.HERE / "host-coverage.json")["actor"]
+        audit.audit.host_samples.verify_run(run, clock)
+        with self.assertRaisesRegex(ValueError, "clock mismatch"):
+            audit.audit.host_samples.verify_run(run, dict(clock, wall_offsets_cs=[]))
+        # Shift a UTC timestamp while leaving the monotonic sequence intact.
+        clock["seconds"][2] -= 2
+        with self.assertRaisesRegex(ValueError, "clock mismatch|gap in host"):
+            audit.audit.host_samples.verify_run(run, clock)
+
     def test_decision(self):
         result = audit.verify(self.data, self.record)
         for label in ("actor", "http"):
@@ -35,14 +56,24 @@ class AdmissionTests(unittest.TestCase):
         else:
             audit.verify(self.data, self.record, release=True)
 
-    def test_release_requires_all_conditions(self):
-        # Even an accurately recorded miss cannot pass publication.
+    def test_actor_failure_stops_before_http(self):
         self.data["http"] = []
         for row in self.actor[1:]:
-            if row["Case"]["Arm"] == "P" and row["Case"]["Group"] == "eight":
-                row["Times"][1] = [t * 10 for t in row["Times"][1]]
+            if row["Case"]["Arm"] == "D" and row["Case"]["Group"] == "eight":
+                row["Times"][1] = [t // 2 for t in row["Times"][1]]
         result, misses = audit.compute(self.data)
         self.assertIn("actor/eight/follow", misses)
+        self.assertNotIn("http", result)
+
+    def test_release_requires_all_conditions(self):
+        # Keep all acquired clocks while making the HTTP comparator faster.
+        for wave in self.data["http"]:
+            for row in wave["rows"][2:-3]:
+                if row["arm"] == "D" and row["group"] == "eight":
+                    stream = row["streams"][1]
+                    stream["times"] = [(t + stream["start"]) // 2 for t in stream["times"]]
+        result, misses = audit.compute(self.data)
+        self.assertIn("http/eight/follow", misses)
         record = dict(self.record, results=result, misses=misses, status="candidate")
         audit.verify(self.data, record)
         with self.assertRaisesRegex(ValueError, "unmet performance criteria"):
@@ -131,7 +162,7 @@ class AdmissionTests(unittest.TestCase):
         inputs = json.loads((audit.HERE / "inputs.json").read_text())
         seen, hashes = audit.check.reference(inputs)
         audit.check.check(self.data["bits"]["D"], "D", inputs, seen, hashes)
-        pairs, _ = audit.clients.verify(self.data["http"][1]["rows"], 1, seen)
+        pairs, _ = audit.clients.verify(self.data["http"][1]["rows"], 1, seen, historical=True)
         metrics = pairs[1, row["group"], row["pair"], row["cohort"]][row["arm"]]
         self.assertEqual(metrics["follow"], (follow["times"][0] - follow["start"]) / 1e6)
         self.assertEqual(metrics["last"], max(lead["times"][-1], follow["times"][-1]) / 1e6)
@@ -160,6 +191,41 @@ class AdmissionTests(unittest.TestCase):
         scores["single"]["lead"]["ratio"] = 1.05000001
         scores["matching"]["gap"]["ratio"] = 1.10000001
         self.assertCountEqual(audit.check.misses(scores), ["single/lead", "matching/gap"])
+
+    def test_fixed_input_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            raw = (audit.HERE / "inputs.json").read_bytes()
+            (path / "manifest.json").write_bytes(raw)
+            self.assertEqual(audit.clients.manifest(path), json.loads(raw))
+            changed = json.loads(raw)
+            changed["A64"] = changed["H64"]
+            (path / "manifest.json").write_text(json.dumps(changed))
+            with self.assertRaisesRegex(ValueError, "different input manifest"):
+                audit.clients.manifest(path)
+
+    def test_capture_actual_request(self):
+        clients = audit.clients
+        with patch.object(clients.stagger, "request", return_value={}) as send, \
+                clients.RequestPool(max_workers=1) as pool:
+            task = pool.submit(send, 9000, "test 🍋", 64, 8, None)
+            self.assertEqual(task.result()["input_sha256"], sha256("test 🍋".encode()).hexdigest())
+            send.assert_called_once_with(9000, "test 🍋", 64, 8, None)
+
+    def test_same_output_different_prompt(self):
+        rows = self.data["http"][0]["rows"]
+        with self.assertRaisesRegex(ValueError, "input hash"):
+            audit.clients.verify_fresh(rows, 0)
+        fixed = audit.clients.manifest()
+        for row in rows[2:-3]:
+            for letter, stream in zip(row["cohort"], row["streams"], strict=True):
+                stream["input_sha256"] = fixed[letter + "64"]["sha"]
+        audit.clients.verify_fresh(rows, 0)
+        lead, follow = rows[4]["streams"]
+        self.assertEqual((lead["ids"], lead["text"]), (follow["ids"], follow["text"]))
+        lead["input_sha256"], follow["input_sha256"] = follow["input_sha256"], lead["input_sha256"]
+        with self.assertRaisesRegex(ValueError, "input hash"):
+            audit.clients.verify_fresh(rows, 0)
 
     def test_clients(self):
         if not self.data["http"]:

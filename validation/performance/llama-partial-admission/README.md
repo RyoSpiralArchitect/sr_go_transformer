@@ -44,6 +44,16 @@ Each preconnected client measures its first event from its own send.
 The eighth-event measurements use the leader's send as the origin.
 Both waves reversed the comparison order within each group. The second
 wave also reversed the server startup and first measurement orders.
+The client aimed to sample the leader at 20 ms, then send the follower
+at 40 ms. The sample established that the first tick was in progress
+at that observation only.
+
+A64 and H64 produced identical output IDs and text. The original HTTP
+records contain the planned order and aggregate work counters. Without
+per-send prompt hashes they cannot independently distinguish an AH/HA
+swap. The independent numerical probes checked both prompts and their
+distinct KV states. Fresh HTTP clients check the fixed input manifest and
+record a digest of the prompt passed to each request.
 
 | Shared IDs | First leader | First follower | Faster follower | Eighth leader | Both eighth | Leader max gap | Either max gap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -117,6 +127,20 @@ still has the same number of input rows to process up to its first
 event. Variation in that interval cannot be attributed entirely to
 prefix copying. The largest individual leader gap with 8 shared IDs
 went from 155 to 200 ms.
+
+On the 63-ID control the leader's time from its first to its eighth
+event increased by **11.99%** and improved in only 6 of 16 pairs.
+This additional interval is separate from the four event clocks and
+the two maximum gaps in the frozen criteria.
+
+The preserved actor run lasted 721.30 seconds. The host sampler recorded
+UTC in whole seconds after each sample and monotonic elapsed time before
+it. Their offsets from the first reading differed by up to 1.19 seconds
+over the run. The [coverage record](host-coverage.json) lists all 15
+offsets above 1.10 seconds. Consecutive monotonic samples were at most
+3.08 seconds apart, with the two clocks' adjacent intervals differing by
+at most 0.98 seconds. Each stage has an exit code of zero. Preflight
+readings lack timestamps, so the exact preflight duration is unknown.
 
 ## Output and storage checks
 

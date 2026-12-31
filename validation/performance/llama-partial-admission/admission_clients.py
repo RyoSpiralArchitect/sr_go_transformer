@@ -16,6 +16,32 @@ from stagger import require
 from paired import clients
 from verify_actor import PAGE
 
+HERE = Path(__file__).resolve().parent
+INPUTS = "29d00c2e0dc4ab849fce07da16aa84dd3889c9d7f230b5c1349039341d256781"
+
+
+def manifest(inputs=None):
+    raw = (HERE / "inputs.json").read_bytes()
+    require(sha256(raw).hexdigest() == INPUTS, "changed reference manifest")
+    if inputs is not None:
+        require((inputs / "manifest.json").read_bytes() == raw, "different input manifest")
+    return json.loads(raw)
+
+
+def record_request(port, prompt, *args, **kwargs):
+    # Hash the actual immutable string handed to the HTTP caller. Computing
+    # this before request() keeps it outside the synchronized send clock.
+    digest = sha256(prompt.encode()).hexdigest()
+    stream = stagger.request(port, prompt, *args, **kwargs)
+    stream["input_sha256"] = digest
+    return stream
+
+
+class RequestPool(ThreadPoolExecutor):
+    def submit(self, fn, /, *args, **kwargs):
+        require(fn is stagger.request, "unexpected HTTP function")
+        return super().submit(record_request, *args, **kwargs)
+
 
 def schedule(order):
     for arm in order:
@@ -26,12 +52,12 @@ def schedule(order):
 def run(model, inputs, folder, bins, wave):
     require(wave in (0, 1), "unknown wave")
     order = ("DP", "PD")[wave]
-    manifest = json.loads((inputs / "manifest.json").read_text())
+    fixed = manifest(inputs)
     prompts = {}
     for letter in "ABCHJ":
         key = letter + "64"
         text = (inputs / (key + ".txt")).read_text()
-        require(sha256(text.encode()).hexdigest() == manifest[key]["sha"], "input changed")
+        require(sha256(text.encode()).hexdigest() == fixed[key]["sha"], "input changed")
         prompts[letter] = text
     folder.mkdir(exist_ok=False)
     ports = {}
@@ -40,7 +66,7 @@ def run(model, inputs, folder, bins, wave):
     flags[flags.index("-kv-mib") + 1] = "21"
     try:
         stagger.http.FLAGS = [*flags, "-coalesce-prefill"]
-        with ExitStack() as stack, ThreadPoolExecutor(max_workers=2) as pool:
+        with ExitStack() as stack, RequestPool(max_workers=2) as pool:
             for arm in order:
                 require(sha256((bins / arm).read_bytes()).hexdigest() == policy.SERVERS[arm],
                         "unexpected binary")
@@ -52,8 +78,9 @@ def run(model, inputs, folder, bins, wave):
     stagger.emit(complete=True, wave=wave, order=order, length=64, coalescing=["D", "P"])
 
 
-def verify(rows, wave, seen):
+def verify(rows, wave, seen, *, historical=False):
     require(wave in (0, 1), "wave")
+    fixed = manifest()
     order = ("DP", "PD")[wave]
     plan = list(schedule(order))
     require(len(rows) == len(plan) + 5, "incomplete wave")
@@ -69,6 +96,12 @@ def verify(rows, wave, seen):
         arm, group, i, cohort = expected
         require(expected == (row["arm"], row["group"], row["pair"], row["cohort"])
                 and row["wave"] == wave, "changed order")
+        for letter, stream in zip(cohort, row["streams"], strict=True):
+            if historical:
+                require("input_sha256" not in stream, "unexpected historical input hash")
+            else:
+                require(stream.get("input_sha256") == fixed[letter + "64"]["sha"],
+                        "wrong or missing per-send input hash")
         values, on_time = clients.observe(row, 64, seen)
         if not on_time:
             issues.append(f"{wave}/{arm}/{cohort}/{i}/issue-lag")
@@ -85,6 +118,21 @@ def verify(rows, wave, seen):
     return pairs, issues
 
 
+def verify_fresh(rows, wave):
+    import admission
+    data, _ = admission.load()
+    inputs = manifest()
+    seen, hashes = policy.reference(inputs)
+    policy.check(data["bits"]["D"], "D", inputs, seen, hashes)
+    pairs, issues = verify(rows, wave, seen)
+    require(not issues, "issue window " + ", ".join(issues))
+    return policy.summarize(pairs)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--verify-wave":
+        rows = [json.loads(line) for line in Path(sys.argv[2]).read_text().splitlines()]
+        print(json.dumps(verify_fresh(rows, int(sys.argv[3])), sort_keys=True))
+        sys.exit(0)
     model, inputs, folder, bins, wave = sys.argv[1:]
     run(Path(model), Path(inputs), Path(folder), Path(bins), int(wave))

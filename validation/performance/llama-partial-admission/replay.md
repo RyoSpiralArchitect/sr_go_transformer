@@ -14,7 +14,10 @@ python3 -B -S "$k/admission.py" --check-source
 With `HEAD` the verifier checks the committed production files and
 requires every release criterion. With no flags it checks the saved
 record, even after later commits change the runtime. Neither command
-performs inference.
+performs inference. Both source checks identify the original revision
+or the separately pinned integration with a prompt-copy counter move
+and two Linux-only Q8 files. The verifier reconstructs the measured
+engine digest after reversing that move. Timings are historical.
 
 ## Build from both pinned revisions
 
@@ -88,10 +91,18 @@ Retain all streamed event times, including any late issue. Report
 wave and pooled results separately. The two servers use distinct
 loopback ports and independent weights, workers and memory budgets.
 
+The [historical client](measured/admission_clients.py) is preserved to
+verify the archive. For a fresh wave, keep the generated input manifest
+identical to `inputs.json`. Check the per-send hashes, event order,
+outputs, clocks and release counters for each wave as shown below. This
+check does not score a new combined experiment or verify its host logs.
+
 ```sh
+set -e
 for i in 0 1; do
   python3 -B -S "$k/admission_clients.py" "$MODEL" "$work/inputs" \
     "$work/servers-$i" "$work/bin" "$i" > "$work/http-$i.log"
+  python3 -B -S "$k/admission_clients.py" --verify-wave "$work/http-$i.log" "$i"
 done
 ```
 
