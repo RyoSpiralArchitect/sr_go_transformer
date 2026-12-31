@@ -101,9 +101,31 @@ python3 -B -S -m unittest discover -s "$kit"
 nanoseconds, counters, host samples and the separate actor records. Replay
 checks the previous study, host guards, exact order, accounting, storage,
 outputs and complete decision. `audit.py --check-source` additionally checks
-the current production files against P. `audit.py HEAD` requires all
+the current production files against the **measured** P at `c62ce5f`.
+The later fix to count completed KV copies even on cancellation changes
+the source hash. The timing results describe the original build.
+`audit.py HEAD` requires all
 performance criteria and matching committed sources. It rejects this
 candidate even with correctly recorded misses.
+
+### Host log coverage
+
+The [relative sample times](host-coverage.json) were recovered from the
+original local logs. Each entry binds a stage to all of its archived
+host samples, including the final check. The verifier checks the interval
+between samples, the minimum duration implied by serial observations,
+and Go test completion or both server exits. Relative times use whole
+seconds from the first M4 reading or the last Intel readiness reading.
+The three-second sampling loop allows a four-second difference after
+timestamp rounding. Interrupted launches in the mixed head archive retain
+their exceptional shutdown interval and failed status.
+
+The earlier M4 preflight logs have step numbers and measurements, but
+no timestamps. The last five eligible readings can be checked. Their
+16-second span cannot be independently recovered. A test's saved PASS
+line is distinct from the wrapper exit code, which is available only in
+some runs. Future captures should retain monotonic elapsed time through
+preflight and shutdown, and the final wrapper result.
 
 ## Reproduce with local weights
 
