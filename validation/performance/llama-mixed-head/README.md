@@ -40,8 +40,12 @@ check compared against the preconditioning capacity and rejected that
 for this correction.
 
 The screen switches the implementation within the head function. The
-final code dispatches next to the call in `prefillSelected`, so stage
-profiling can time either branch. A separate probe of that build checks
+final code dispatches next to the call in `prefillSelected`. The candidate
+patch contains only the Go package. To time both branches, also use
+`scripts/context_sweep_current.py` and its timing test from
+[af7ff0a](https://github.com/RyoSpiralArchitect/sr_go_transformer/commit/af7ff0a7a9927a1c43442941482bd725e3872c36)
+in a separate export. The earlier profiling script misses the mixed call.
+A separate probe of that build checks
 ten streams against both earlier implementations. This covers all 80
 full rows of 128,256 FP32 logits, committed FP16 KV through the final
 forward step, token IDs, text, usage, ticks and storage. It includes a
@@ -112,7 +116,13 @@ python3 -B -S -m unittest discover -s "$k"
 include probe records, host samples, interrupted launches, binary and
 model hashes, counters, request order and stream timestamps. Replay
 also checks the earlier in-flight decision. `mixed.py --check-source`
-checks the parent sources and reapplies the patch in a temporary directory. `mixed.py HEAD`
+exports the measured parent (`c62ce5f`) from a full clone, checks all of
+its production sources and reapplies the patch in a temporary directory.
+The [relative sample times](host-coverage.json) cover both interrupted
+launches as well as both completed waves. The second interrupted launch
+had a 5.32 s sampler interval during loading. It contributes no requests.
+See the [limits of these logs](../llama-inflight-prefill#host-log-coverage).
+`mixed.py HEAD`
 requires a passing decision and the measured committed sources.
 
 ## Repeat with local weights

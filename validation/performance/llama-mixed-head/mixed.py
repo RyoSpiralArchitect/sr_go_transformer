@@ -106,7 +106,8 @@ def check_stopped_load(run, elapsed):
             all(s["ac"] and s["free_mib"] >= 4096 and
                 s["swapouts"] == samples[0]["swapouts"] for s in samples),
             "wrong host interruption")
-    prefill.guard(dict(pre=run["pre"], host=samples[:-2] + samples[-1:]), "m4")
+    prefill.guard(dict(pre=run["pre"], host=samples[:-2] + samples[-1:]), "m4",
+                  interrupted=True)
     events = run["rows"]
     require(len(events) == 3 and not any("streams" in r for r in events) and
             [r["arm"] for r in events] == ["P", "D", "P"] and
@@ -163,9 +164,10 @@ def compute(data):
     require(data["binary"] == {"D": base["binary"]["m4"]["D"], "P": SERVER}
             and data["probes"] == PROBES and data["revision"] == PRODUCTION
             and data["model"] == base["models"]["m4"], "build identity")
-    changed = {k for k, v in base["source"].items() if data["source"].get(k) != v}
-    require(set(data["source"]) == set(base["source"]) and changed ==
-            {"cmd/monolith/monolith.go", "cmd/monolith/q8_head_darwin_arm64.go"}, "runtime delta")
+    expected = dict(base["source"])
+    expected["cmd/monolith/monolith.go"] = "269fb85469d261369d4f6b8bf3cbf0f61479dcd1657771b067f590a3f6fff23e"
+    expected["cmd/monolith/q8_head_darwin_arm64.go"] = "049a3ba26373b34443d4fde14697f10e41d1943e8bca00728782b461da37be32"
+    require(data["source"] == expected, "runtime delta")
     for probe in ("bits", "mixed"):
         prefill.guard(data[probe], "m4")
     check_interruption(data["stopped"])
@@ -190,10 +192,14 @@ def compute(data):
     return result, sorted(misses)
 
 
+COVERAGE = "1cfc05a752d397e0cb10983d1c4082e4210708c634c00dcb6ca3646598cf9c5d"
+
+
 def verify(data, decision, release=False):
     results, misses = compute(data)
     require(results == decision["results"] and misses == decision["misses"] and
             decision["status"] == ("candidate" if misses else "passed"), "decision drift")
+    prefill.host_samples.verify(data, HERE, COVERAGE)
     if release:
         require(not misses, "unmet performance criteria " + ", ".join(misses))
     return results
@@ -210,14 +216,14 @@ def load():
 
 def check_source(data):
     root = HERE.parents[2]
-    sources = prefill.current_sources(root)
-    require(sources == previous()["source"], "different pre-study production sources")
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder)
-        for name in sources:
-            dest = target / name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes((root / name).read_bytes())
+        # Replay against the measured parent, including after the cancellation
+        # accounting fix. Never apply the historical patch to the live checkout.
+        original = subprocess.check_output(
+            ["git", "archive", prefill.PAIR, "go.mod", "go.sum", "cmd/monolith"], cwd=root)
+        subprocess.run(["tar", "-xf", "-"], cwd=target, input=original, check=True)
+        require(prefill.current_sources(target) == previous()["source"], "different pre-study production sources")
         patch = gzip.decompress((HERE / "candidate.patch.gz").read_bytes())
         subprocess.run(["git", "apply", "--no-index", "-"], cwd=target, input=patch, check=True)
         require(prefill.current_sources(target) == data["source"], "different candidate sources")

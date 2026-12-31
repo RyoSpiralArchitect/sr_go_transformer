@@ -16,6 +16,17 @@ class MixedHead(unittest.TestCase):
         self.data = deepcopy(self.raw)
         self.rows = self.data["mixed"]["rows"]
 
+    def test_candidate_source_digest(self):
+        self.data["source"]["cmd/monolith/monolith.go"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "runtime delta"):
+            mixed.compute(self.data)
+
+    def test_truncated_telemetry(self):
+        run = self.data["http"]["64"][0]
+        run["host"] = run["host"][:2] + run["host"][-1:]
+        with self.assertRaisesRegex(ValueError, "host"):
+            mixed.verify(self.data, self.decision)
+
     def test_replay(self):
         result = mixed.verify(self.data, self.decision)
         self.assertEqual(result["mixed"]["seven"]["total"], 16)
@@ -99,8 +110,8 @@ class MixedHead(unittest.TestCase):
 
     def test_reject_candidate(self):
         for row in self.rows[2:-1]:
-            if row["arm"] == "M":
-                row["ns"] = [t * 3 for t in row["ns"]]
+            if row["arm"] == "P":
+                row["ns"] = [t // 3 for t in row["ns"]]
         results, misses = mixed.compute(self.data)
         self.assertIn("mixed/seven", misses)
         self.assertIn("mixed/slowest", misses)
