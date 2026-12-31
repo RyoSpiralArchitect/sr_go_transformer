@@ -6,6 +6,8 @@ On Apple Silicon, ordinary builds automatically use NEON for large packed Q4 att
 
 On supported Linux amd64 CPUs, `MONOLITH_Q4_FFN_AVX2=1` accelerates two input rows for Q4 Gate, Up and Down in gated models. Use `all` to include single-row decode. The `all+attention` setting also accelerates Q/K/V/O, including GPT-2 attention. [Intel CPU measurements](validation/performance/q4-intel-avx2-20261125/)
 
+On Linux amd64, `MONOLITH_Q8_HEAD_AVX2=pair` enables an optional [two-row Q8 vocabulary projection](docs/Q8_INFERENCE.md#linux-amd64-paired-vocabulary-projection) for the Llama 3.2 3B shape with four workers. It is independent of prompt sharing and the Q4 setting.
+
 The only runtime module dependency is `golang.org/x/text/unicode/norm` for Qwen NFC tokenization.
 
 ## Features

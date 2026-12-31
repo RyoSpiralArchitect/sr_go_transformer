@@ -10,7 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from compare_inference import isolated_go_environment, numerical_signature, process_schedule, validate_case_order, write_parity_receipt
+from compare_inference import (fp32_probe_tests, isolated_go_environment, numerical_signature,
+                               process_schedule, validate_case_order, write_parity_receipt)
 
 
 class ComparisonProtocolTests(unittest.TestCase):
@@ -59,6 +60,20 @@ class ComparisonProtocolTests(unittest.TestCase):
 
 
 class BuildIsolationTests(unittest.TestCase):
+    def test_paired_q8_requires_explicit_opt_in(self):
+        key = 'MONOLITH_Q8_HEAD_AVX2'
+        with patch.dict(os.environ, {key: 'pair'}):
+            self.assertNotIn(key, isolated_go_environment(q4_ffn_avx2=True))
+            self.assertEqual(isolated_go_environment(q8_head_avx2=True)[key], 'pair')
+
+    def test_fp32_fixtures_do_not_import_candidate_only_kernels(self):
+        files = fp32_probe_tests(Path(__file__).resolve().parents[1])
+        self.assertTrue(all(path.is_file() for path in files))
+        names = {path.name for path in files}
+        self.assertTrue({'inference_workers_test.go', 'generate_workers_test.go',
+                         'prompt_prefill_test.go'} <= names)
+        self.assertFalse(any('q8_head_' in name or 'mixed_head_' in name for name in names))
+
     def test_native_q4_requires_an_explicit_probe_option(self):
         with patch.dict(os.environ, {'MONOLITH_Q4_FFN_NEON': '1', 'MONOLITH_Q4_FFN_AVX2': '1'}):
             self.assertNotIn('MONOLITH_Q4_FFN_AVX2', isolated_go_environment())

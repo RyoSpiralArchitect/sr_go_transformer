@@ -45,8 +45,10 @@ the mixed head. The disjoint prompts cannot share this prefill work.
 A and B share every ID except the final one. A and C share only BOS.
 Both servers use the same local Llama 3.2 3B checkpoint, Q4-mixed
 weights, FP16 KV, four Go Ps, no persistent prefix snapshots and eight
-greedily generated tokens per client. After preconnecting, the second
-client sends its request during the leader's first compute tick.
+greedily generated tokens per client. The second client preconnects and
+samples the server about 20 ms after the leader starts. That sample
+showed the first tick in progress. The client then aims to send at
+40 ms. We have no second server-state sample at the instant of sending.
 The client measures first tokens from each request's own send. The time
 to both eighth tokens starts at the first send. Gaps are within a stream.
 Reported changes are medians of ratios of paired observations.
@@ -123,3 +125,9 @@ was 1,971–1,996 MiB for the reference and 1,974–2,000 MiB for the
 candidate on the short waves. At 1,024 those ranges were 2,180–2,208
 and 2,188–2,211 MiB respectively. All four waves ran on AC without
 swapout growth. The minimum free memory reading during a wave was 44%.
+
+The original host logs cover the complete probes and waves. The replay
+checks the sequence, sample intervals, Go test completion and both server
+exits. Historical preflight readings lack timestamps and the two Go probe
+logs lack a separate process exit code. The exact preflight duration
+and those exit codes cannot be recovered from these records.

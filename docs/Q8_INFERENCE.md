@@ -75,6 +75,12 @@ On Apple M4, the four-output tile changed the paired median time for the Llama 3
 
 On M4, a dedicated one-row, four-output kernel reduced median paired Llama 3.2 3B projection time by 36.35% and single-session decoder time by 6.96%. The first decoder wave took 5.52% longer, so the default one-row path still uses the released pair kernel. [Single-row Q8 head study](../validation/performance/m4-q8-head-single-20261202/)
 
+A separate [mixed tick study](../validation/performance/llama-mixed-head/)
+tested that four-output tile while the second session was still processing
+its prompt. Seven model calls took 8.0% less time at the paired median.
+One HTTP send missed the issue window and two controls exceeded the gap
+limit. The candidate remains an archived patch.
+
 A first-wave follow-up used fresh processes and exchanged the kernels' timed slots. Both original-order waves favored the four-output kernel (0.36% and 5.33% less decode time). Neither previously slow slot showed a 5% delay for the released kernel in the reversed runs. The archived slowdown's cause remains open. [First-wave order experiment](../validation/performance/m4-q8-head-order-20261203/)
 
 Crossing warmup order with measurement order in the first round gave six faster and two slower results for the four-output kernel. Neither factor produced a repeatable 5% relative penalty across the two passes. [First-round warmup and measurement order](../validation/performance/m4-q8-head-first-round-factorial-20261203/)
@@ -85,6 +91,31 @@ Quantization occurs on every load. GPT-2's second projection read and scale
 calculation can increase startup time. HF cache files retain their original
 dtype and size; Q8 reduces resident weights, not download size or disk usage.
 `HF_HUB_OFFLINE=1` works with verified cached snapshots in either format.
+
+## Linux amd64 paired vocabulary projection
+
+Set `MONOLITH_Q8_HEAD_AVX2=pair` before starting the process. This
+optional kernel handles exactly two selected logits rows with four kernel
+workers, a hidden width of 3,072 and a Q8 vocabulary matrix with 128,256
+rows. It applies to Q8 and Q4-mixed. A mixed tick with only one requested
+logit row still uses Go. The selector checks AVX2 and operating-system
+support for YMM state. It is compiled only for `GOAMD64=v1` and `v2`
+without `-tags=purego`. The two higher levels can fuse multiply-adds.
+Unsupported inputs and other settings keep the portable Q8 path.
+
+```sh
+HF_HUB_OFFLINE=1 MONOLITH_Q8_HEAD_AVX2=pair MONOLITH_Q4_FFN_AVX2=all+attention \
+  ./monolith infer local -path "$MODEL" -context 1152 \
+  -weight-format q4-mixed -weight-mib 8192 serve -kv-format f16 \
+  -threads 4 -kernel-workers 4 -max-batch 2 -kv-mib 256
+```
+
+Each half of a YMM register holds one input's four FP32 sums. Four output
+channels share the input loads and both inputs share weight conversion.
+The kernel adds no persistent storage. The [Intel comparison](../validation/performance/llama-pair-head-avx2)
+isolates the projection and seven decode steps. Its separate HTTP trial
+also enables [in-flight reuse](PREFIX_CACHE.md#in-flight-reuse) within one
+trust boundary. Prompt sharing is optional.
 
 ## Memory planning and larger models
 

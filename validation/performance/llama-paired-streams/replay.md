@@ -2,9 +2,12 @@
 
 Use Python 3.10 or later in a checkout that includes the earlier Llama
 studies. The first command verifies the recorded measurements without
-model weights or network access. The second matches the production
-sources on the measured tree. Running the verifier with `HEAD` instead
-requires a passing decision and the measured committed runtime.
+model weights or network access. The second checks working files. The
+`HEAD` argument checks the committed files and requires a passing decision.
+Both checks distinguish the historical runtime from the reviewed integration.
+The integration adds the two pinned Linux-only Q8 sources and moves the
+prompt-copy counter. The verifier reverses the counter change in memory and
+requires the original digest. Only the original runtime was timed here.
 
 ```sh
 k="$PWD/validation/performance/llama-paired-streams"
