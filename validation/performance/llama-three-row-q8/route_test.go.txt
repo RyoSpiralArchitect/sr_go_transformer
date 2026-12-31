@@ -1,0 +1,58 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+func TestStudyRoute(t *testing.T) {
+	e, f := newKernelExecutor(4), newKernelExecutor(2)
+	defer e.close()
+	defer f.close()
+	f.studyThree = true
+	w := &Param{Rows: 128256, Cols: 3072, Q8: &q8Weights{}}
+	x := make([]float32, 3*w.Cols)
+	x[w.Cols] = float32(math.NaN()) // Only the normalized, selected row is valid.
+	valid := q8MixedHead != nil
+	for _, p := range []bool{false, true} {
+		e.studyThree = p
+		for n := 1; n <= 4; n++ {
+			for s := 1; s <= 3; s++ {
+				for h := 0; h <= s; h++ {
+					for _, on := range []bool{false, true} {
+						want := valid && on && (n == 2 || (n == 3 && p)) && s == 2 && h == 1
+						if useMixedQ8Head(on, e, w, x, n, s, h) != want {
+							t.Fatalf("route p=%v on=%v rows=%d sessions=%d heads=%d", p, on, n, s, h)
+						}
+					}
+				}
+			}
+		}
+	}
+	for _, executor := range []*kernelExecutor{nil, f} {
+		if useMixedQ8Head(true, executor, w, x, 3, 2, 1) {
+			t.Fatal("worker guard")
+		}
+	}
+	for _, shape := range [][2]int{{151936, 896}, {128255, 3072}, {128256, 3071}} {
+		v := *w
+		v.Rows, v.Cols = shape[0], shape[1]
+		if useMixedQ8Head(true, e, &v, x, 3, 2, 1) {
+			t.Fatal("matrix guard", shape)
+		}
+	}
+	for _, v := range []float32{math.MaxFloat32, float32(math.NaN()), float32(math.Inf(-1))} {
+		x[w.Cols-1] = v
+		if useMixedQ8Head(true, e, w, x, 3, 2, 1) {
+			t.Fatal("activation guard", v)
+		}
+	}
+	x[w.Cols-1] = 0
+	w.Q8 = nil
+	if useMixedQ8Head(true, e, w, x, 3, 2, 1) {
+		t.Fatal("Q8 guard")
+	}
+}

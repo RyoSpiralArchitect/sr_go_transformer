@@ -1,0 +1,103 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func storeStudyInput(t *testing.T, r *studyReceipt, x []float32) {
+	t.Helper()
+	count := 0
+	if r.Cap == 2 {
+		switch r.Case.Order {
+		case "AH", "HA":
+			count = 3
+		case "AC", "CA":
+			count = 7
+		}
+	}
+	if len(x) != count*3072 {
+		t.Fatalf("capture %v got %d floats", r.Case, len(x))
+	}
+	if count == 0 {
+		return
+	}
+	r.Captured = count
+	r.Activation = floatDigest(x)
+	if r.Case.Arm != "D" {
+		return
+	}
+	folder := os.Getenv("STUDY_INPUTS")
+	if folder == "" {
+		t.Fatal("missing private output directory")
+	}
+	file, err := os.OpenFile(filepath.Join(folder, r.Case.Order+".bin"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	checkGate(err)
+	err = binary.Write(file, binary.LittleEndian, x)
+	checkGate(file.Close())
+	checkGate(err)
+}
+
+func checkStudySlots(t *testing.T, m *Model) {
+	t.Helper()
+	if q8NativeHead == nil || q8MixedHead == nil {
+		t.Fatal("native Q8 required")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	w := new(decodeWorkspace)
+	var ref [4]string
+	var memory int64
+	for _, active := range []int{0, 1} {
+		other := 1 - active
+		for mode := 0; mode < 2; mode++ {
+			e.studyThree = mode == 1
+			e.studyWide = 0
+			e.studyCapture = nil
+			w.studyMixed = 0
+			caches := []*KVCache{m.NewCache(), m.NewCache()}
+			chunks := make([][]int, 2)
+			chunks[active], chunks[other] = []int{1}, []int{2, 3}
+			want := []bool{active == 0, active == 1}
+			for i := range w.Logits {
+				w.Logits[i] = float32(math.NaN())
+			}
+			out, err := m.prefillWithMixedHead(context.Background(), caches, chunks, e, w, want, true)
+			checkGate(err)
+			n := m.Config.Vocab
+			if len(out) != 2*n || len(e.studyCapture) != 3072 || e.studyWide != mode || w.studyMixed != mode ||
+				caches[active].Pos != 1 || caches[other].Pos != 2 {
+				t.Fatal("slot or route")
+			}
+			for _, x := range out[other*n : (other+1)*n] {
+				if math.Float32bits(x) != 0 {
+					t.Fatal("inactive row not cleared")
+				}
+			}
+			var row [4]string
+			row[0], row[1] = floatDigest(out[active*n:(active+1)*n]), floatDigest(e.studyCapture)
+			for i, slot := range []int{active, other} {
+				h := sha256.New()
+				hashGateKV(h, caches[slot], 0)
+				row[2+i] = fmt.Sprintf("%x", h.Sum(nil))
+			}
+			if mode == 0 && active == 0 {
+				ref = row
+				memory = w.floatBytes()
+			}
+			if ref != row || memory != w.floatBytes() || memory <= 0 {
+				t.Fatal("selected slot, cache or scratch mismatch")
+			}
+			gatePrint(map[string]any{"active": active, "wide": mode, "slot": row, "scratch": memory})
+		}
+	}
+}

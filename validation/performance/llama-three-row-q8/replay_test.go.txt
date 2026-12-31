@@ -1,0 +1,156 @@
+//go:build darwin && arm64 && !purego
+
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+)
+
+type studyFile struct {
+	Order, Activation string
+	Logits            []string
+}
+
+type studyRow struct {
+	x, guarded []float32
+	expected   string
+}
+
+func (r studyRow) poison() {
+	r.guarded[0], r.guarded[len(r.guarded)-1] = -19, 37
+	for i := 1; i < len(r.guarded)-1; i++ {
+		r.guarded[i] = float32(math.NaN())
+	}
+}
+func (r studyRow) out() []float32 {
+	n := len(r.guarded) - 1
+	return r.guarded[1:n:n]
+}
+func (r studyRow) check(t *testing.T) string {
+	if r.guarded[0] != -19 || r.guarded[len(r.guarded)-1] != 37 {
+		t.Fatal("out-of-row store")
+	}
+	digest := floatDigest(r.out())
+	if digest != r.expected {
+		t.Fatal("captured head digest changed", digest, r.expected)
+	}
+	return digest
+}
+
+func studyCPU() int64 {
+	u := gateUsage()
+	return u.Utime.Nano() + u.Stime.Nano()
+}
+
+func TestQ8Study(t *testing.T) {
+	folder := os.Getenv("STUDY_INPUTS")
+	var files []studyFile
+	b, err := os.ReadFile(filepath.Join(folder, "rows.json"))
+	checkGate(err)
+	checkGate(json.Unmarshal(b, &files))
+	if len(files) != 4 || q8NativeHead == nil || q8MixedHead == nil {
+		t.Fatal("expected four input groups and native Q8")
+	}
+	var rows []studyRow
+	for i, order := range []string{"AH", "HA", "AC", "CA"} {
+		file := files[i]
+		n := []int{3, 3, 7, 7}[i]
+		buf, err := os.ReadFile(filepath.Join(folder, order+".bin"))
+		checkGate(err)
+		if file.Order != order || len(file.Logits) != n || len(buf) != 4*3072*n {
+			t.Fatal("capture inventory")
+		}
+		v := make([]float32, 3072*n)
+		checkGate(binary.Read(bytes.NewReader(buf), binary.LittleEndian, v))
+		if floatDigest(v) != file.Activation {
+			t.Fatal("changed input")
+		}
+		for j, want := range file.Logits {
+			rows = append(rows, studyRow{v[j*3072 : (j+1)*3072 : (j+1)*3072], make([]float32, 128258), want})
+		}
+	}
+
+	m, _, _ := gateLoad(t)
+	head := m.Emb
+	if m.output != nil {
+		head = m.output
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	if head.Q8 == nil || head.Rows != 128256 || head.Cols != 3072 ||
+		q8HeadOutputsPerDot(e, head, 1) != 2 || len(rows) != 20 {
+		t.Fatal("unrecognized projection")
+	}
+	project := func(r studyRow) {
+		if useMixedQ8Head(true, e, head, r.x, 3, 2, 1) {
+			q8MixedHead(e, r.out(), r.x, head, 1)
+		} else {
+			linearHeadInto(e, r.out(), r.x, head, 1)
+		}
+	}
+	var vector, verified []string
+	for _, r := range rows {
+		vector = append(vector, floatDigest(r.x))
+		r.poison()
+		linearQ8Into(e, r.out(), r.x, head, 1)
+		verified = append(verified, r.check(t))
+		for _, p := range []bool{false, true} {
+			e.studyThree = p
+			if !quantizedNarrowInputsFit(r.x) || useMixedQ8Head(true, e, head, r.x, 3, 2, 1) != p {
+				t.Fatal("dispatch")
+			}
+			r.poison()
+			project(r)
+			r.check(t)
+		}
+	}
+	allocations := make([]float64, 2)
+	for i := range allocations {
+		e.studyThree = i == 1
+		allocations[i] = testing.AllocsPerRun(10, func() { project(rows[0]) })
+		rows[0].check(t)
+	}
+	ps := runtime.GOMAXPROCS(0)
+	gatePrint(map[string]any{"vectors": vector, "verified": verified, "alloc": allocations, "ps": ps, "workers": e.workers})
+	if allocations[1] > allocations[0] || ps != 4 || e.workers != 4 {
+		t.Fatal("allocation or worker budget")
+	}
+
+	cross := []string{"DP", "PD", "PD", "DP"}
+	for i := -1; i < 24; i++ {
+		first, order := 0, "DP"
+		if i >= 0 {
+			first, order = i%len(rows), cross[i%4]
+		}
+		for _, arm := range order {
+			e.studyThree = arm == 'P'
+			for _, r := range rows {
+				r.poison()
+			}
+			before := studyCPU()
+			start := time.Now()
+			for j := 0; j < len(rows); j++ {
+				project(rows[(first+j)%len(rows)])
+			}
+			elapsed := time.Since(start).Nanoseconds()
+			cpu := studyCPU() - before
+			for _, r := range rows {
+				r.check(t)
+			}
+			gatePrint(map[string]any{"round": i, "arm": string(arm), "first": first, "ns": elapsed, "cpu": cpu,
+				"digest": gateSHA(verified), "calls": len(rows), "rss": gateUsage().Maxrss})
+		}
+	}
+	runtime.KeepAlive(m)
+}

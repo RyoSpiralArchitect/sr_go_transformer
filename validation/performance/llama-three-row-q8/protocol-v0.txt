@@ -1,0 +1,77 @@
+M4 conditional Llama Q8 head study. Frozen before any live trial.
+Scope: a test-only export from the integrated main revision after the
+reviewed stack, including the Q8 rounding fix. Use an offline local
+Llama 3.2 3B model with the exact hashes and prompts in the partial
+admission study. Never change an earlier result or a shipping default.
+
+Question: In a two-session tick of three input rows that needs only one
+logit row, does the four-output Q8 path recover any of the time now spent
+in the two-output kernel? P enables this branch. D keeps the exact current
+dispatch. Both keep every other guard (native Darwin arm64, narrow finite
+inputs, four kernel workers, opted-in coalescing, Q8 128256 x 3072) and
+the existing two-input-row dispatch. No Q4, chunking or memory policy
+change between arms. No remote inference, downloads, extra resident model,
+parallel timed tasks or overlap with another voluntary build.
+
+Expect the extra computation in three-row Q4 to remain. A kernel saving
+can improve short mixed intervals without being enough to justify a
+global cap increase. There are three eligible ticks with eight common
+IDs, seven with one and zero with fifteen. Leader first token does not
+use this route. A dispatch count alone cannot show a speedup.
+
+Settings: Go 1.27.1, CGO disabled, no kernel overrides, GOMAXPROCS=4,
+four workers, FP16 KV, Q4-mixed, zero retained prefix, chunk 16, tick
+budget 64, two independent 3-page reservations, 64 input IDs, eight
+greedy outputs. Hold the second admission for the first tick. Two mixed
+prefill rows for all affected comparisons. Preserve the one-row default.
+A, C, H and J are the fixed admission inputs. H shares 8 IDs with A,
+C shares only BOS and J shares 15. B shares 63. Keep all measurements
+and attempts. A host interruption permits repeating only the interrupted
+stage. Never rerun a completed timing miss. No HTTP or release decision.
+
+For each model stage require AC, free disk >=4096 MiB, stable swapouts,
+memory_pressure -Q >=56% and one-minute load <=10 at five consecutive
+readings spanning >=16 seconds before launch. Every three seconds during
+the run and at exit require AC, >=42%, >=4096 MiB and stable swapouts.
+Persist elapsed host times, Go PASS with duration and process status.
+Keep checksum, safety and timing failures distinct.
+
+1. Numerics and route. Fresh engine per observation. Both variants run
+AH HA AC CA AJ JA A and AB BA at cap 2. AH HA at cap 1 are additional
+positive controls for the existing mixed path. Compare each stream
+against the original admission probes for every logit row, final committed
+KV, position, output IDs, text, completion reason, ticks, chunks, copy
+counters, private KV high-water mark, scratch and release. Require exact
+counts of two- and three-row mixed calls. Record each normalized input
+to an eligible three-row projection privately from D, match the digest
+in P. A separate direct prefill check swaps which cache requests logits
+and checks unused row zeros, full logit digests and cache state. Stop
+on any numerical, resource or schedule discrepancy.
+
+2. Isolate Q8. Reopen the same model for a new process. Replay the 20
+observed vectors (AH, HA three each, AC, CA seven each) with that
+model's Q8 head. Require ordinary, mixed and portable outputs bit exact
+against the corresponding full-row digests, guarded buffers and both
+native paths allocation-free in separate warm checks. Then condition
+one pair and time 24 pairs. Use DP PD PD DP repeated, rotating the first
+input by one each round. Each arm projects all 20 vectors once. Measure
+wall and user+system process CPU for the loop, fixed preallocated output
+slices, numeric validation and poisoning outside the timer. Compare P/D
+within each pair. Require median wall and CPU ratios <=0.97, >=18/24
+elapsed wins and both 12-pair elapsed medians <1 to advance.
+
+3. Only on a clean Q8 result run an independent actor trial without
+capture, hashing or per-head timers. Measure event times, counters and
+chunk schedules as in the earlier mixed-cap study. Warm DP on AH then
+eight pairs per group, rotating the group order and crossing arm and
+input order. Groups: eight (AH), BOS (AC), fifteen (AJ), single A and
+default (AH cap 1). The latter three are unchanged controls.
+Primary: first four leader gaps summed for eight common IDs, and all
+seven leader gaps summed for BOS. Require each paired median <=0.98,
+>=6/8 wins and both halves <1. Report DP and PD, every gap and every
+miss. All cohorts require leader first and eighth, follower first and
+both eighth ratios <=1.05, maximum leader and either-stream gap ratios
+<=1.10. Both affected cohorts require follower first <=1.00. Controls
+also require median leader span <=1.05. These are exploratory criteria
+for a future independent serving trial. No cap or production decision
+follows directly, even on a pass.
