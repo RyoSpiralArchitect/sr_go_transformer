@@ -11,6 +11,7 @@ var arm64FusedMulAdd = arm64MulAdd(1+0x1p-23, 1-0x1p-23, -1) != 0
 func init() {
 	if arm64FusedMulAdd {
 		q8NativeHead = linearQ8HeadNEON
+		q8MixedHead = linearQ8MixedHeadNEON
 	}
 }
 
@@ -29,7 +30,14 @@ func q8HeadOutputsPerDot(e *kernelExecutor, head *Param, rows int) int {
 }
 
 func linearQ8HeadNEON(e *kernelExecutor, y, x []float32, head *Param, rows int) {
-	outputsPerDot := q8HeadOutputsPerDot(e, head, rows)
+	linearQ8TiledHeadNEON(e, y, x, head, rows, q8HeadOutputsPerDot(e, head, rows))
+}
+
+func linearQ8MixedHeadNEON(e *kernelExecutor, y, x []float32, head *Param, rows int) {
+	linearQ8TiledHeadNEON(e, y, x, head, rows, 4)
+}
+
+func linearQ8TiledHeadNEON(e *kernelExecutor, y, x []float32, head *Param, rows, outputsPerDot int) {
 	in, out := head.Cols, head.Rows
 	groups := in / q8Block
 	x0 := x[:in]

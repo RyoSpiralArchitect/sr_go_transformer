@@ -1,0 +1,90 @@
+Concurrent in-flight prompt pairs, 2026-12-30
+
+This is a consolidated copy of the experiment plans. All comparisons use
+the same input ID hashes and the same sampling settings. The two hosts
+have distinct Llama 3.2 3B BF16 checkpoints. Compare output only within
+each host. Use a resident offline Q4-mixed model, four Go Ps, four kernel
+workers, Go 1.27.1, CGO disabled, no retained prefix snapshots, greedy
+sampling, repeat penalty 1, seed 1 and eight generated tokens per request.
+Preserve any shorter responses and fail this full-length comparison.
+
+D is 137576f30150a4578f3e56d25a9a65979009b3a2, the merged #120 runtime.
+P is c62ce5fe4d3990cdf988c99f7621ebad65e7fe7a with -coalesce-prefill.
+The paired actor diagnostic toggles the setting on a single P runtime.
+A and B share every ID except the final one. A and C share only BOS.
+Use 64-token prompts with 16-row chunks or 1024 with 64-row chunks.
+Schedule at most 64 total rows, one mixed prefill row, two clients.
+Each 32-position FP16 KV page costs 3.5 MiB. Allow six pages for short
+prompts or 66 for long prompts. Report allocation and scratch separately.
+The scheduler must release all reservations and finish both requests.
+
+On Apple M4 use AC, at least 4 GiB free disk, a memory_pressure -Q
+percentage of at least 56 before launch and 42 during each run. Wait for
+load average (one minute) at most 10 for 16 seconds before launch.
+Sample host metrics every three seconds including a final check. No new
+swapouts. Preserve all attempts. Only a host failure allows repeating the
+same order under restored conditions. Never exclude a slow observation.
+Do not run two timed comparisons at once.
+
+M4 actor diagnostic
+
+In one resident test process, create a fresh engine for every observation.
+Submit both tokenized inputs through Stream, start the actor clock and
+withhold the second admission for one tick. Test simultaneous admission
+separately. Exclude tokenization, model loading and HTTP. Run one
+conditioning pair, eight staggered matching pairs, four staggered different
+pairs and two simultaneous matching pairs. Use DP, PD, PD, DP repeatedly
+in each group and alternate the request order.
+
+For 64-token staggered pairs require 19 ticks, 128 computed inputs and
+zero copied rows without reuse, or 11 ticks, 80 inputs and 48 copied rows
+with reuse. Simultaneous admission takes 11 ticks in both arms. Different
+prompts must preserve the baseline schedule. Check both first token times,
+time to both final tokens, largest gap of the first stream and largest gap
+across either stream. Use the paired medians and win rule below, excluding
+the simultaneous diagnostic and the separate lead completion guard.
+
+Use separate untimed probes on D and P for AB, BA, AC, CA at 64 and AB at
+1024. Compare prompt IDs, output IDs, text, completion, eight rows of
+128256 finite float32 logits per request and all committed FP16 KV rows
+through the final forward step. Compare digests including final positions.
+The final sampled token is not forwarded back into the model.
+
+Ordinary server confirmation
+
+Use production executables with no test hooks. Start a fresh resident pair
+of local HTTP servers per wave, first DP and then PD. Vary measurement
+order within each wave. Preconnect one socket per request. Send the second
+request 40 ms after the first. Require an issue separation in [40,60) ms
+and an intervening metrics sample showing one active and computing request
+with no completed ticks. Record client times from one monotonic clock.
+Measure each first token from its own send and both completion measures
+from the first send. Completion ends at token eight, with terminal usage
+checked separately. Compute gaps between adjacent arrivals in one stream.
+
+On M4 run one conditioning single per arm, six matched pairs, four
+different pairs and four singles in each short wave. Cross AB and BA, AC
+and CA. Only if the pooled short comparison passes, test long prompts with
+two matched pairs per wave followed by one single pair, without warmup.
+Treat that smaller comparison as directional. Keep lengths separate.
+
+For matched pairs require at least 3% faster follower first token and
+time to both final tokens by median paired ratio P/D, with wins on at
+least 75% of observations on each endpoint. Keep the leader's first
+token and last token within 5% of D. For different and single inputs
+require all four time endpoints within 5% of D. On all groups require
+the leader's largest gap and the largest gap across streams within 10%
+of D. Include both directions and all measured pairs in each group.
+
+Linux diagnostic
+
+Use Intel Core Ultra 9 285K, CPU IDs 0 through 3, nice 19, GOAMD64=v1
+and MONOLITH_Q4_FFN_AVX2=all+attention on both binaries. Use local Llama
+3.2 3B base revision 60a99aaf43164077157d64bf909b7b61143c6a6d.
+Run the same ordinary short comparison and limits with one conditioning
+single per arm, AB and BA, one different pair and one single pair per
+wave. Keep all data separate from M4. Require six two-second idle samples
+with total CPU use at most one core and at most 0.25 core on the pinned
+pool. Require at least 28 GiB available memory before launch, 20 GiB
+during a run, at least 10 GiB available disk and no swapout growth. Stop
+if other cores exceed two cores of combined work during the trial.

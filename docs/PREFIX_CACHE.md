@@ -93,6 +93,98 @@ for an engine whose callers are allowed to share this retention and timing
 behavior. Use separate engines for separate trust boundaries. No cache content
 is serialized, shared with other engines, or matched by text alone.
 
+## In-flight reuse
+
+The separate `serve -coalesce-prefill` switch (Go `EngineConfig.CoalescePrefill`)
+is off by default. It targets pairs of overlapping requests, such as two
+continuations of the same long instructions. Enable it only when both
+callers may learn about a shared prompt through timing or server metrics.
+Use separate engines for different trust boundaries.
+
+```sh
+HF_HUB_OFFLINE=1 ./monolith infer local \
+  -path "$HOME/models/llama-3.2-3b" -context 1152 \
+  -weight-format q4-mixed -weight-mib 8192 \
+  serve -threads 4 -kernel-workers 4 -max-batch 2 -kv-format f16 \
+  -kv-mib 256 -prefill-chunk 16 -token-budget 64 -coalesce-prefill
+```
+
+The actor never pauses a request to wait for another one. When admission
+leaves exactly two prompts in progress, the later request can catch up
+by at most one chunk, also bounded by the tick budget. The actor first
+checks the IDs through any restored positions on the later request.
+Only committed keys and values go into that request's own pages. Either
+request can cancel independently.
+
+If the IDs diverge before the earlier request's cursor, the actor can
+copy the matching rows up to the first difference. This happens only at
+admission and only when the later prompt is at least as long as the
+earlier one. A shorter prompt could otherwise start generating first
+and throttle the other request's prefill. After a partial copy the
+actor computes the rest separately, even if later IDs agree. A single
+shared beginning-of-sequence token can count as one copied row.
+The timing and copy counter can reveal the length of a shared prefix
+within a chunk.
+
+For example, consider two 64-token prompts that first differ at their
+16th token. With a chunk size of 16, if the second request arrives
+during the first tick it can copy 15 rows. The next three ticks can
+process 16 rows per prompt with a budget of 64. When the earlier
+request receives its first token, the later one has only one prompt
+row left.
+
+Only a match through the entire earlier cursor allows further equal
+chunks to run once. A mismatched chunk, a different batch size or
+`ClearPrefix` ends the pairing. When both prompts end on equally sized
+chunks of at least 16 rows and all preceding IDs match, the actor can
+compute the shared part through the penultimate ID once. It leaves the
+last ID of each prompt for the next tick, even when those two IDs also
+match. This costs one extra tick. Each request gets its own logits and
+samples independently. Shorter final chunks keep the ordinary schedule.
+
+For example, consider 64-token prompts sharing their first 63 IDs, with
+the second admitted after the first 16 rows. A 16-row chunk and a 64-row
+budget let the second request copy 16 rows at admission and two more
+16-row chunks during prefill. Sharing 15 rows of the final chunk and
+then processing two separate final IDs brings the total to 65 computed
+prompt rows and 63 copied rows. If the penultimate IDs differ, the two
+final chunks instead run together in full, with 80 rows computed and
+48 copied.
+
+The same opt-in also covers overlapping requests with different prompts.
+On Darwin arm64, a four-worker engine can process four Q8 vocabulary
+outputs per call when one request is decoding and the other is still
+reading prompt tokens. This needs one input row per request, only one
+selected logit row and a 128,256 × 3,072 Q8 head. It reuses the native
+four-output kernel and performs no additional KV copying. Single requests,
+two selected rows and engines with the option disabled retain the usual
+selection. This path does not require the prompts to match.
+
+The option retains no additional snapshot between requests. It works
+with `-prefix-cache-mib 0` or after a completed prefix has been restored.
+Both requests must pass full KV admission. They can occupy more pages
+concurrently when their decode phases overlap. The original byte limit
+still applies. `coalesced_tokens` in engine stats and
+`monolith_coalesced_tokens_total` in HTTP metrics count copied prompt rows,
+including copies that completed before the actor observed cancellation.
+For completed requests, add these to computed input rows and restored
+prefix rows to recover logical prompt usage. The peak tick count covers
+rows sent to the model. Prefix hit counts refer only to retained snapshots.
+
+The [Llama 3B experiment](../validation/performance/llama-inflight-prefill)
+reduced time to the second request's first token in all 12 matched M4
+pairs. With unrelated prompts, the median paired ratio for the leader's
+largest inter-token gap was 1.107, above the 1.10 limit. This remains an
+experimental option. The study also records the extra live KV pages.
+
+A [separate M4 comparison](../validation/performance/llama-partial-admission/)
+kept coalescing enabled in both servers. With 64-token prompts sharing
+8 or 15 initial IDs, partial reuse cut the second request's time to
+first token by 4.95% and 22.26% respectively (median paired change).
+At 15 shared IDs the live KV peak rose from 17.5 to 21 MiB. Individual
+stream gaps could still increase. The longer input was checked for
+exact outputs only.
+
 ## Validation
 
 Race-enabled tests check exact logits, KV rows and completions, divergent tails,

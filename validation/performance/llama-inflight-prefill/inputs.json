@@ -1,0 +1,44 @@
+{
+  "A1024": {
+    "ids": "d8edee0b0aa8b0ee18e20734ca5c90a236b2adfc7512b04ceabc8eabbb721c83",
+    "length": 1024,
+    "sha": "a1d7296f1dd329204547de37a7989582db3ee20df9ccd1a45b9aa186504c2e09",
+    "shared": 1024,
+    "words": 873
+  },
+  "A64": {
+    "ids": "939c2dfd39d314bd12b9c25ed43bf12da4df6b7b50bb33aaee5083a18ea34e30",
+    "length": 64,
+    "sha": "3a2ba354cb1f76227b03e3c3747ec7dd004c5c73363db522e40761cd1c756e4b",
+    "shared": 64,
+    "words": 55
+  },
+  "B1024": {
+    "ids": "2ce1c84d117ae74baf43c6830715a99d6d0f864151de8800a741a20a01aa1965",
+    "length": 1024,
+    "sha": "06c3c4be752dc1ae9d846817bff858bc57f625e9d18c1277da0099f90592d194",
+    "shared": 1023,
+    "words": 873
+  },
+  "B64": {
+    "ids": "f372c1ea5d00a8f463bf1dd687a389e56868ba6f462061c789ad2dc25404a2d8",
+    "length": 64,
+    "sha": "262b9a5128b57e705f83ed6537252cdc6b0c04946e305dfdd124cb0fb0de47bd",
+    "shared": 63,
+    "words": 55
+  },
+  "C1024": {
+    "ids": "341c0970f56425651f2fcb7bf34a8023bac225b4872648a334f885f8d0789ac8",
+    "length": 1024,
+    "sha": "a20815c5a1d17aa7516869d77e4f735cebb4736399f3a27cfdb6b190df5cd438",
+    "shared": 1,
+    "words": 876
+  },
+  "C64": {
+    "ids": "be6754f08052862e7ec6c7b86f1471067d9946f3f16e32039dddda8d066c5aa2",
+    "length": 64,
+    "sha": "d26545ee4342614f3550d880c8a36b5dcc339bcae4252d2aa46083888aa853df",
+    "shared": 1,
+    "words": 54
+  }
+}

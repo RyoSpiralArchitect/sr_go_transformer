@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from compare_inference import isolated_go_environment
+from compare_inference import fp32_probe_tests, isolated_go_environment
 from quant_quality import git_source, runtime_names, sha, source_path
 
 
@@ -143,10 +143,7 @@ def main():
     driver_hash = sha(Path(__file__))
     candidate = (root / 'cmd/monolith/monolith.go').read_bytes()
     shared = {'test_' + path.name.removesuffix('_test.go') + '.go': path.read_bytes()
-              for path in sorted((root / 'cmd/monolith').glob('*_test.go'))
-              if path.name not in ('executor_experiments_test.go', 'q4_ffn_darwin_arm64_test.go',
-                                    'q4_ffn_linux_amd64_test.go', 'q4_ffn_native_test.go',
-                                    'q8_head_darwin_arm64_test.go')}
+              for path in fp32_probe_tests(root)}
     for variant in ('before', 'after'):
         build = out / variant
         build.mkdir()

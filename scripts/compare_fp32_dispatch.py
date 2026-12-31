@@ -6,7 +6,7 @@ import statistics
 import subprocess
 from pathlib import Path
 
-from compare_inference import isolated_go_environment
+from compare_inference import fp32_probe_tests, isolated_go_environment
 from quant_quality import run_measured, runtime_names, sha, source_path, stage_runtime
 
 
@@ -51,10 +51,7 @@ def main():
     goroot = subprocess.check_output([root / 'scripts/go.sh', 'env', 'GOROOT'],
                                      cwd=root, env=env, text=True).strip()
     go = str(Path(goroot) / 'bin/go')
-    shared = [p for p in sorted((root / 'cmd/monolith').glob('*_test.go'))
-              if p.name not in ('executor_experiments_test.go', 'q4_ffn_darwin_arm64_test.go',
-                                    'q4_ffn_linux_amd64_test.go', 'q4_ffn_native_test.go',
-                                    'q8_head_darwin_arm64_test.go')]
+    shared = fp32_probe_tests(root)
     sources = [root / 'go.mod', root / 'go.sum', *[source_path(root, n) for n in runtime_names(root)], *shared]
     hashes = {str(path.relative_to(root)): sha(path) for path in sources}
     builds = {}
