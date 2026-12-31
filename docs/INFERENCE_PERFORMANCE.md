@@ -6,6 +6,34 @@ for end-to-end generation. The sampler/workspace measurements use FP32 weights;
 the later sections cover exact-output Q4 and Q8 kernel optimization. Separate
 [Q8 measurements](Q8_INFERENCE.md) cover opt-in quantization and larger models.
 
+## Replaying the December 4 and 8 Qwen journals
+
+These journals record the hash of the comparison script that was in use
+when the measurements were made. Current comparisons ignore inherited
+`MONOLITH_Q8_HEAD_AVX2` and support an explicit `--q8-head-avx2` flag.
+The historical tool predates that switch. To run the archived checks,
+stage their original tool in a new directory. All collectors, tests and
+receipts are copied from this checkout. Only the comparison script comes
+from the [frozen copy](../validation/performance/m4-qwen-kv7-20261204/measured/compare_inference.py.txt).
+This works offline in shallow clones too.
+
+```sh
+set -e
+work=$(mktemp -d)
+python3 -B -S scripts/stage_qwen_replay.py "$work/replay"
+(
+  cd "$work/replay"
+  for kit in validation/performance/m4-qwen-*-2026120[48] \
+      validation/performance/m4-seven-kv-values-20261208 \
+      validation/performance/m4-key-scores; do
+    python3 -B -S -m unittest discover -s "$kit"
+  done
+)
+```
+
+Use the ordinary checkout for current comparisons, Go builds and checks
+of committed production sources.
+
 ## Greedy token selection
 
 Temperature zero uses a single vocabulary scan instead of allocating and

@@ -1,5 +1,9 @@
 # Eight-output Q4 Gate/Up tiles on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 The Qwen2.5-0.5B-Instruct singleton driver from #112 assigns fixed lanes over the Q4 Gate and Up projections. This candidate lets each lane compute eight outputs per native call, reusing activation loads and retaining the existing FP32 arithmetic for each output. It uses the released #114 tree as the baseline. [FFN stage diagnosis](../m4-qwen-ffn-20261208/README.md) · [Frozen ordinary conditions](protocol.md)
 
 ## Results
