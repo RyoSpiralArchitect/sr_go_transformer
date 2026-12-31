@@ -1,5 +1,9 @@
 # Qwen decode timing across fresh M4 residents
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 The earlier Apple M4 study held the grouped prefill candidate after a 5.87% increase in seven decode calls immediately after the final prefill tile at 4,096 tokens and two sessions. This experiment uses the exact earlier resident binaries, the Qwen2.5-0.5B-Instruct snapshot with Q4-mixed weights, four workers and FP16 KV. It regenerates the page-aligned input with build A and checks the full snapshot digest against the earlier archive. [Previous study](../m4-qwen-decode-control-20261204/README.md)
 
 ## Design

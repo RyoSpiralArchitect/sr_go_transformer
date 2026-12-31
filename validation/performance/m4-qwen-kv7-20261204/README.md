@@ -1,5 +1,9 @@
 # Qwen2.5-0.5B long-context attention on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 Qwen2.5-0.5B-Instruct has 14 query heads, two KV heads and a head dimension of 64. In arm A each query head reads FP16 keys and values separately. Arm B partitions the seven query heads sharing each KV head into groups of three and four. Each group shares FP16-to-FP32 conversions and keeps each query's accumulation order. Two KV heads yield four independent tasks per session. The candidate dispatch requires Darwin arm64, four lanes, one or two single-token rows from distinct sessions, a long enough prefix and sufficient score scratch in the existing workspace. [Protocol](protocol.json) · [Arm A](A.json) · [Arm B](B.json)
 
 ## Results

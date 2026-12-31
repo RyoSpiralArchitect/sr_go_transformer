@@ -1,5 +1,9 @@
 # NEON value accumulation for shared FP16 attention on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 The existing three-plus-four-head path widens the value plane of each FP16 KV page and weights it with the normalized scores. The candidate handles eight output dimensions per stripe in NEON and reuses the widened values across heads. Each dimension still accumulates tokens in ascending order using the fused FP32 arithmetic from the Darwin arm64 Go kernel. The score pass, softmax and worker assignment remain the same. Dispatch uses the existing shared attention route, with the NEON value pass limited to lengths 1,024–2,048. [Protocol](protocol.md)
 
 ## Results

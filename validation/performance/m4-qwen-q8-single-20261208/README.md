@@ -1,5 +1,9 @@
 # Single-row Qwen Q8 head on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 Qwen2.5-0.5B-Instruct uses a 151,936 by 896 Q8 vocabulary projection under Q4-mixed inference. This study applies the dedicated one-row, four-output NEON kernel from the earlier Llama investigation to that geometry. Four vocabulary outputs reuse each activation load, with the same FP32 FMA order, pairwise reduction and block scales per output. The route selects one requested logits row and four fixed workers. A request can reach it during either decode or prefill. [Earlier Llama head study](../m4-q8-head-single-20261202/README.md) · [Protocol](protocol.md)
 
 ## Results

@@ -1,5 +1,9 @@
 # Singleton Qwen decode near 1,024 tokens on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 The preceding study measured a 10.24% increase between the first and eighth HTTP token events for the long-prefill candidate at 1,024 tokens and one client. This work repeats the two prior request histories and tests a separate optimization to the singleton Q, K and V projection schedule. The model is Qwen2.5-0.5B-Instruct with Q4-mixed weights and FP16 KV. The host uses four fixed workers. [Earlier eight-token study](../m4-qwen-http8-20261204/README.md)
 
 ## Experimental design
