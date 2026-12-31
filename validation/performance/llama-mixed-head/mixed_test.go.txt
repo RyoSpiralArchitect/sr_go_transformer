@@ -1,0 +1,136 @@
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestMixedDecode(t *testing.T) {
+	m, tok, _ := gateLoad(t)
+	native := q8MixedHead
+	ordinary := q8NativeHead
+	if native == nil || ordinary == nil {
+		t.Fatal("requires both selectors")
+	}
+	defer func() { q8NativeHead = ordinary; q8MixedHead = native }()
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens, s.Seed = 0, 1, 8, 1
+	ctx := context.Background()
+	var inputs [2][]int
+	var prompt [2]string
+	caches := []*KVCache{m.NewCache(), m.NewCache()}
+	for j, k := range []string{"A", "C"} {
+		b, err := os.ReadFile(filepath.Join(os.Getenv("CONCURRENT_INPUT"), k+"64.txt"))
+		checkGate(err)
+		inputs[j], err = preparePrompt(ctx, m, tok, string(b), s)
+		checkGate(err)
+		if len(inputs[j]) != 64 {
+			t.Fatal("length")
+		}
+		prompt[j] = gateSHA(inputs[j])
+		defer caches[j].Close()
+	}
+	if inputs[0][1] == inputs[1][1] {
+		t.Fatal("same prompt")
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	q8MixedHead = nil
+	_, err := m.prefillSelected(ctx, caches, [][]int{inputs[0][:63], inputs[1][:47]}, e, ws, []bool{false, false})
+	checkGate(err)
+	one := []bool{true, false}
+	chunks := [][]int{{inputs[0][63]}, {inputs[1][47]}}
+	logits, err := m.prefillSelected(ctx, caches, chunks, e, ws, one)
+	checkGate(err)
+	sample := func(logits []float32) int {
+		for _, v := range logits[m.Config.Vocab:] {
+			if math.Float32bits(v) != 0 {
+				t.Fatal("unused row")
+			}
+		}
+		id, err := sampleWithBlocked(logits[:m.Config.Vocab], nil, s, nil, tok.blockedID())
+		checkGate(err)
+		return id
+	}
+	first := sample(logits)
+	gatePrint(map[string]any{"prompts": prompt, "first": floatDigest(logits), "workspace": ws.floatBytes()})
+	runtime.GC()
+	var gold [7]string
+	var goldKV string
+	var goldIDs []int
+	for round := -1; round < 16; round++ {
+		seq := "PM"
+		if round%4 == 1 || round%4 == 2 {
+			seq = "MP"
+		}
+		for _, arm := range seq {
+			caches[0].Pos, caches[1].Pos = 64, 48
+			q8MixedHead = nil
+			if arm == 'M' {
+				q8MixedHead = native
+			}
+			ids := []int{first}
+			var ns [7]int64
+			var hashes [7]string
+			for step := range ns {
+				chunks[0][0] = ids[step]
+				chunks[1][0] = inputs[1][48+step]
+				start := time.Now()
+				logits, err = m.prefillSelected(ctx, caches, chunks, e, ws, one)
+				ns[step] = time.Since(start).Nanoseconds()
+				checkGate(err)
+				hashes[step] = floatDigest(logits)
+				ids = append(ids, sample(logits))
+			}
+			if caches[0].Pos != 71 || caches[1].Pos != 55 {
+				t.Fatal("cursor")
+			}
+			h := sha256.New()
+			for _, cache := range caches {
+				hashGateKV(h, cache, 0)
+			}
+			kv := fmt.Sprintf("%x", h.Sum(nil))
+			if goldIDs == nil {
+				gold, goldKV, goldIDs = hashes, kv, ids
+			}
+			if gold != hashes || goldKV != kv || !slices.Equal(ids, goldIDs) {
+				t.Fatal("different KV, logits or outputs")
+			}
+			gatePrint(map[string]any{"ns": ns, "arm": string(arm), "round": round, "logits": hashes, "kv": kv, "ids": gateSHA(ids), "workspace": ws.floatBytes()})
+		}
+	}
+	// Test the production selector separately from timings.
+	var hits int
+	q8MixedHead = func(e *kernelExecutor, y, x []float32, w *Param, rows int) {
+		hits++
+		native(e, y, x, w, rows)
+	}
+	for i := range chunks {
+		chunks[i][0] = inputs[i][0]
+	}
+	for i, mask := range [][]bool{one, {false, true}, {true, true}, {false, false}} {
+		_, err = m.prefillSelected(ctx, caches, chunks, e, ws, mask)
+		checkGate(err)
+		if hits != min(2, i+1) {
+			t.Fatalf("incorrect selection %d, %d", i, hits)
+		}
+	}
+	_, err = m.prefillSelected(ctx, caches[:1], chunks[:1], e, ws, []bool{true})
+	checkGate(err)
+	if hits != 2 {
+		t.Fatal("mixed selector leaked to solo")
+	}
+	gatePrint(map[string]any{"witness": hits})
+}

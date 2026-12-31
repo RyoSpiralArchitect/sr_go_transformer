@@ -1,0 +1,49 @@
+Follow-up to the paired prompt study, Apple M4. Freeze before testing T.
+Use the same Llama 3.2 3B model, offline Q4-mixed build, FP16 KV, four
+workers and four Ps, greedy sampling, eight output tokens, six or 66
+reserved pages, I/O and memory guards as llama-inflight-prefill. No
+retained prefix snapshot or four-output mixed head on this branch.
+
+The separate last-chunk screen selected T on M4. This experiment uses
+a new implementation, 24778cd3310c43c196efaaede66aa842029c5452.
+Check one actor tick of stagger. Only aligned terminal chunks of at
+least 16 positions qualify, with every ID up to the penultimate one
+equal. Leave each last prompt token to its own logit row. Do not copy
+logits, model outputs or sampled tokens. Require the following paths:
+- Matching 64, T computes 65 inputs, copies 63, 12 ticks, peak 16.
+- Matching 1024, T computes 1025 inputs, copies 1023, 39 ticks, peak 64.
+- Unrelated inputs, prior P, and unmodified D keep the original schedules.
+Records of chunks include logical rows after splitting, before deduction
+of the copy. Track physical peak, pages and workspace separately. Require
+no workspace or KV increase versus P and no budget overrun.
+
+1. Check T against all 10 prior numerical streams from D and P on 64
+and 1024 prompts, with all logits, committed KV, ID and text digests,
+counters, positions and terminal states. No sampling time claim.
+2. Run an independent actor experiment, P against T only. Keep both
+implementations in one binary with a test-only final-chunk switch.
+Both enable in-flight reuse. Use a fresh engine per observation, the
+prior conditioning, eight staggered matching pairs, four staggered
+different pairs and two simultaneous matching diagnostic pairs in
+the original order, PT TP TP PT repeated. Exclude conditioning and
+keep the simultaneous report separate. Measure from actor launch
+through each event. This excludes tokenization and HTTP. On staggered
+matches require paired medians T/P <=0.97 on follower first token and
+time to both last tokens, each faster in at least 6/8 pairs. For all
+staggered cases require leader first and last <=1.05 and largest gap on
+the leader and either stream <=1.10. On unrelated prompts also require
+follower first and both last <=1.05. Stop before ordinary HTTP if a
+staggered control misses.
+
+3. Only on success, compare unmodified D (#120) and T on ordinary
+localhost SSE servers. Reuse precisely the previous stagger.py client
+and the 40 ms issue target in [40,60) ms. Use two fresh resident pairs
+with reversed order per length. The client calls T "P". Check all
+output hashes, counts, paths, storage, release and host conditions.
+Apply exactly the original limits and win fractions to the full paired
+comparison per length. 64 first. Require 12 matched pairs, 8 disjoint
+and 8 single. Only after every short check passes, follow with 1024
+using four matched and two single pairs as a directional check.
+Preserve all runs. Only a host interruption allows repeating the same
+wave after recovery. Keep out-of-window sends and timing failures.
+No overlapping timed trials. No pooling with earlier timings.

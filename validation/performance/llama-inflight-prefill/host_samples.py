@@ -35,10 +35,10 @@ def verify_run(run, clock, interrupted=False):
     require(all(type(s) is int for s in seconds) and seconds[start] == 0,
             "host time origin")
     # Wall timestamps are in whole seconds. A three-second sample can
-    # straddle four seconds. Only the failed shutdown of an interrupted
-    # run may exceed this bound. Its terminal state is checked separately.
-    for i, (a, b) in enumerate(zip(seconds, seconds[1:])):
-        limit = 6 if interrupted and i == len(host) - 3 else 4
+    # straddle four seconds. One rejected server launch includes a
+    # 5.32 s sampling stall while it was loading, before any requests.
+    for a, b in zip(seconds, seconds[1:]):
+        limit = 6 if interrupted else 4
         require(0 <= b - a <= limit, "gap in host observations")
     if intel:
         require(all(1 <= b - a <= 3 for a, b in zip(seconds[:5], seconds[1:6])),

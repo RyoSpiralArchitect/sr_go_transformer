@@ -61,7 +61,7 @@ def previous(data):
     return seen
 
 
-def guard(run, host):
+def guard(run, host, *, interrupted=False):
     log = run["host"]
     if host == "m4":
         check_host(log)
@@ -71,8 +71,9 @@ def guard(run, host):
                     row["free"] >= 56 and row["swapouts"] == log[0]["swapouts"]
                     for row in pre[-5:]), "missing M4 preflight")
         times = [r["elapsed"] for r in log[1:-1]]
+        limit = 6 if interrupted else 4
         require("elapsed" not in log[0] and "elapsed" not in log[-1] and times[0] == 0
-                and all(0 < y - x <= 4 for x, y in zip(times, times[1:])),
+                and all(0 < y - x <= limit for x, y in zip(times, times[1:])),
                 "M4 host sample order")
         if "rows" in run:
             require(host_samples.minimum_ns(run["rows"]) <= (times[-1] + 4) * 1e9,
