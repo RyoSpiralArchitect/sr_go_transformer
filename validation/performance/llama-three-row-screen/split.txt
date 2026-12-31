@@ -1,0 +1,37 @@
+M4 native, diagnostic only. 2026-12-31.
+Can one decode of Q4 weights for exactly 3 consecutive rows narrow the gap
+between the 2-row and 3-row Llama 3.2 3B projections? This does not test
+a scheduling change. No edits to the PR, no acquisition or network uses.
+Build from e0b473b206be6dbddb169224581a8d3711d02aea. Retain the mixed cap
+results whether or not this succeeds. Native Go 1.27.1, four Ps and four
+persistent kernel workers, same offline host rules as mixedcap-protocol.txt.
+One stage at a time, repeat only on guard failure, never for a timing miss.
+
+R two inputs, specialized four-output Q4 call. A reference for cost only,
+not equal work. D three inputs on the unmodified two plus one dispatch.
+H three inputs, four outputs, eight packed bytes at once, binary16 table
+and exact widening before FP32 FMA. T same but two FP32 high-byte lookups,
+no conversion. Test-only code. Same K order, four-lane reductions and scales
+as the original. Only a fixed set of twelve FP32 vectors for dot products
+plus three output sums, no new scratch. Use the existing task map and
+checked narrow inputs. Report both elapsed and user+system process CPU.
+
+Use synthetic nibble/float inputs with the same deterministic seed family
+as the earlier panel study. Four matrices in order 3072x8192, 8192x3072,
+3072x3072, 3072x1024. Cross-check all three outputs against the original,
+including nonaligned slices, guards and odd group counts on isolated calls.
+Test the first two outputs against R. Require zero allocations on the
+warmed checked call and no stale borrowed descriptor. Check go vet and
+both Go versions before timing. A single conditioning run of each per
+shape then 24 rounds in four-arm Williams order (0,1,3,2) rotated each
+round. 12,12,32,96 invocations respectively per elapsed interval. Include
+all events, retain output digests and require bit equality every interval.
+
+Normalize by invocations then weight the per-round sum with 2,1,2,2.
+For an interesting 3-row kernel require a median paired elapsed and CPU
+ratio vs D <=0.93, at least 18/24 elapsed wins and both halves below
+0.97, with no shape above 1.03. Choose lowest median elapsed, tie by
+label. To justify a separate checkpoint comparison for the mixed-cap
+goal also require the chosen 3-row weighted elapsed vs 2-row R <=1.10,
+both halves <=1.15, CPU <=1.15 and no shape above 1.20. No server
+or model speed claims from the synthetic projection study.

@@ -1,0 +1,26 @@
+M4 last isolated three-row diagnostic. Keep the 3-row H screen and cap
+failure as observed. The comparison is among kernels, not a second
+setting screen. Vary only the load and unpacking of the three-row H
+kernel. Use a new private export at e0b473b206be6dbddb169224581a8d3711d02aea.
+Reuse numeric, host and run protocol in three-protocol.txt. R is two
+inputs, D three using 2+1, H three using the earlier binary16 lookup.
+A expands 8-byte chunks using saturate-free SHLL/SHLL2, loads 16 FP32
+elements per input, repeats four times. B loads 16-byte chunks with
+two high-byte lookups per channel and stores the unpacked indices in
+8 SIMD registers, consuming 8 activations per input at a time. F unrolls
+both 32-column passes of B with paired postincrement activation loads.
+All keep the order of every FP32 FMA and reduction. Separate R reference,
+all candidate outputs also compared with D and first two with R. Require
+same digests across both runs for all four weight shapes. Check the
+generated opcodes, input bounds, sentinel words and allocation counts
+with native Go 1.27.1 and 1.22.12 before timing. No model or HTTP calls.
+
+Same aligned inputs and shapes as the prior screen. One warm-up of each
+per shape. Then 24 rounds in rotated six-arm Williams order RDHABF indexed
+by 0,1,5,2,4,3. No retiming unless interrupted by a host guard.
+Report every elapsed and CPU median ratio vs R, D and H. To justify
+replacing H locally require >=4% further elapsed and >=3% CPU reduction,
+17/24 elapsed wins vs H, both halves <1 and no shape >1.03 vs H.
+Break ties by label after minimum elapsed ratio. Use the same requirements
+vs D and R as three-protocol.txt before suggesting any follow-up with
+model weights. No changes to the earlier outcomes or publication gate.

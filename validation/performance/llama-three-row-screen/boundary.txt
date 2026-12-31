@@ -1,0 +1,21 @@
+Post-PR 127 schedule diagnostic, independent of all performance gates.
+Do not use the wall times. Do not merge any config or serving changes.
+Only use the repository's tiny generated two-layer fixture. No new checkpoint.
+Take separate exports from 3252e0a and e0b473b. Record the row counts and
+token emission tick numbers only. Chunk 16, budget 64, two independent KV
+reservations with six available pages, FP16, 1 and 4 workers. Compare mixed
+chunk caps 1 and 2, opt-in on both. Sweep over shared ID count 1..16 and
+both prompt orders, 64 input tokens (BOS + repeated ASCII byte and one
+different byte on the other prompt), greedy 8 tokens each. Require exact
+completion vs independent generation. Retain any failure, including early
+EOS as a fixture limitation. No timing or memory-performance conclusion.
+
+Predictions conditional on generating exactly 8 each. On the baseline,
+reuse zero until the 16th row would also agree. On #127 copy the first
+h committed IDs. Leader emits at ticks 4..11. Follower first event is
+at 4 + min(8, ceil((16 - copied) / mixed)) and last event 7 ticks later.
+With 8 shared IDs and mixed cap 1, predict no reduction in tick count,
+with 9 predict one fewer tick and with 15 predict seven fewer. Increasing
+the mixed budget to 2 with 8 IDs predicts 4 fewer ticks relative to #127
+with cap 1, with extra work per leader tick. Report the work transferred
+into the 7 intervals of the leader, including the final dual logits.

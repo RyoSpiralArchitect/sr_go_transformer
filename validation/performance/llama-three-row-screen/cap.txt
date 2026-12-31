@@ -1,0 +1,42 @@
+M4 diagnostic for the existing -mixed-prefill-chunk flag, 2026-12-31.
+No product change, adoption or HTTP decision. Separate from #127.
+Use the runtime e0b473b206be6dbddb169224581a8d3711d02aea in both arms.
+D explicitly sets the mixed cap to 1 (current default), P sets 2.
+Use the same opt-in, AC, local Llama 3.2 3B Q4-mixed, FP16 KV, GOMAXPROCS
+and workers 4, two slots with full KV reservations, zero prefix retention,
+64 prompt tokens, chunk 16, budget 64 and 8 greedy outputs as #127. No
+kernel overrides. Stage the follower after one committed tick.
+As with #127 require 5 prelaunch samples spanning 16 seconds with
+one-minute load <=10, free memory indicator >=56%, AC, disk >=4096 MiB
+and stable swapouts. Every three seconds during the run including the
+end require AC, >=42%, >=4096 MiB and no swapout growth. Retain all
+records. No parallel builds, server timings or other voluntary load.
+Repeat only the affected stage if stopped for host violations. No
+retry of a timing failure. Keep all failed probes and samples.
+
+Preflight predictions from the independent synthetic boundary study.
+8 shared IDs should change from 19 to 15 ticks. During 7 leader gaps
+this shifts total input plus decode work from 14 to 18 rows. 1 shared ID
+keeps 19 ticks, from 14 to 21 rows. 15 shared IDs keep 12 ticks, from
+14 to 14 rows. 8 and 1 lose the 2-row mixed Q8 route on 3-row calls.
+Hypothesis: more work per leader gap may outweigh earlier follower progress.
+
+One separate numerical binary, with the two settings in both input
+orders for AH HA AC CA AJ JA and single A, all validated independently
+against #127. Match every full logit digest, final committed FP16 KV
+digest, positions, generated IDs, text, finish reason, row and tick
+accounting and release. A single reuses the A fingerprint of the
+other pairs. Require each route and peak pages as predicted. Keep
+the same float workspace ceiling as the matching #127 schedule.
+
+Only after numerical success, run a separate uninstrumented-for-digests
+actor build with the same case staging as the previous paired study.
+One unscored AH pair, then 8 pairs each of 8 shared (target), 1 shared
+(affected control), 15 shared and single (route controls). Alternate
+input order, balance DP PD PD DP by cohort, rotate the four groups.
+Calculate within-pair time ratios, then median. To warrant follow-up
+on a global cap of 2 require target follower first <=0.97 with >=6/8
+wins, both eighth <=1.0, all other first and last endpoints <=1.05
+and all largest leader and either-stream gap ratios <=1.10. Report
+all misses. This diagnostic alone cannot change any default or
+the decision stored in #127. No additional inference in this trial.
