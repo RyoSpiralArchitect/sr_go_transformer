@@ -162,9 +162,9 @@ def compute(data):
     require(data["binary"] == {"D": base["binary"]["m4"]["D"], "P": SERVER}
             and data["probes"] == PROBES and data["revision"] == stage.CANDIDATE
             and data["model"] == base["models"]["m4"], "build identity")
-    changed = {k for k, v in base["source"].items() if data["source"].get(k) != v}
-    require(set(data["source"]) == set(base["source"]) and
-            changed == {"cmd/monolith/monolith.go"}, "runtime delta")
+    expected = dict(base["source"])
+    expected["cmd/monolith/monolith.go"] = "b3d7677db7fdec3395bee92a3e33abcd1e844b85602f503f4aaac15dd73584ea"
+    require(data["source"] == expected, "runtime delta")
     isolated = diagnostic(data["suffix"], base)
     scores, misses, seen = actor(base, data)
     require(misses and data["http"] == {} and data["stopped"] == [],
@@ -173,10 +173,14 @@ def compute(data):
     return dict(suffix=isolated, actor=scores, control=control), sorted("actor/" + v for v in misses)
 
 
+COVERAGE = "cffb3610574103ff7a6422a010d656451fd6ae2babd0c954e6d30407fdbb481f"
+
+
 def verify(data, decision, release=False):
     results, misses = compute(data)
     require(results == decision["results"] and misses == decision["misses"] and
             decision["status"] == "candidate", "decision drift")
+    prefill.host_samples.verify(data, HERE, COVERAGE)
     if release:
         require(not misses, "unmet performance criteria " + ", ".join(misses))
     return results
@@ -192,14 +196,14 @@ def load():
 
 def check_source(data):
     root = HERE.parents[2]
-    sources = prefill.current_sources(root)
-    require(sources == previous()["source"], "different pre-study production sources")
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder)
-        for name in sources:
-            dest = target / name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes((root / name).read_bytes())
+        # Replay against the measured parent, including after the cancellation
+        # accounting fix. Never apply the historical patch to the live checkout.
+        original = subprocess.check_output(
+            ["git", "archive", prefill.PAIR, "go.mod", "go.sum", "cmd/monolith"], cwd=root)
+        subprocess.run(["tar", "-xf", "-"], cwd=target, input=original, check=True)
+        require(prefill.current_sources(target) == previous()["source"], "different pre-study production sources")
         archive = gzip.decompress((HERE / "candidate.patch.gz").read_bytes())
         subprocess.run(["git", "apply", "--no-index", "--include=cmd/monolith/monolith.go", "-"],
                        cwd=target, input=archive, check=True)

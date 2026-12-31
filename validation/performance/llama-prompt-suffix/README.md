@@ -108,10 +108,14 @@ each run. Observe one-minute load at most 10 for 16 seconds before launch.
 Sample the host every three seconds and at completion. Retain every
 attempt. Run only one timed comparison at once. Follow the
 [conditional sequence](protocol.txt). This archive ended before HTTP.
+Fresh probes save elapsed preflight times and exit codes. The historical
+logs support checking sample continuity and Go completion during each
+test. The original preflight readings have no timestamps.
 
 ```sh
+set -e
 export GOMAXPROCS=4 CGO_ENABLED=0 HF_HUB_OFFLINE=1
-unset MONOLITH_Q4_FFN_NEON MONOLITH_Q4_FFN_AVX2 GOMEMLIMIT
+unset MONOLITH_Q4_FFN_NEON MONOLITH_Q4_FFN_AVX2 MONOLITH_Q8_HEAD_AVX2 GOMEMLIMIT
 prev="$PWD/validation/performance/llama-inflight-prefill"
 work=$(mktemp -d)
 mkdir "$work/base"
@@ -126,13 +130,20 @@ for mode in screen bits actor; do
   python3 -B -S "$k/stage_suffix.py" "$run" "$mode"
   (cd "$run/src" && go test -buildvcs=false -c -trimpath -o ../program.test ./cmd/monolith)
 done
-(cd "$work/screen/src" && ../program.test -test.v -test.run '^TestPromptSuffixScreen$') > "$work/screen.log"
-for mode in bits actor; do
-  run="$work/$mode"
-  (cd "$run/src" && CONCURRENT_PLAN="$run/plan.json" ../program.test -test.v -test.run '^TestConcurrentStudy$') > "$work/$mode.log"
-done
-python3 -B -S "$k/placebo.py" > "$work/control.json"
-(cd "$work/actor/src" && CONCURRENT_PLAN="$work/control.json" ../program.test -test.v -test.run '^TestConcurrentStudy$') > "$work/control.log"
+python3 -B -S "$k/fresh.py" "$work" screen
+python3 -B -S "$k/fresh.py" "$work" bits
+python3 -B -S "$k/fresh.py" "$work" actor
+```
+
+Each command reads its own new log under `$work/run-*` and verifies the
+preceding logs before launching. The screen must select T. The bits probe
+must match the archived numerical reference. A successful actor run can
+advance to the separate HTTP protocol. Only an **actor exit of 3** means
+the speed controls failed and permits the optional same-setting test.
+For all other errors stop and preserve the attempt.
+
+```sh
+python3 -B -S "$k/fresh.py" "$work" control
 ```
 
 All three test executables and the uninstrumented server rebuilt byte
