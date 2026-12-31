@@ -160,6 +160,9 @@ jobs:
       - name: Replay held M4 mixed cap and three-row Q4 screens
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/llama-three-row-screen
+      - name: Replay the three-input M4 Q8 projection study
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/llama-three-row-q8
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
         working-directory: ${{ runner.temp }}/qwen-replay
