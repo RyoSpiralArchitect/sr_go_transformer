@@ -39,30 +39,30 @@ func pairedOutputQ8Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 						j, end := g*q8Block, min((g+1)*q8Block, in)
 						for ; j+4 <= end; j += 4 {
 							v0, v1, v2, v3 := float32(wr[j]), float32(wr[j+1]), float32(wr[j+2]), float32(wr[j+3])
-							a0 += q8Product(x0[j], v0)
-							b0 += q8Product(x0[j+1], v1)
-							c0 += q8Product(x0[j+2], v2)
-							d0 += q8Product(x0[j+3], v3)
-							a1 += q8Product(x1[j], v0)
-							b1 += q8Product(x1[j+1], v1)
-							c1 += q8Product(x1[j+2], v2)
-							d1 += q8Product(x1[j+3], v3)
-							a2 += q8Product(x2[j], v0)
-							b2 += q8Product(x2[j+1], v1)
-							c2 += q8Product(x2[j+2], v2)
-							d2 += q8Product(x2[j+3], v3)
-							a3 += q8Product(x3[j], v0)
-							b3 += q8Product(x3[j+1], v1)
-							c3 += q8Product(x3[j+2], v2)
-							d3 += q8Product(x3[j+3], v3)
+							a0 = q8Accumulate(a0, x0[j], v0)
+							b0 = q8Accumulate(b0, x0[j+1], v1)
+							c0 = q8Accumulate(c0, x0[j+2], v2)
+							d0 = q8Accumulate(d0, x0[j+3], v3)
+							a1 = q8Accumulate(a1, x1[j], v0)
+							b1 = q8Accumulate(b1, x1[j+1], v1)
+							c1 = q8Accumulate(c1, x1[j+2], v2)
+							d1 = q8Accumulate(d1, x1[j+3], v3)
+							a2 = q8Accumulate(a2, x2[j], v0)
+							b2 = q8Accumulate(b2, x2[j+1], v1)
+							c2 = q8Accumulate(c2, x2[j+2], v2)
+							d2 = q8Accumulate(d2, x2[j+3], v3)
+							a3 = q8Accumulate(a3, x3[j], v0)
+							b3 = q8Accumulate(b3, x3[j+1], v1)
+							c3 = q8Accumulate(c3, x3[j+2], v2)
+							d3 = q8Accumulate(d3, x3[j+3], v3)
 						}
 						p0, p1, p2, p3 := (a0+b0)+(c0+d0), (a1+b1)+(c1+d1), (a2+b2)+(c2+d2), (a3+b3)+(c3+d3)
 						for ; j < end; j++ {
 							v := float32(wr[j])
-							p0 += q8Product(x0[j], v)
-							p1 += q8Product(x1[j], v)
-							p2 += q8Product(x2[j], v)
-							p3 += q8Product(x3[j], v)
+							p0 = q8Accumulate(p0, x0[j], v)
+							p1 = q8Accumulate(p1, x1[j], v)
+							p2 = q8Accumulate(p2, x2[j], v)
+							p3 = q8Accumulate(p3, x3[j], v)
 						}
 						s0 += p0 * scale
 						s1 += p1 * scale
@@ -91,20 +91,20 @@ func pairedOutputQ8Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 							var a0, b0, c0, d0, a1, b1, c1, d1 float32
 							for ; j+4 <= end; j += 4 {
 								v0, v1, v2, v3 := float32(wr[j]), float32(wr[j+1]), float32(wr[j+2]), float32(wr[j+3])
-								a0 += q8Product(x0[j], v0)
-								b0 += q8Product(x0[j+1], v1)
-								c0 += q8Product(x0[j+2], v2)
-								d0 += q8Product(x0[j+3], v3)
-								a1 += q8Product(x1[j], v0)
-								b1 += q8Product(x1[j+1], v1)
-								c1 += q8Product(x1[j+2], v2)
-								d1 += q8Product(x1[j+3], v3)
+								a0 = q8Accumulate(a0, x0[j], v0)
+								b0 = q8Accumulate(b0, x0[j+1], v1)
+								c0 = q8Accumulate(c0, x0[j+2], v2)
+								d0 = q8Accumulate(d0, x0[j+3], v3)
+								a1 = q8Accumulate(a1, x1[j], v0)
+								b1 = q8Accumulate(b1, x1[j+1], v1)
+								c1 = q8Accumulate(c1, x1[j+2], v2)
+								d1 = q8Accumulate(d1, x1[j+3], v3)
 							}
 							p0, p1 := (a0+b0)+(c0+d0), (a1+b1)+(c1+d1)
 							for ; j < end; j++ {
 								v := float32(wr[j])
-								p0 += q8Product(x0[j], v)
-								p1 += q8Product(x1[j], v)
+								p0 = q8Accumulate(p0, x0[j], v)
+								p1 = q8Accumulate(p1, x1[j], v)
 							}
 							s0 += p0 * scale
 							s1 += p1 * scale
@@ -125,20 +125,20 @@ func pairedOutputQ8Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 							var a0, b0, c0, d0, a1, b1, c1, d1 float32
 							for ; j+4 <= end; j += 4 {
 								v0, v1, v2, v3 := xr[j], xr[j+1], xr[j+2], xr[j+3]
-								a0 += q8Product(v0, float32(w0[j]))
-								a1 += q8Product(v0, float32(w1[j]))
-								b0 += q8Product(v1, float32(w0[j+1]))
-								b1 += q8Product(v1, float32(w1[j+1]))
-								c0 += q8Product(v2, float32(w0[j+2]))
-								c1 += q8Product(v2, float32(w1[j+2]))
-								d0 += q8Product(v3, float32(w0[j+3]))
-								d1 += q8Product(v3, float32(w1[j+3]))
+								a0 = q8Accumulate(a0, v0, float32(w0[j]))
+								a1 = q8Accumulate(a1, v0, float32(w1[j]))
+								b0 = q8Accumulate(b0, v1, float32(w0[j+1]))
+								b1 = q8Accumulate(b1, v1, float32(w1[j+1]))
+								c0 = q8Accumulate(c0, v2, float32(w0[j+2]))
+								c1 = q8Accumulate(c1, v2, float32(w1[j+2]))
+								d0 = q8Accumulate(d0, v3, float32(w0[j+3]))
+								d1 = q8Accumulate(d1, v3, float32(w1[j+3]))
 							}
 							p0, p1 := (a0+b0)+(c0+d0), (a1+b1)+(c1+d1)
 							for ; j < end; j++ {
 								v := xr[j]
-								p0 += q8Product(v, float32(w0[j]))
-								p1 += q8Product(v, float32(w1[j]))
+								p0 = q8Accumulate(p0, v, float32(w0[j]))
+								p1 = q8Accumulate(p1, v, float32(w1[j]))
 							}
 							sum0 += p0 * s0[g]
 							sum1 += p1 * s1[g]
@@ -153,14 +153,14 @@ func pairedOutputQ8Into(e *kernelExecutor, y, x []float32, w *Param, n int) {
 							j, end := g*q8Block, min((g+1)*q8Block, in)
 							var a, b, c, d float32
 							for ; j+4 <= end; j += 4 {
-								a += q8Product(xr[j], float32(wr[j]))
-								b += q8Product(xr[j+1], float32(wr[j+1]))
-								c += q8Product(xr[j+2], float32(wr[j+2]))
-								d += q8Product(xr[j+3], float32(wr[j+3]))
+								a = q8Accumulate(a, xr[j], float32(wr[j]))
+								b = q8Accumulate(b, xr[j+1], float32(wr[j+1]))
+								c = q8Accumulate(c, xr[j+2], float32(wr[j+2]))
+								d = q8Accumulate(d, xr[j+3], float32(wr[j+3]))
 							}
 							part := (a + b) + (c + d)
 							for ; j < end; j++ {
-								part += q8Product(xr[j], float32(wr[j]))
+								part = q8Accumulate(part, xr[j], float32(wr[j]))
 							}
 							sum += part * scale
 						}
