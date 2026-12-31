@@ -1,5 +1,9 @@
 # Isolating long Qwen prefill from short-prompt and decode latency
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 The Qwen2.5-0.5B-Instruct study uses one Apple M4, four workers, Q4-mixed weights and FP16 KV. The starting point is the runtime shipped in #108. Historical A and B are the original two builds from that study. The new ordinary comparison uses the current release and candidate C. The streaming journal calls C arm B. [Previous study](../m4-qwen-prefill-20261204/README.md)
 
 The release retains **the existing prefill implementation**. At 4,096 tokens the candidate reduced time to first token by 19.4% for one client and 24.1% for the slower of two clients. After the final prefill tile, its next seven decode calls on two sessions took 5.87% longer in the paired comparison, above the prespecified 5% limit. This was the only performance criterion that failed. All output comparisons passed. The release verifier checks production Go and assembly sources against the selected HTTP build. [Candidate source](https://github.com/RyoSpiralArchitect/sr_go_transformer/commit/9498acfc12d16a324aae09cf22f1beaf2fb4bd8f) · [Decision](decision.json) · [Frozen HTTP criteria](http-plan.json)

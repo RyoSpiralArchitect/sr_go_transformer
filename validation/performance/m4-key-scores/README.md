@@ -1,5 +1,9 @@
 # Attention key scores and Llama projection timing on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 ## Qwen2.5-0.5B-Instruct
 
 On #116 with four fixed workers, Q4-mixed weights and FP16 KV, eight timed seven-forward replays from an identical 1,024-token prefix measured **14.25 ms for keys, 3.32 ms for softmax and 1.41 ms for values** in the four-query subgroup of KV head zero across 24 layers. Joined attention took 20.70 ms and complete decode 100.45 ms. Each subgroup interval measures a single lane executing concurrently with the others. [Baseline profile](profile/result.json)

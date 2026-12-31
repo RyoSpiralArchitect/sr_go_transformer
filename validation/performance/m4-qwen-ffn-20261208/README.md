@@ -1,5 +1,9 @@
 # Qwen singleton FFN on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 This study starts from #113 on Qwen2.5-0.5B-Instruct, Q4-mixed with four fixed workers and FP16 KV. Both runtime arms consume identical archived KV and seven fixed decode inputs at the 1,024-token checkpoint. The candidate moves SwiGLU into the existing Qwen Gate/Up worker jobs. Each worker writes its own Gate and Up range, applies the same formula to those elements, then joins before Down reads the complete Gate vector. [Frozen conditions](protocol.md)
 
 ## Stage diagnosis

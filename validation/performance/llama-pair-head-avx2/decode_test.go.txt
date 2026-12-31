@@ -1,0 +1,113 @@
+//go:build linux && amd64 && !purego && !amd64.v3
+
+// Copyright 2026 RyoSpiralArchitect
+// SPDX-License-Identifier: Apache-2.0
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"runtime"
+	"slices"
+	"testing"
+	"time"
+)
+
+// Run as a standalone test, with no concurrent engine or test using the selector.
+func TestAVX2PairedDecode(t *testing.T) {
+	if runtime.GOMAXPROCS(0) != 4 || q8NativeHead == nil || q4NativePairDot == nil || !q4NativeAttention {
+		t.Fatal("requires four Ps, paired AVX2 head and Q4 all+attention")
+	}
+	orig := q8NativeHead
+	defer func() { q8NativeHead = orig }()
+	ctx := context.Background()
+	dir := os.Getenv("GATE_MODEL")
+	m, _, err := loadHFModelKVFormat(ctx, dir, 1152, 8192, "q4-mixed", 1024<<20, false, "f16")
+	checkGate(err)
+	c := m.Config
+	if c.Dim != 3072 || c.Hidden != 8192 || c.Layers != 28 || c.Vocab != 128256 {
+		t.Fatal("model shape")
+	}
+	tok, err := loadHFTokenizer(dir, *m.hf)
+	checkGate(err)
+	s := defaultSampling()
+	s.Temperature, s.RepeatPenalty, s.MaxTokens, s.Seed = 0, 1, 8, 1
+	var ids [2][]int
+	var prompts [2]string
+	caches := []*KVCache{m.NewCache(), m.NewCache()}
+	for j, letter := range []string{"A", "B"} {
+		b, err := os.ReadFile(letter + "64.txt")
+		checkGate(err)
+		ids[j], err = preparePrompt(ctx, m, tok, string(b), s)
+		checkGate(err)
+		if len(ids[j]) != 64 {
+			t.Fatal("prompt length")
+		}
+		prompts[j] = gateSHA(ids[j])
+		defer caches[j].Close()
+	}
+	if !slices.Equal(ids[0][:63], ids[1][:63]) || ids[0][63] == ids[1][63] {
+		t.Fatal("prefix")
+	}
+	if runtime.Version() != "go1.27.1" {
+		t.Fatal(runtime.Version())
+	}
+	e := newKernelExecutor(4)
+	defer e.close()
+	ws := new(decodeWorkspace)
+	q8NativeHead = nil
+	_, err = m.prefillSelected(ctx, caches[:1], [][]int{ids[0][:63]}, e, ws, []bool{false})
+	checkGate(err)
+	caches[1].appendPromptKV(caches[0])
+	gatePrint(map[string]any{"prompts": prompts, "version": runtime.Version()})
+	runtime.GC()
+	for round := -1; round < 12; round++ {
+		order := "PV"
+		if round%4 == 1 || round%4 == 2 {
+			order = "VP"
+		}
+		for _, arm := range order {
+			q8NativeHead = nil
+			if arm == 'V' {
+				q8NativeHead = orig
+			}
+			chunks := [][]int{{ids[0][63]}, {ids[1][63]}}
+			for _, cache := range caches {
+				cache.Pos = 63
+			}
+			var elapsed [8]int64
+			var hashes [8][2]string
+			var generated [2][]int
+			for step := range elapsed {
+				start := time.Now()
+				logits, err := m.prefillBorrowed(ctx, caches, chunks, e, ws)
+				elapsed[step] = time.Since(start).Nanoseconds()
+				checkGate(err)
+				if len(logits) != 2*c.Vocab {
+					t.Fatal("logit width")
+				}
+				for j := range caches {
+					row := logits[j*c.Vocab : (j+1)*c.Vocab]
+					hashes[step][j] = floatDigest(row)
+					id, err := sampleWithBlocked(row, nil, s, nil, tok.blockedID())
+					checkGate(err)
+					generated[j] = append(generated[j], id)
+					chunks[j][0] = id
+				}
+			}
+			var kv, outputs [2]string
+			for j, cache := range caches {
+				if cache.Pos != 71 {
+					t.Fatal("cache position")
+				}
+				h := sha256.New()
+				hashGateKV(h, cache, 0)
+				kv[j] = fmt.Sprintf("%x", h.Sum(nil))
+				outputs[j] = gateSHA(generated[j])
+			}
+			gatePrint(map[string]any{"arm": string(arm), "round": round, "ns": elapsed, "logits": hashes, "kv": kv, "ids": outputs, "workspace": ws.floatBytes()})
+		}
+	}
+}
