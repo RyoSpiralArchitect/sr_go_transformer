@@ -11085,6 +11085,9 @@ func (e *Engine) run() {
 			logits, err = e.Model.prefillSelected(e.ctx, caches[:work], chunks[:work], executor, &workspace, wantLogits[:work])
 			if err == nil && paired {
 				caches[1].appendPromptKV(caches[0])
+				// The rows have been copied even if the follower cancels
+				// before the actor processes its result.
+				e.stats.CoalescedTokens.Add(int64(counts[1]))
 			}
 		})
 		e.stats.WorkspaceFloatBytes.Store(workspace.floatBytes())
@@ -11125,8 +11128,6 @@ func (e *Engine) run() {
 				s.Cursor += counts[i]
 				if i < work {
 					e.stats.InputTokens.Add(int64(counts[i]))
-				} else {
-					e.stats.CoalescedTokens.Add(int64(counts[i]))
 				}
 			}
 			if s.Cursor < len(s.Request.IDs) {

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 
+import host_samples
 import verify_actor
 from intel import intel_order
 from stage import BASE, PAIR
@@ -70,8 +71,12 @@ def guard(run, host):
                     row["free"] >= 56 and row["swapouts"] == log[0]["swapouts"]
                     for row in pre[-5:]), "missing M4 preflight")
         times = [r["elapsed"] for r in log[1:-1]]
-        require(times[0] == 0 and all(x < y for x, y in zip(times, times[1:])),
+        require("elapsed" not in log[0] and "elapsed" not in log[-1] and times[0] == 0
+                and all(0 < y - x <= 4 for x, y in zip(times, times[1:])),
                 "M4 host sample order")
+        if "rows" in run:
+            require(host_samples.minimum_ns(run["rows"]) <= (times[-1] + 4) * 1e9,
+                    "insufficient host coverage")
         return
     require(len(log) >= 7 and all(len(x["pool"]) == 4 for x in log) and
             all(x["stage"] == "ready" and x["busy"] <= 1 and
@@ -80,6 +85,9 @@ def guard(run, host):
     require(all(x["stage"] == "running" for x in log[6:]) and
             all(x["disk"] >= 10240 and x["available"] >= 20480 and x["other"] <= 2 and
                 x["swap"] == log[0]["swap"] for x in log), "Intel host limits")
+    if "rows" in run:
+        require(host_samples.minimum_ns(run["rows"]) <= (len(log) - 6) * 4e9,
+                "insufficient Intel host coverage")
 
 
 def compute(data):
@@ -120,10 +128,14 @@ def compute(data):
     return summary, sorted(misses)
 
 
+COVERAGE = "be0f5dd20d116fa080396d65b4e8615838dda967af3b4c30f094a58fd514bf66"
+
+
 def verify(data, decision, publication=False):
     summary, misses = compute(data)
     require(summary == decision["results"] and misses == decision["misses"] and
             decision["status"] == ("candidate" if misses else "passed"), "decision drift")
+    host_samples.verify(data, HERE, COVERAGE)
     if publication:
         require(not misses, "unmet performance criteria " + ", ".join(misses))
     return summary
