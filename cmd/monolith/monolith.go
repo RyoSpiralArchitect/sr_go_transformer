@@ -7910,10 +7910,15 @@ func copyKVPageRange(dst, src *kvPage, kvDim, lo, hi int) {
 // destination starts at its first unwritten position, beyond any borrowed
 // pages. Neither cache ever points into the other's mutable reservation.
 func (c *KVCache) appendPromptKV(src *KVCache) {
-	c.ensurePages(src.Pos)
-	for c.Pos < src.Pos {
+	c.appendPromptThrough(src, src.Pos)
+}
+
+// end excludes the first differing token, even if src has advanced beyond it.
+func (c *KVCache) appendPromptThrough(src *KVCache, end int) {
+	c.ensurePages(end)
+	for c.Pos < end {
 		page, lo := c.Pos/pageTokens, c.Pos%pageTokens
-		hi := min(pageTokens, src.Pos-page*pageTokens)
+		hi := min(pageTokens, end-page*pageTokens)
 		copyKVPageRange(c.Pages[page], src.Pages[page], c.Model.Config.KVDim(), lo, hi)
 		c.Pos = page*pageTokens + hi
 	}
@@ -10874,25 +10879,36 @@ func scheduleTokens(sessions []*engineSession, counts []int, budget, chunk, mixe
 	return total
 }
 
-// Start a pair only at admission. Catch-up is bounded by one prompt chunk
-// and leaves the final prompt token of each request for its own logits.
-// Both sessions have already reserved their entire independent KV budgets.
+// Admission may copy at most one committed chunk into the later request's
+// own reservation. Only a complete alignment can continue on later ticks.
 func (e *Engine) alignPrompts(lead, next *engineSession) bool {
 	pos := lead.Cursor
 	delta := pos - next.Cursor
 	if lead.PrefixEpoch != e.prefixEpoch || next.PrefixEpoch != e.prefixEpoch ||
 		pos >= min(len(lead.Request.IDs), len(next.Request.IDs)) ||
 		delta < 0 || delta > min(e.Config.PrefillChunk, e.Config.TokenBudget) ||
-		lead.Cache.Pos != pos || next.Cache.Pos != next.Cursor ||
-		!slices.Equal(lead.Request.IDs[:pos], next.Request.IDs[:pos]) {
+		lead.Cache.Pos != pos || next.Cache.Pos != next.Cursor {
 		return false
 	}
-	if delta > 0 {
-		next.Cache.appendPromptKV(lead.Cache)
-		next.Cursor = pos
-		e.stats.CoalescedTokens.Add(int64(delta))
+	a, b := lead.Request.IDs, next.Request.IDs
+	if !slices.Equal(a[:next.Cursor], b[:next.Cursor]) {
+		return false
 	}
-	return true
+	end := next.Cursor
+	for end < pos && a[end] == b[end] {
+		end++
+	}
+	// A partial catch-up must not move a shorter follower into decode
+	// ahead of the leader and throttle its remaining prompt work.
+	if end < pos && len(b) < len(a) {
+		return false
+	}
+	if end > next.Cursor {
+		next.Cache.appendPromptThrough(lead.Cache, end)
+		e.stats.CoalescedTokens.Add(int64(end - next.Cursor))
+		next.Cursor = end
+	}
+	return end == pos
 }
 
 // Called only for a pair with equal committed histories. A long final
