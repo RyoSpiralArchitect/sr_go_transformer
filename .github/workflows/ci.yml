@@ -93,35 +93,48 @@ jobs:
       - name: Replay the M4 bounded top-k sampler and HTTP measurements
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/m4-sampling-cutoff-20261203
+      - name: Stage Qwen journals with their original comparison tool
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S scripts/stage_qwen_replay.py "$RUNNER_TEMP/qwen-replay"
       - name: Replay the M4 Qwen long-context comparison
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-kv7-20261204
       - name: Replay the M4 Qwen causal prefill and streaming latency comparison
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-prefill-20261204
       - name: Replay isolated Qwen short prefill, fixed-KV decode and streaming transfer
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-decode-control-20261204
       - name: Replay the fresh-resident M4 Qwen decode timing comparison
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-decode-factorial-20261204
       - name: Replay the M4 Qwen eight-token HTTP streaming study
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-http8-20261204
       - name: Replay the M4 Qwen singleton projection and streaming study
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-short-decode-20261204
       - name: Replay the M4 Qwen one-row Q8 head study
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-q8-single-20261208
       - name: Replay the M4 Qwen worker-side SwiGLU study
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-ffn-20261208
       - name: Replay the M4 Qwen eight-output Q4 Gate and Up study
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-qwen-q4-octet-20261208
       - name: Replay the M4 shared attention value pass
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-seven-kv-values-20261208
       - name: Replay the M4 Llama Gate and first-token measurements
         if: matrix.go == '1.22.x'
@@ -140,6 +153,7 @@ jobs:
         run: python3 -B -S -m unittest discover -s validation/performance/llama-pair-head-avx2
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
+        working-directory: ${{ runner.temp }}/qwen-replay
         run: python3 -B -S -m unittest discover -s validation/performance/m4-key-scores
       - name: Verify shipped sources when publishing a performance decision
         if: matrix.go == '1.22.x' && github.event_name != 'workflow_dispatch'

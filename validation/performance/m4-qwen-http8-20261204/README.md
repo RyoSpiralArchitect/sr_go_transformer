@@ -1,5 +1,9 @@
 # Qwen eight-token HTTP streaming on Apple M4
 
+> For offline journal tests on later revisions, [stage the recorded comparison
+> tool](../../../docs/INFERENCE_PERFORMANCE.md#replaying-the-december-4-and-8-qwen-journals)
+> first. Use the original checkout for historical Git and build commands.
+
 This study uses Qwen2.5-0.5B-Instruct, Q4-mixed weights, FP16 KV and four fixed workers. It uses both ordinary server executables from #109. Their complete build manifests and executable hashes match the earlier comparison. It keeps the same greedy prompts, seeds, server flags and local transport. Each request asks for eight tokens. [Earlier HTTP and fixed-KV measurements](../m4-qwen-decode-control-20261204/README.md) · [Fresh-resident controls](../m4-qwen-decode-factorial-20261204/README.md)
 
 ## Design
