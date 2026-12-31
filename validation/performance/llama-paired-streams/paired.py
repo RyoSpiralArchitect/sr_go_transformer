@@ -12,11 +12,14 @@ import stage_paired as stage
 import suffix
 import audit as prefill
 from stagger import require
+import integration
 import verify_actor as va
 from verify_http import screen, summarize
 import clients
 
 HERE = Path(__file__).resolve().parent
+MEASURED = "2233c48d827eca6d58efaa4e488ca3dc55020ea80db2ef4b16dec8fbff70fb25"
+REVIEWED = "f2e5fe5c9f9172ff448b83778e3e7205d5480f67216ecaf287348d8eb23ed38f"
 SERVER = "9a12b940b084db38f32d5105f2144062e9d253b7fa538d6b35119aa7dfb04661"
 PROBES = {"bits": "63cb239436e22946e1382757e423b1871ff348d0e5af2b69eef630167667417f",
           "actor": "f4dd8301981a8593dc895aba8d99720f08e10b497b2ad937db261c5a2fee061c"}
@@ -108,10 +111,14 @@ def compute(data):
     return result, sorted(misses)
 
 
+COVERAGE = "07088880f5d7d1062cf0ed6be4ee0307a7fe301cf1f940673be664f119c70f54"
+
+
 def verify(data, decision, release=False):
     results, misses = compute(data)
     require(results == decision["results"] and misses == decision["misses"] and
             decision["status"] == ("candidate" if misses else "passed"), "decision drift")
+    prefill.host_samples.verify(data, HERE, COVERAGE)
     if release:
         require(not misses, "unmet performance criteria " + ", ".join(misses))
     return results
@@ -136,8 +143,7 @@ if __name__ == "__main__":
     data, record = load()
     result = verify(data, record, release=args == ["HEAD"])
     if args:
-        read_sources = prefill.committed_sources if args == ["HEAD"] else prefill.current_sources
-        require(read_sources(HERE.parents[2]) == data["source"], "different production sources")
+        integration.verify(HERE.parents[2], data["source"], MEASURED, REVIEWED, args == ["HEAD"])
     for label, groups in result.items():
         for group, metrics in sorted(groups.items()):
             print(label, group, *(f"{k}={metrics[k]['ratio']:.4f}"

@@ -22,6 +22,12 @@ class Paired(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, reason):
             paired.compute(self.data)
 
+    def test_truncated_telemetry(self):
+        run = self.data["bits"]
+        run["host"] = run["host"][:2] + run["host"][-1:]
+        with self.assertRaisesRegex(ValueError, "host"):
+            paired.verify(self.data, self.record)
+
     def test_decision(self):
         metrics = paired.verify(self.data, self.record)
         for group in ("pair", "different"):
