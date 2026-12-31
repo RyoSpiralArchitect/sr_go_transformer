@@ -7875,22 +7875,41 @@ func (p *prefixSnapshot) restore(c *KVCache, ids []int) {
 
 // Each layer stores separate contiguous key and value planes of 32 rows.
 func copyKVPrefixRows(dst, src *kvPage, kvDim, rows int) {
+	copyKVPageRange(dst, src, kvDim, 0, rows)
+}
+
+func copyKVPageRange(dst, src *kvPage, kvDim, lo, hi int) {
+	if lo == 0 && hi == pageTokens {
+		copy(dst.Data, src.Data)
+		copy(dst.F16, src.F16)
+		return
+	}
 	if len(src.F16) > 0 {
 		for offset := 0; offset < len(src.F16); offset += pageTokens * kvDim {
-			end := offset + rows*kvDim
-			copy(dst.F16[offset:end], src.F16[offset:end])
+			start, end := offset+lo*kvDim, offset+hi*kvDim
+			copy(dst.F16[start:end], src.F16[start:end])
 		}
 		return
 	}
-	if rows == pageTokens {
-		copy(dst.Data, src.Data)
-		return
-	}
 	for offset := 0; offset < len(src.Data); offset += pageTokens * kvDim {
-		end := offset + rows*kvDim
-		copy(dst.Data[offset:end], src.Data[offset:end])
+		start, end := offset+lo*kvDim, offset+hi*kvDim
+		copy(dst.Data[start:end], src.Data[start:end])
 	}
 }
+
+// The engine actor copies only committed rows, after the kernels join. The
+// destination starts at its first unwritten position, beyond any borrowed
+// pages. Neither cache ever points into the other's mutable reservation.
+func (c *KVCache) appendPromptKV(src *KVCache) {
+	c.ensurePages(src.Pos)
+	for c.Pos < src.Pos {
+		page, lo := c.Pos/pageTokens, c.Pos%pageTokens
+		hi := min(pageTokens, src.Pos-page*pageTokens)
+		copyKVPageRange(c.Pages[page], src.Pages[page], c.Model.Config.KVDim(), lo, hi)
+		c.Pos = page*pageTokens + hi
+	}
+}
+
 func (p *prefixSnapshot) clear() {
 	p.ids = nil
 	p.model = nil
@@ -10257,6 +10276,7 @@ type EngineConfig struct {
 	StreamBuffer, PrefillChunk, MixedPrefillChunk, TokenBudget int
 	PrefixCacheBytes                                           int64 // Carved out of CacheBytes; 0 disables prefix retention.
 	PrefixCacheTail                                            bool  // Also retain and copy exact sub-page matches.
+	CoalescePrefill                                            bool  // Reuse aligned prompt work within one active pair.
 	KernelWorkers                                              int   // 0 captures min(GOMAXPROCS,256); 1 runs inline.
 }
 
@@ -10514,6 +10534,7 @@ type engineCounters struct {
 	InputTokens, GeneratedTokens, Ticks, SlowConsumers, PeakTickTokens            atomic.Int64
 	Released, Computing, KernelWorkers, WorkspaceFloatBytes                       atomic.Int64
 	PrefixHits, PrefixTokens, PrefixBytes                                         atomic.Int64
+	CoalescedTokens                                                               atomic.Int64
 }
 type EngineStats struct {
 	Submitted           int64 `json:"submitted"`
@@ -10538,6 +10559,7 @@ type EngineStats struct {
 	PrefixHits          int64 `json:"prefix_hits"`
 	PrefixTokens        int64 `json:"prefix_tokens_reused"`
 	PrefixBytes         int64 `json:"prefix_bytes"`
+	CoalescedTokens     int64 `json:"coalesced_tokens"`
 }
 
 var latencyBounds = [...]float64{.0001, .0005, .001, .005, .01, .05, .1, .5, 1, 5, 30, 120}
@@ -10664,7 +10686,7 @@ func newEngine(m *Model, tok inferenceTokenizer, c EngineConfig) (*Engine, error
 }
 func (e *Engine) Stats() EngineStats {
 	s := &e.stats
-	return EngineStats{Submitted: s.Submitted.Load(), Completed: s.Completed.Load(), Canceled: s.Canceled.Load(), Failed: s.Failed.Load(), Rejected: s.Rejected.Load(), Active: s.Active.Load(), Queue: len(e.queue), KVReservedBytes: s.Reserved.Load(), KVAllocatedBytes: s.Allocated.Load(), InputTokens: s.InputTokens.Load(), GeneratedTokens: s.GeneratedTokens.Load(), Ticks: s.Ticks.Load(), SlowConsumers: s.SlowConsumers.Load(), PeakTickTokens: s.PeakTickTokens.Load(), Released: s.Released.Load(), Computing: s.Computing.Load(), AdmissionUsed: len(e.admission), KernelWorkers: s.KernelWorkers.Load(), WorkspaceFloatBytes: s.WorkspaceFloatBytes.Load(), PrefixHits: s.PrefixHits.Load(), PrefixTokens: s.PrefixTokens.Load(), PrefixBytes: s.PrefixBytes.Load()}
+	return EngineStats{Submitted: s.Submitted.Load(), Completed: s.Completed.Load(), Canceled: s.Canceled.Load(), Failed: s.Failed.Load(), Rejected: s.Rejected.Load(), Active: s.Active.Load(), Queue: len(e.queue), KVReservedBytes: s.Reserved.Load(), KVAllocatedBytes: s.Allocated.Load(), InputTokens: s.InputTokens.Load(), GeneratedTokens: s.GeneratedTokens.Load(), Ticks: s.Ticks.Load(), SlowConsumers: s.SlowConsumers.Load(), PeakTickTokens: s.PeakTickTokens.Load(), Released: s.Released.Load(), Computing: s.Computing.Load(), AdmissionUsed: len(e.admission), KernelWorkers: s.KernelWorkers.Load(), WorkspaceFloatBytes: s.WorkspaceFloatBytes.Load(), PrefixHits: s.PrefixHits.Load(), PrefixTokens: s.PrefixTokens.Load(), PrefixBytes: s.PrefixBytes.Load(), CoalescedTokens: s.CoalescedTokens.Load()}
 }
 func (e *Engine) Close() { e.cancel(); <-e.done }
 
@@ -10830,6 +10852,28 @@ func scheduleTokens(sessions []*engineSession, counts []int, budget, chunk, mixe
 	}
 	return total
 }
+
+// Start a pair only at admission. Catch-up is bounded by one prompt chunk
+// and leaves the final prompt token of each request for its own logits.
+// Both sessions have already reserved their entire independent KV budgets.
+func (e *Engine) alignPrompts(lead, next *engineSession) bool {
+	pos := lead.Cursor
+	delta := pos - next.Cursor
+	if lead.PrefixEpoch != e.prefixEpoch || next.PrefixEpoch != e.prefixEpoch ||
+		pos >= min(len(lead.Request.IDs), len(next.Request.IDs)) ||
+		delta < 0 || delta > min(e.Config.PrefillChunk, e.Config.TokenBudget) ||
+		lead.Cache.Pos != pos || next.Cache.Pos != next.Cursor ||
+		!slices.Equal(lead.Request.IDs[:pos], next.Request.IDs[:pos]) {
+		return false
+	}
+	if delta > 0 {
+		next.Cache.appendPromptKV(lead.Cache)
+		next.Cursor = pos
+		e.stats.CoalescedTokens.Add(int64(delta))
+	}
+	return true
+}
+
 func (e *Engine) run() {
 	defer close(e.done)
 	executor := newKernelExecutor(e.Config.KernelWorkers)
@@ -10849,6 +10893,7 @@ func (e *Engine) run() {
 	counts := make([]int, e.Config.MaxBatch)
 	wantLogits := make([]bool, e.Config.MaxBatch)
 	rotation := 0
+	paired := false
 	accounting := func() {
 		prefixBytes := int64(len(e.prefix.pages) * e.pool.PageElements * kvElementBytes(e.pool.Format))
 		e.stats.Reserved.Store(int64(e.pool.Reserved * e.pool.PageElements * kvElementBytes(e.pool.Format)))
@@ -10856,6 +10901,7 @@ func (e *Engine) run() {
 		e.stats.PrefixBytes.Store(prefixBytes)
 	}
 	clearPrefix := func(done chan struct{}) {
+		paired = false
 		e.prefixEpoch++
 		e.prefix.clear()
 		accounting()
@@ -10944,6 +10990,7 @@ func (e *Engine) run() {
 		}
 		clear(sessions[len(alive):])
 		sessions = alive
+		existing := len(sessions)
 	fill:
 		for len(sessions) < e.Config.MaxBatch {
 			var r *engineRequest
@@ -10990,6 +11037,15 @@ func (e *Engine) run() {
 			continue
 		}
 		n := len(sessions)
+		// The actor preserves admission order. Only two survivors from the
+		// previous tick can carry a match forward without a fresh comparison.
+		if e.Config.CoalescePrefill {
+			if n != 2 {
+				paired = false
+			} else if existing < 2 {
+				paired = e.alignPrompts(sessions[0], sessions[1])
+			}
+		}
 		total := scheduleTokens(sessions, counts, e.Config.TokenBudget, e.Config.PrefillChunk, e.Config.MixedPrefillChunk, rotation%n)
 		rotation = (rotation + 1) % n
 		for i, s := range sessions {
@@ -11001,10 +11057,24 @@ func (e *Engine) run() {
 				chunks[i] = s.Output[len(s.Output)-1:]
 			}
 		}
+		// Compare each new chunk once. After a mismatch even identical later
+		// tokens have different histories. Never coalesce a logit or decode row.
+		work := n
+		if paired {
+			paired = !wantLogits[0] && !wantLogits[1] && slices.Equal(chunks[0], chunks[1])
+			if paired {
+				work = 1
+				total -= counts[1]
+			}
+		}
 		tick := e.stats.Ticks.Load() + 1
 		for i, s := range sessions {
 			if s.Request.task != nil {
-				trace.Logf(s.Request.Ctx, "batch", "%d begin rows=%d", tick, counts[i])
+				if i < work {
+					trace.Logf(s.Request.Ctx, "batch", "%d begin rows=%d", tick, counts[i])
+				} else {
+					trace.Logf(s.Request.Ctx, "batch", "%d begin rows=0 coalesced=%d", tick, counts[i])
+				}
 			}
 		}
 		e.stats.Computing.Store(int64(n))
@@ -11012,7 +11082,13 @@ func (e *Engine) run() {
 		var logits []float32
 		var err error
 		trace.WithRegion(e.ctx, "monolith.batch", func() {
-			logits, err = e.Model.prefillSelected(e.ctx, caches[:n], chunks[:n], executor, &workspace, wantLogits[:n])
+			logits, err = e.Model.prefillSelected(e.ctx, caches[:work], chunks[:work], executor, &workspace, wantLogits[:work])
+			if err == nil && paired {
+				caches[1].appendPromptKV(caches[0])
+				// The rows have been copied even if the follower cancels
+				// before the actor processes its result.
+				e.stats.CoalescedTokens.Add(int64(counts[1]))
+			}
 		})
 		e.stats.WorkspaceFloatBytes.Store(workspace.floatBytes())
 		computeDone := time.Now() // PrefillBatch joins all kernels before returning.
@@ -11050,7 +11126,9 @@ func (e *Engine) run() {
 			}
 			if s.Cursor < len(s.Request.IDs) {
 				s.Cursor += counts[i]
-				e.stats.InputTokens.Add(int64(counts[i]))
+				if i < work {
+					e.stats.InputTokens.Add(int64(counts[i]))
+				}
 			}
 			if s.Cursor < len(s.Request.IDs) {
 				alive = append(alive, s)
@@ -11233,6 +11311,7 @@ func (e *Engine) handlerWithCompletionTimeout(timeout time.Duration) http.Handle
 		fmt.Fprintf(w, "monolith_released_total %d\nmonolith_computing_sessions %d\nmonolith_admission_used %d\n", s.Released, s.Computing, s.AdmissionUsed)
 		fmt.Fprintf(w, "monolith_kernel_workers %d\nmonolith_workspace_float_bytes %d\n", s.KernelWorkers, s.WorkspaceFloatBytes)
 		fmt.Fprintf(w, "monolith_prefix_hits_total %d\nmonolith_prefix_tokens_reused_total %d\nmonolith_prefix_bytes %d\n", s.PrefixHits, s.PrefixTokens, s.PrefixBytes)
+		fmt.Fprintf(w, "monolith_coalesced_tokens_total %d\n", s.CoalescedTokens)
 		e.queueLatency.write(w, "monolith_queue_wait_seconds")
 		e.firstTokenLatency.write(w, "monolith_first_token_seconds")
 		e.tokenGap.write(w, "monolith_token_gap_seconds")
@@ -12617,6 +12696,7 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 	memory := f.Int64("kv-mib", 256, "hard KV page budget in MiB")
 	prefixMemory := f.Int64("prefix-cache-mib", 0, "immutable prefix cache allowance within -kv-mib; 0 disables")
 	prefixTail := f.Bool("prefix-cache-tail", false, "reuse matching tokens within a partial KV page; requires -prefix-cache-mib")
+	coalesce := f.Bool("coalesce-prefill", false, "reuse exact in-flight prompt chunks between two active requests in a trusted server")
 	tracePath := f.String("trace", "", "new Go execution trace file for this serve invocation (process-wide)")
 	workers := f.Int("kernel-workers", 0, "reusable compute workers per engine (1..256); 0 captures min(threads,256), 1 runs inline")
 	threads := threadFlag(f)
@@ -12627,7 +12707,7 @@ func runServe(ctx context.Context, args []string, validateOnly bool) (err error)
 	if err != nil {
 		return err
 	}
-	engineConfig := EngineConfig{MaxBatch: *batch, Queue: *queue, CacheBytes: *memory << 20, PrefixCacheBytes: *prefixMemory << 20, PrefixCacheTail: *prefixTail, PrefillChunk: *chunk, MixedPrefillChunk: *mixedChunk, TokenBudget: *budget, StreamBuffer: *buffer, KernelWorkers: *workers}
+	engineConfig := EngineConfig{MaxBatch: *batch, Queue: *queue, CacheBytes: *memory << 20, PrefixCacheBytes: *prefixMemory << 20, PrefixCacheTail: *prefixTail, CoalescePrefill: *coalesce, PrefillChunk: *chunk, MixedPrefillChunk: *mixedChunk, TokenBudget: *budget, StreamBuffer: *buffer, KernelWorkers: *workers}
 	if _, err := normalizeEngineConfig(engineConfig); err != nil {
 		return err
 	}
