@@ -1,0 +1,228 @@
+{
+  "files": {
+    "cost_test.go.txt": "7a6ad4fed8564ff0aefb8f28837f4dadae7a29bb70073e62d7be894bad1de5e0",
+    "decode_test.go.txt": "caee0cc3f0c44e3dd2cebb3ffb99169c5245e39f8707ffa9e708907aa410e8b5",
+    "measurements.json.gz": "1b412dfe957ed2358dcc79b843c6db93b1d4fd705a50b5481dff5ff458153d0d",
+    "protocol-decode.txt": "550590628dadf89348c09eda9b08310ad20935080782bc6cbcddf5741883670f",
+    "protocol.txt": "bd361dfdc1e47fd72e1f6a7d06f6f31bb9502bdf6794d6307245d33e283d711a"
+  },
+  "misses": [],
+  "results": {
+    "decode": {
+      "seven": {
+        "after_ms": 712.5293745,
+        "before_ms": 888.2788955000001,
+        "ratio": 0.8024874653771146,
+        "total": 12,
+        "wins": 12
+      },
+      "slowest": {
+        "after_ms": 107.739686,
+        "before_ms": 131.5876155,
+        "ratio": 0.818177358996802,
+        "total": 12,
+        "wins": 12
+      }
+    },
+    "head": {
+      "after_ms": 9.7165265,
+      "before_ms": 35.7792915,
+      "ratio": 0.2706250236135864,
+      "total": 12,
+      "wins": 12
+    },
+    "http": {
+      "different": {
+        "follow": {
+          "after_ms": 20324.9941865,
+          "before_ms": 24310.2136695,
+          "ratio": 0.8627615724462114,
+          "total": 2,
+          "wins": 2,
+          "worst": 0.9999687553985254
+        },
+        "gap": {
+          "after_ms": 145.37926499999998,
+          "before_ms": 179.283996,
+          "ratio": 0.8539478619500649,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0488489558428715
+        },
+        "last": {
+          "after_ms": 21075.489440999998,
+          "before_ms": 25234.006311,
+          "ratio": 0.862181918864025,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0008066260566157
+        },
+        "lead": {
+          "after_ms": 17619.012947,
+          "before_ms": 20957.197844000002,
+          "ratio": 0.8660866087294968,
+          "total": 2,
+          "wins": 2,
+          "worst": 0.9972454963600333
+        },
+        "lead_gap": {
+          "after_ms": 145.37926499999998,
+          "before_ms": 179.283996,
+          "ratio": 0.8539478619500649,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0488489558428715
+        },
+        "lead_last": {
+          "after_ms": 18519.673484500003,
+          "before_ms": 22135.549607499997,
+          "ratio": 0.8634395270360293,
+          "total": 2,
+          "wins": 2,
+          "worst": 0.9995281447511158
+        },
+        "lead_span": {
+          "after_ms": 900.6605374999999,
+          "before_ms": 1178.3517635,
+          "ratio": 0.8215542400562174,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0436353621909198
+        },
+        "skew": {
+          "after_ms": 2746.5155704999997,
+          "before_ms": 3393.0639485,
+          "ratio": 0.8439123917020875,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0170453332223912
+        }
+      },
+      "matching": {
+        "follow": {
+          "after_ms": 12069.1424075,
+          "before_ms": 19802.2096675,
+          "ratio": 0.6096955660048232,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.6191056041244791
+        },
+        "gap": {
+          "after_ms": 120.6326985,
+          "before_ms": 145.44201199999998,
+          "ratio": 0.828835209029972,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.9038981662501235
+        },
+        "last": {
+          "after_ms": 12865.1173375,
+          "before_ms": 20745.3148155,
+          "ratio": 0.6190987117401274,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.6360038254288245
+        },
+        "lead": {
+          "after_ms": 12109.043303999999,
+          "before_ms": 16956.797091,
+          "ratio": 0.7143084320605568,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.7210721232196542
+        },
+        "lead_gap": {
+          "after_ms": 120.6326985,
+          "before_ms": 142.791182,
+          "ratio": 0.861545685104047,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.9038981662501235
+        },
+        "lead_last": {
+          "after_ms": 12864.9645965,
+          "before_ms": 17840.0514805,
+          "ratio": 0.721503873274805,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.7281323181963599
+        },
+        "lead_span": {
+          "after_ms": 755.9212924999999,
+          "before_ms": 895.8768675,
+          "ratio": 0.856479660620344,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.8666817743304063
+        },
+        "skew": {
+          "after_ms": 0.41925999999999997,
+          "before_ms": 2744.791452,
+          "ratio": 0.00014727339421738778,
+          "total": 4,
+          "wins": 4,
+          "worst": 0.00019592611187752872
+        }
+      },
+      "single": {
+        "follow": {
+          "after_ms": 9750.6066765,
+          "before_ms": 9823.988369499999,
+          "ratio": 0.9925952577612691,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0007429644387964
+        },
+        "gap": {
+          "after_ms": 107.19894199999999,
+          "before_ms": 108.6169285,
+          "ratio": 0.9873306366419128,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0256593909592415
+        },
+        "last": {
+          "after_ms": 10452.679526,
+          "before_ms": 10536.065754,
+          "ratio": 0.9921251904690347,
+          "total": 2,
+          "wins": 2,
+          "worst": 0.9977428758656376
+        },
+        "lead": {
+          "after_ms": 9750.6066765,
+          "before_ms": 9823.988369499999,
+          "ratio": 0.9925952577612691,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0007429644387964
+        },
+        "lead_gap": {
+          "after_ms": 107.19894199999999,
+          "before_ms": 108.6169285,
+          "ratio": 0.9873306366419128,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0256593909592415
+        },
+        "lead_last": {
+          "after_ms": 10452.679526,
+          "before_ms": 10536.065754,
+          "ratio": 0.9921251904690347,
+          "total": 2,
+          "wins": 2,
+          "worst": 0.9977428758656376
+        },
+        "lead_span": {
+          "after_ms": 702.0728495000001,
+          "before_ms": 712.0773845,
+          "ratio": 0.9861173064431763,
+          "total": 2,
+          "wins": 1,
+          "worst": 1.0153183580389213
+        }
+      }
+    }
+  },
+  "status": "passed"
+}

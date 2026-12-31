@@ -19,6 +19,12 @@ class Evidence(unittest.TestCase):
         self.row = next(v for v in self.waves[0]["rows"]
                         if v.get("group") == "matching" and v["arm"] == "P")
 
+    def test_truncated_telemetry(self):
+        run = self.data["actor"]["actor"]
+        run["host"] = run["host"][:2] + run["host"][-1:]
+        with self.assertRaisesRegex(ValueError, "host"):
+            audit.verify(self.data, self.decision)
+
     def test_replay(self):
         result = audit.verify(self.data, self.decision)
         self.assertEqual(self.decision["status"], "candidate")
@@ -47,6 +53,28 @@ class Evidence(unittest.TestCase):
                 copy[field][i][name] = value
                 with self.assertRaises(ValueError):
                     audit.guard(copy, "m4" if copy["pre"] else "intel")
+
+    def test_missing_interval_or_tail(self):
+        for label in ("m4-64", "intel-64"):
+            for cut in (slice(10, 11), slice(15, -1)):
+                with self.subTest(label=label, cut=cut):
+                    copy = deepcopy(self.raw)
+                    del copy["http"][label][0]["host"][cut]
+                    with self.assertRaisesRegex(ValueError, "host"):
+                        audit.verify(copy, self.decision)
+
+    def test_recovered_duration_and_result(self):
+        run = self.data["actor"]["actor"]
+        clock = audit.read(audit.HERE / "host-coverage.json")["actor/actor"]
+        for change in (dict(test_pass="FAIL"), dict(returncode=1),
+                       dict(seconds=[0] * len(run["host"]))):
+            with self.assertRaises(ValueError):
+                audit.host_samples.verify_run(run, dict(clock, **change))
+        # A longer valid-looking set of request latencies cannot be
+        # justified by the same wall clock.
+        run["rows"][0]["load"] += 12_000_000_000
+        with self.assertRaisesRegex(ValueError, "ended early"):
+            audit.host_samples.verify_run(run, clock)
 
     def test_missing_wave(self):
         self.waves.pop()
@@ -103,10 +131,10 @@ class Evidence(unittest.TestCase):
     def test_resealed_miss_is_not_a_release(self):
         for wave in self.data["http"]["intel-64"]:
             for event in wave["rows"]:
-                if event.get("group") == "matching" and event["arm"] == "P":
+                # Shorten the control to keep event times within the host log.
+                if event.get("group") == "matching" and event["arm"] == "D":
                     stream = event["streams"][1]
-                    stream["times"] = [t * 10 for t in stream["times"]]
-                    stream["end"] *= 10
+                    stream["times"] = [t // 4 for t in stream["times"]]
         result, misses = audit.compute(self.data)
         self.assertIn("intel-64/matching/follow", misses)
         record = dict(self.decision, status="candidate", results=result, misses=misses)

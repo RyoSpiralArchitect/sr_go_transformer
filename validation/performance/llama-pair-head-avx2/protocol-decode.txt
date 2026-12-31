@@ -1,0 +1,21 @@
+Additional paired decode diagnostic, frozen after the combined HTTP waves.
+
+The HTTP comparison changes prompt reuse and the output head together.
+Isolate the output head in one process. Force the same Llama 3.2 3B model,
+four Go Ps, four workers, Q4-mixed, Q4 all+attention, resident FP16 KV
+and 64-token A/B prompt hashes as the Intel HTTP waves. The two prompts
+share IDs 0 through 62. Prefill that prefix once. Each observation reuses
+exactly those 63 positions in independent caches and forwards the distinct
+last prompt IDs separately in one two-row batch. Greedy sample eight IDs
+per stream. Check both full logit rows after every forward, final committed
+KV through position 70 and both eight-token sequences. Require output
+identity across every observation and both original Intel HTTP sequences.
+
+Toggle only the Q8 native function between P (Go) and V (AVX2) outside the
+calls. One conditioning pair, twelve rounds in repeated PV VP VP PV order.
+Time the sum of the seven post-first model calls, excluding sampling and
+digest work. Also compare the maximum of those seven calls. Require at
+least 5% lower median paired time and 9/12 faster rounds, with the paired
+median of the maximum at most 5% higher than P. Use the same Intel resource
+guards. This is a fixed-KV decoder diagnostic, independent of HTTP. Keep
+both the combined HTTP outcome and the results of this isolated follow-up.

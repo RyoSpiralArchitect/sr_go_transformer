@@ -146,7 +146,8 @@ with `-prefix-cache-mib 0` or after a completed prefix has been restored.
 Both requests must pass full KV admission. They can occupy more pages
 concurrently when their decode phases overlap. The original byte limit
 still applies. `coalesced_tokens` in engine stats and
-`monolith_coalesced_tokens_total` in HTTP metrics count copied prompt rows.
+`monolith_coalesced_tokens_total` in HTTP metrics count copied prompt rows,
+including copies that completed before the actor observed cancellation.
 For completed requests, add these to computed input rows and restored
 prefix rows to recover logical prompt usage. The peak tick count covers
 rows sent to the model. Prefix hit counts refer only to retained snapshots.
