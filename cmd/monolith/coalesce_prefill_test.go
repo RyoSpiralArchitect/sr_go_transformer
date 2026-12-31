@@ -15,6 +15,35 @@ import (
 	"testing"
 )
 
+func TestSharedPromptRows(t *testing.T) {
+	for _, n := range []int{1, 2, 8, 15, 16, 17, 31, 32, 63, 64} {
+		a := prefillTokens(n, 1)
+		b := slices.Clone(a)
+		if got := sharedPromptRows(a, b, false, false); got != n {
+			t.Fatalf("ordinary chunk of %d shared %d", n, got)
+		}
+		if sharedPromptRows(a, b, true, false) != 0 || sharedPromptRows(a, b, false, true) != 0 ||
+			sharedPromptRows(a, b[:n-1], true, true) != 0 {
+			t.Fatalf("unaligned chunks of length %d", n)
+		}
+		want := 0
+		if n >= 16 {
+			want = n - 1
+		}
+		if sharedPromptRows(a, b, true, true) != want {
+			t.Fatalf("identical ending of length %d", n)
+		}
+		for i := range b {
+			b[i]++
+			got := sharedPromptRows(a, b, true, true)
+			if (i == n-1 && got != want) || (i != n-1 && got != 0) || sharedPromptRows(a, b, false, false) != 0 {
+				t.Fatalf("length %d, mismatch at %d, shared %d", n, i, got)
+			}
+			b[i]--
+		}
+	}
+}
+
 // Fill the queue through Stream before starting the actor. Different seeds
 // exercise independent sampling after the two final prompt rows.
 func TestCoalescePrefillPair(t *testing.T) {
@@ -25,8 +54,11 @@ func TestCoalescePrefillPair(t *testing.T) {
 		budget, expected int
 	}{
 		{"default", a, true, 64, 0},
-		{"equal", a, false, 64, 48},
-		{"last-token", a[:62] + "b", false, 64, 48},
+		{"equal", a, false, 64, 63},
+		{"last-token", a[:62] + "b", false, 64, 63},
+		{"penultimate", a[:61] + "ba", false, 64, 48},
+		{"shorter-tail", a[:62], false, 64, 48},
+		{"one-final", a + "b", false, 64, 48},
 		{"different-length", a[:31], false, 64, 16},
 		{"no-rejoin", a[:15] + "b" + a[16:], false, 64, 16},
 		{"different", "b" + a[1:], false, 64, 0},
@@ -181,8 +213,9 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 		delay    int64
 		expected int64
 	}{
-		{"staggered", 1, 48}, {"late", 2, 0}, {"wrong-prefix", 1, 0},
+		{"staggered", 1, 63}, {"late", 2, 0}, {"wrong-prefix", 1, 0},
 		{"clear-at-admission", 1, 0}, {"clear-after-copy", 1, 32}, {"cancel-leader", 1, 32},
+		{"clear-before-logits", 1, 63}, {"cancel-before-logits", 1, 63},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := workerTestModel(t, 2)
@@ -220,9 +253,16 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 				if tc.name == "clear-at-admission" {
 					e.clearPrefix <- done
 				}
-				if tc.name == "clear-after-copy" || tc.name == "cancel-leader" {
-					second.request.Ctx = &afterPromptTick{Context: second.request.Ctx, engine: e, tick: 2, action: func() {
-						if tc.name == "clear-after-copy" {
+				var tick int64
+				switch tc.name {
+				case "clear-after-copy", "cancel-leader":
+					tick = 2
+				case "clear-before-logits", "cancel-before-logits":
+					tick = 4
+				}
+				if tick > 0 {
+					second.request.Ctx = &afterPromptTick{Context: second.request.Ctx, engine: e, tick: tick, action: func() {
+						if strings.HasPrefix(tc.name, "clear-") {
 							e.clearPrefix <- done
 						} else {
 							first.Close()
@@ -238,7 +278,8 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 				t.Fatal(ctx.Err())
 			}
 			_, err = first.Wait()
-			if (tc.name == "cancel-leader" && !errors.Is(err, context.Canceled)) || (tc.name != "cancel-leader" && err != nil) {
+			canceled := strings.HasPrefix(tc.name, "cancel-")
+			if (canceled && !errors.Is(err, context.Canceled)) || (!canceled && err != nil) {
 				t.Fatal("unexpected leader result", err)
 			}
 			if submitErr != nil || second == nil {
