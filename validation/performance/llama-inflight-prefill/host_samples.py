@@ -44,8 +44,16 @@ def verify_run(run, clock, interrupted=False):
         require(all(1 <= b - a <= 3 for a, b in zip(seconds[:5], seconds[1:6])),
                 "Intel readiness intervals")
     else:
-        require(all(abs(s - row["elapsed"]) <= 1.1
-                    for s, row in zip(seconds[1:-1], host[1:-1])), "host clock mismatch")
+        # elapsed is the monotonic time before a sample. The UTC field
+        # records whole seconds after it. Check adjacent intervals as well
+        # as the full trace. Preserve any larger absolute offsets explicitly
+        # in the pinned receipt, indexed from the first running sample.
+        offsets = [100 * s - round(100 * row["elapsed"])
+                   for s, row in zip(seconds[1:-1], host[1:-1])]
+        outside = [[i, v] for i, v in enumerate(offsets, 1) if abs(v) > 110]
+        require(outside == clock.get("wall_offsets_cs", []) and
+                all(abs(b - a) <= 110 for a, b in zip(offsets, offsets[1:])),
+                "host clock mismatch")
     # The two rounded endpoints can understate actual duration by <1 s.
     covered = seconds[-1] + 1
     require(covered * 1_000_000_000 >= minimum_ns(rows), "host trace ended early")

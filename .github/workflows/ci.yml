@@ -154,6 +154,9 @@ jobs:
       - name: Replay paired Llama streams and their route, client and memory checks
         if: matrix.go == '1.22.x'
         run: python3 -B -S -m unittest discover -s validation/performance/llama-paired-streams
+      - name: Replay partial admission, exact outputs and HTTP timing checks
+        if: matrix.go == '1.22.x'
+        run: python3 -B -S -m unittest discover -s validation/performance/llama-partial-admission
       - name: Replay the M4 Qwen key-score comparison
         if: matrix.go == '1.22.x'
         working-directory: ${{ runner.temp }}/qwen-replay
@@ -192,6 +195,7 @@ jobs:
           verify_publication validation/performance/m4-llama-gate-ttft verify.py
           verify_publication validation/performance/llama-pair-head-avx2 study.py
           verify_publication validation/performance/llama-paired-streams paired.py
+          verify_publication validation/performance/llama-partial-admission admission.py
       - name: Compile isolated offline probes without model weights
         run: python3 -S scripts/check_probe_builds.py
       - name: Build without cgo

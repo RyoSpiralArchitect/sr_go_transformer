@@ -1,0 +1,65 @@
+M4 admission at a partially matching boundary. December 31 2026.
+Compare reference #126 3252e0a662ceb61ed0c8ac544d61f4c4a7d543b8 (D)
+with e0b473b206be6dbddb169224581a8d3711d02aea (P). Separate from the
+held panel experiment. Both use the opt-in paired setting. The only
+runtime change reuses correctly committed KV up to the first divergence
+during admission of the second prompt, when the follower is no shorter.
+After a partial copy do not share any later work, even if the remaining
+IDs match. Require the exact same history up to any restored prefix.
+Keep the admission, worker, KV, tick budget and sampling policies.
+
+Apple M4, Go 1.27.1 native, no CGO or kernel overrides. One study at a
+time, no simultaneous builds or model loading work. Same local Llama
+3.2 3B as #126, Q4-mixed, FP16 KV, GOMAXPROCS=4, four kernel workers,
+no retained prefix, two slots, full independent KV reservations, mixed
+chunk 1, total budget 64. Greedy seed 1, eight tokens per stream. At 64
+use chunk 16 and six pages. At 1024 use chunk 64 and 66 pages. Require
+AC, free disk >=4096 MiB, no swapout growth. Five host samples spanning
+16 s with load <=10 and memory_pressure -Q >=56% before launch. Sample
+during the run every three seconds and on exit, require >=42%. Keep all
+attempts and every outlier. Only host disruption permits repeating the
+entire affected run in order. Never retry a timing miss. No pooling
+other trials. Do not shift controls or targets based on results.
+
+The same A, B and C as #126. H replaces beside with near in A64 (8
+common IDs). J replaces visitors with children (15 common IDs). K
+changes the punctuation and article after evening in A1024 (63 common
+IDs). Verify IDs with both unmodified servers before any model test.
+Neither numerical nor timing tests are language quality evaluations.
+
+1. Independently staged numerical executables from the two commits.
+For 64-token AB BA AC CA AH HA AJ JA, then AK at length 1024, compare
+every full logit row, final committed FP16 KV, end positions, IDs,
+decoded text and reasons. Cross-check all known reference fingerprints.
+Check copied rows, mixed routes, storage, release and tick order. H
+and J copy 8 and 15. C copies BOS alone. B shares 63 on both sides.
+At length 1024 K copies 63 on P, zero on D. No long timing claim.
+
+2. Only on full numerical success, one new actor process with a
+test-only switch at the partial admission decision. No digesting
+logits or KV in this timer. Stage both streams, withhold the second
+admission through the leader's first tick. Start timing after input
+preparation, at actor launch. Unscored AH pair then 16 pairs in each
+of five groups (8, 15, BOS, 63 and single) at length 64. Rotate group
+order and alternate the leading prompt. Balance DP PD PD DP within
+each group with both input orders. Require exact results and resources.
+
+3. Only on full actor success, two freshly started ordinary production
+SSE comparisons, reversing process order and measurement arms. Warm up
+once on a single A per arm in each process. Use eight scored pairs per
+group per wave. Check production binary hashes, full stream results,
+monotone events, accounting, memory, server exits. Use the #126 client
+and verify the leader inside its first tick before sending the second
+request. Require each second send at [40,60) ms. Finish both waves.
+At HTTP measure the first event from each own send, eighth events
+from leader send, and gaps within a stream.
+
+Use ratios of paired observations, then take medians. Score actor and
+ordinary clients independently. H and J are the two target groups.
+Require follower first <=0.97 with >=12/16 wins in EACH, both eighth
+<=1.0, leader first and leader eighth <=1.05. Treat C as a low-overlap
+control where the one copied row could affect timing. B and single are
+unchanged routes. For all three controls require every time endpoint
+<=1.05. For all five groups require leader and either-stream maximum
+gap ratios <=1.10. Report all failures without relaxing any threshold.
+Hold locally if any stage fails. No merge or enabling by default.

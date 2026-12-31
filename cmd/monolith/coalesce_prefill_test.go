@@ -213,7 +213,9 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 		delay    int64
 		expected int64
 	}{
-		{"staggered", 1, 63}, {"late", 2, 0}, {"wrong-prefix", 1, 0},
+		{"staggered", 1, 63}, {"late", 2, 0}, {"bos-only", 1, 1},
+		{"partial", 1, 15}, {"shorter", 1, 0}, {"longer", 1, 8},
+		{"partial-clear", 1, 0}, {"cancel-partial", 1, 8},
 		{"clear-at-admission", 1, 0}, {"clear-after-copy", 1, 32}, {"cancel-leader", 1, 32},
 		{"clear-before-logits", 1, 63}, {"cancel-before-logits", 1, 63},
 	} {
@@ -231,8 +233,17 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 			s := prefixSampling()
 			prompt := strings.Repeat("a", 63)
 			other := prompt[:62] + "b"
-			if tc.name == "wrong-prefix" {
+			switch tc.name {
+			case "bos-only":
 				other = "c" + prompt[1:]
+			case "partial", "partial-clear":
+				other = prompt[:14] + "c" + prompt[15:]
+			case "shorter":
+				other = prompt[:14] + "c" + prompt[15:60]
+			case "longer":
+				other = prompt[:7] + "c" + prompt[8:] + "a"
+			case "cancel-partial":
+				other = prompt[:7] + "c" + prompt[8:]
 			}
 			want, err := Generate(ctx, m, Tokenizer{}, other, s)
 			if err != nil {
@@ -250,12 +261,12 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 				if submitErr != nil {
 					return
 				}
-				if tc.name == "clear-at-admission" {
+				if tc.name == "clear-at-admission" || tc.name == "partial-clear" {
 					e.clearPrefix <- done
 				}
 				var tick int64
 				switch tc.name {
-				case "clear-after-copy", "cancel-leader":
+				case "clear-after-copy", "cancel-leader", "cancel-partial":
 					tick = 2
 				case "clear-before-logits", "cancel-before-logits":
 					tick = 4
@@ -294,7 +305,7 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 			if err != nil || !reflect.DeepEqual(got, want) {
 				t.Fatal("incorrect follower result", err, got, want)
 			}
-			if strings.HasPrefix(tc.name, "clear-") {
+			if strings.HasPrefix(tc.name, "clear-") || tc.name == "partial-clear" {
 				select {
 				case <-done:
 				default:
@@ -306,6 +317,101 @@ func TestCoalesceStaggeredAndInterrupted(t *testing.T) {
 				st.Active != 0 || st.AdmissionUsed != 0 || st.Failed != 0 || st.Completed+st.Canceled != 2 {
 				t.Fatalf("lifetime or reuse %+v", st)
 			}
+		})
+	}
+}
+
+func TestCoalescePartialAdmissionBounds(t *testing.T) {
+	m := workerTestModel(t, 2)
+	ids := prefillTokens(64, 1)
+	a := m.NewCache()
+	defer a.Close()
+	if _, err := m.PrefillBatch(context.Background(), []*KVCache{a}, [][]int{ids[:16]}); err != nil {
+		t.Fatal(err)
+	}
+	lead := engineSession{Request: &engineRequest{IDs: ids}, Cache: a, Cursor: 16}
+	for mismatch := 0; mismatch <= 16; mismatch++ {
+		b := m.NewCache()
+		other := slices.Clone(ids)
+		other[mismatch] ^= 1
+		next := engineSession{Request: &engineRequest{IDs: other}, Cache: b}
+		e := Engine{Config: EngineConfig{PrefillChunk: 16, TokenBudget: 16}}
+		paired := e.alignPrompts(&lead, &next)
+		if paired != (mismatch == 16) || next.Cursor != mismatch || b.Pos != mismatch ||
+			e.stats.CoalescedTokens.Load() != int64(mismatch) || a.Pos != 16 || lead.Cursor != 16 {
+			t.Fatalf("mismatch at %d, paired %t, position %d", mismatch, paired, b.Pos)
+		}
+		b.Close()
+	}
+}
+
+func TestCoalescePartialAcrossPage(t *testing.T) {
+	for _, format := range []string{"f16", "f32"} {
+		t.Run(format, func(t *testing.T) {
+			ctx := context.Background()
+			m := workerTestModel(t, 2)
+			m.kvFormat = format
+			a, b, control := m.NewCache(), m.NewCache(), m.NewCache()
+			defer a.Close()
+			defer b.Close()
+			defer control.Close()
+			ids := prefillTokens(87, 2)
+			other := slices.Clone(ids)
+			other[67] ^= 1
+			forward := func(c *KVCache, chunk []int) []float32 {
+				logits, err := m.PrefillBatch(ctx, []*KVCache{c}, [][]int{chunk})
+				if err != nil {
+					t.Fatal(err)
+				}
+				return logits
+			}
+			forward(a, ids[:59])
+			snapshot := prefixSnapshot{includeTail: true}
+			snapshot.capture(m, a, ids, 2)
+			snapshot.restore(b, other)
+			forward(a, ids[59:75])
+			lead := engineSession{Request: &engineRequest{IDs: ids}, Cache: a, Cursor: a.Pos}
+			next := engineSession{Request: &engineRequest{IDs: other}, Cache: b, Cursor: b.Pos}
+			e := Engine{Config: EngineConfig{PrefillChunk: 16, TokenBudget: 16}}
+			unchanged := func() {
+				t.Helper()
+				if e.alignPrompts(&lead, &next) || next.Cursor != 59 || b.Pos != 59 || len(b.Pages) != 2 || e.stats.CoalescedTokens.Load() != 0 {
+					t.Fatal("unexpected admission copy")
+				}
+			}
+			other[6] ^= 1
+			unchanged() // Restored history does not agree.
+			other[6] ^= 1
+			e.Config.TokenBudget--
+			unchanged()
+			e.Config.TokenBudget++
+			next.PrefixEpoch++
+			unchanged()
+			next.PrefixEpoch--
+			if e.alignPrompts(&lead, &next) || next.Cursor != 67 || b.Pos != 67 || e.stats.CoalescedTokens.Load() != 8 {
+				t.Fatal("expected a one-time eight-row copy without pairing")
+			}
+			if b.sharedPages != 1 || b.Pages[0] != snapshot.pages[0] || snapshot.borrowers != 1 || len(b.Pages) != 3 {
+				t.Fatal("borrowed prefix or private tail lost")
+			}
+			for _, p := range b.Pages[1:] {
+				if slices.Contains(a.Pages, p) || slices.Contains(snapshot.pages, p) {
+					t.Fatal("private tail aliases another cache")
+				}
+			}
+			// Compare every plane before writing the suffix. This also checks
+			// that the leader's eight rows after divergence were never copied.
+			forward(control, other[:67])
+			for i, p := range b.Pages {
+				exactWorkerFloats(t, p.Data, control.Pages[i].Data)
+				if !slices.Equal(p.F16, control.Pages[i].F16) {
+					t.Fatal("changed prefix or uncommitted FP16 data")
+				}
+			}
+			a.Close()
+			got := forward(b, other[67:])
+			want := forward(control, other[67:])
+			exactWorkerFloats(t, got, want)
 		})
 	}
 }
