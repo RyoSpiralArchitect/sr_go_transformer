@@ -1,0 +1,50 @@
+Mixed head, independent M4 follow-up 2026-12-30.
+Do not rerun or rescore the #121 serving gate. Use the same frozen #121
+inputs and guards. Isolate the seven mixed ticks in the AC pair. Compare
+P (the pair policy with the released Llama 1-row Q8 kernel) against M
+(the same policy plus a four-output head only with two row inputs, two
+sessions, one wanted logit, a 128256 x 3072 Q8 head and four workers).
+No change to single-session, pure prefill or two-row vocabulary logits.
+
+One resident process. Use A and C, 64 input tokens each. Stage independent
+keys 0..62 for A, 0..46 for C, then feed A's last ID and C's ID 47 in one
+step with only A wanting its logits. Save the first result and repeat from
+positions 64 and 48 with precisely those prefixes. Each timed observation
+includes seven two-row model calls, each with a greedy token from A and
+the next prompt token from C. Compare exact full logits including cleared
+unused logits, complete committed FP16 KV history and output digest with
+the other arm after each sequence; match A's output against #121. Confirm
+dispatch, no growth in retained workspace, no KV alias or order changes.
+Keep all attempts. Start with one paired conditioning round, then 16 pairs
+in PM MP MP PM blocks. Time elapsed in each forward only, with sampling
+and checks outside timing. At least 2% shorter paired median seven-step
+sum, at least 11/16 faster, maximum step paired median within 5%. Record
+both pair orders. The screen does not establish a serving improvement.
+A pass motivates an independent HTTP comparison against #120 using new
+binaries, the unchanged #121 schedule, identical parity checks and limits.
+Never reuse or pool the existing #121 timings in a new comparison.
+
+M4 mixed head confirmation, independent of the hold on the first candidate.
+
+Compare D from #120 main and M, the in-flight pair implementation plus
+the four-output vocabulary head for a mixed tick on M4. Rebuild both
+normal executables. Verify D byte for byte against the reference. The
+ordinary client still calls the candidate P. Use exactly the #121 corpus,
+M4 checkpoint, scheduling, sampling, resource guard and issue delay. Do
+not combine timings with the earlier head or with the direct screen.
+The final dispatch checks the same selection in prefillSelected next to
+the existing call so current stage probes can time both routes.
+
+First compare M to the ten recorded D and P diagnostic streams. Require
+all logits, committed KV, ID and text digests, ticks, storage, output
+counts and resources to match the expected #121 cases. Then run the
+two ordinary waves in order DP and PD, using the original 64-token
+schedule on fresh resident processes and exactly the original limits.
+Require the matched follower TTFT and both completions (time to the last
+of the two streams) each to improve at least 3% by median paired ratio
+and at least 9/12 faster. Lead first and last <= 1.05. Different and single
+first and final times <= 1.05. Maximum gap within the leader and across
+both streams <= 1.10 for all groups. Eight outputs. Allow a 1024 check only
+if the short comparison passes, with the same long schedule and limits as
+#121. Retain all attempts. Only a host interruption allows repeating the
+same order with a new run directory. Run one timed comparison at once.
