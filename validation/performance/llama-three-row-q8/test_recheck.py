@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Negative and positive checks on the actual archived runs."""
 from copy import deepcopy
+import gzip
 import json
 from pathlib import Path
 import tempfile
@@ -26,6 +27,15 @@ class Archive(unittest.TestCase):
         self.assertEqual("actor" in results, not results["isolated"]["missed"])
         self.assertEqual(results["isolated"]["distinct_inputs"], 17)
         self.assertEqual(self.data["vector_digests"][:3], self.data["vector_digests"][6:9])
+
+    def test_expired_readiness_wait(self):
+        blob = (recheck.HERE / "initial-wait.jsonl.gz").read_bytes()
+        rows = [json.loads(r) for r in gzip.decompress(blob).splitlines()]
+        with self.assertRaisesRegex(ValueError, "readiness coverage"):
+            recheck.verify_wait(rows[1:])
+        rows[0]["load_one"] = 9
+        with self.assertRaisesRegex(ValueError, "load minimum"):
+            recheck.verify_wait(rows)
 
     def test_interrupted_or_incomplete_run(self):
         for stage, trial in self.data["runs"].items():

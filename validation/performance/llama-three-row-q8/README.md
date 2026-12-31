@@ -159,9 +159,11 @@ the replay to the private capture at collection. A fresh capture needs
 the original weights. This archive excludes the weights, raw activation
 vectors and absolute machine paths.
 
-The first 30-minute readiness wait expired before any process loaded
-a model. The lowest observed one-minute load was 13.9, above the ceiling
-of 10. Only trials that passed preflight launched. The ceiling applies
+The [first readiness wait](initial-wait.jsonl.gz) expired before any
+process loaded a model. These 297 samples span 1,801.06 seconds. Times
+are microseconds relative to the first UTC sample. The lowest observed
+one-minute load was 13.9, above the ceiling of 10. This separate wait
+precedes the five-sample preflight. The ceiling applies
 at launch. AC power, memory, free space and swapouts remain guarded
 through exit. Background activity varied during these runs.
 
@@ -175,3 +177,10 @@ Load is the macOS one-minute load average. Availability is the
 percentage reported by `memory_pressure -Q`. The table includes all
 preflight, start, live and end samples. No live sampling gap exceeded
 3.07 seconds. The numerical run supplies no performance result.
+
+The study manifest pins the [original collector](measured/collect.py.txt).
+Its stage transition checked the preceding Go logs but could accept
+incomplete asset checks. All three original stages have complete
+matching records. The [collector for new runs](collect.py) additionally
+requires the exact build, model, input and result files before advancing
+and rechecks these prerequisites after waiting.

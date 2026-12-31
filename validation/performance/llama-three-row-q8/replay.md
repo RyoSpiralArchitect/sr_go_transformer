@@ -32,7 +32,7 @@ module cache. The test binary includes the original probe's selected
 files and the three-input test sources. The actor binary excludes
 capture, per-head timing and logit hashing. Rebuilds check the exact
 executable, generated source and plan digests. A different toolchain
-may change the executable bytes.
+may change the executable bytes. Fresh runs require the matching builds.
 
 ```sh
 umask 077
@@ -85,6 +85,13 @@ for the start conditions. The collector then requires five consecutive
 samples over at least 16 seconds and continues sampling through exit.
 Retain all attempts. Only a host interruption permits repeating an
 interrupted stage.
+
+Keep the full stage folders. The later stages check the previous
+`build.json`, `before.json`, `after.json` and `result.json` in addition
+to the host and Go logs. The recorded model and input digests must match
+the admission study on both sides of each run. The numerical and isolated
+stages share one pinned executable. A missing file, a changed build or
+a stored result that cannot be reproduced stops the next launch.
 
 ```sh
 cmp "$k/../llama-partial-admission/inputs.json" "$INPUTS/manifest.json"

@@ -16,17 +16,33 @@ import study
 HERE = Path(__file__).resolve().parent
 REVISION = "0a02e8f6a9147e4db1c7cfbf00de7a9f566876d7"
 RECORD = "677f859e0f5879df511985267a161f4b7a9199a1c1eb1151da2579d06583ad38"
+FIRST_WAIT = "9d1c915f8baf0c0c52d9dad3df99716a97ec42a357aec7874e7f814115a2ef52"
+
+
+def verify_wait(rows):
+    need(len(rows) == 297 and rows[0]["elapsed_us"] == 0 and
+         rows[-1]["elapsed_us"] == 1_801_060_665 and
+         all(a["elapsed_us"] < b["elapsed_us"] for a, b in zip(rows, rows[1:])),
+         "initial readiness coverage")
+    need(min(r["load_one"] for r in rows) == 13.92578125, "initial load minimum")
 
 
 def load():
     decision = HERE / "decision.json"
     need(not decision.exists() and not decision.is_symlink(), "diagnostics cannot authorize a release")
+    wait = (HERE / "initial-wait.jsonl.gz").read_bytes()
+    need(sha256(wait).hexdigest() == FIRST_WAIT, "changed readiness observations")
+    verify_wait([json.loads(r) for r in gzip.decompress(wait).splitlines()])
     manifest = (HERE / "study.json").read_bytes()
     need(sha256(manifest).hexdigest() == RECORD, "study manifest")
     record = json.loads(manifest)
     for name, digest in record["files"].items():
-        need(study.digest(HERE / name) == digest, "changed study file " + name)
-    return json.loads(gzip.decompress((HERE / "observations.json.gz").read_bytes())), record
+        path = HERE / ("measured/collect.py.txt" if name == "collect.py" else name)
+        need(study.digest(path) == digest, "changed study file " + name)
+    data = json.loads(gzip.decompress((HERE / "observations.json.gz").read_bytes()))
+    for mode in ("bits", "actor"):
+        collect.check_build(data["builds"][mode], mode)
+    return data, record
 
 
 def replay(stage, item):
