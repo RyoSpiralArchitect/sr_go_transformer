@@ -110,12 +110,31 @@ HF_HUB_OFFLINE=1 ./monolith infer local \
 ```
 
 The actor never pauses a request to wait for another one. When admission
-leaves exactly two prompts in progress, it checks that their token IDs
-agree through the earlier request's cursor. The later prompt may catch up
-by at most one chunk, also bounded by the tick budget. Further equal chunks
-run once. After a successful compute the actor copies only committed key
-and value rows into the later request's own pages. Either request can
-cancel independently. A mismatched chunk, a different batch size or
+leaves exactly two prompts in progress, the later request can catch up
+by at most one chunk, also bounded by the tick budget. The actor first
+checks the IDs through any restored positions on the later request.
+Only committed keys and values go into that request's own pages. Either
+request can cancel independently.
+
+If the IDs diverge before the earlier request's cursor, the actor can
+copy the matching rows up to the first difference. This happens only at
+admission and only when the later prompt is at least as long as the
+earlier one. A shorter prompt could otherwise start generating first
+and throttle the other request's prefill. After a partial copy the
+actor computes the rest separately, even if later IDs agree. A single
+shared beginning-of-sequence token can count as one copied row.
+The timing and copy counter can reveal the length of a shared prefix
+within a chunk.
+
+For example, consider two 64-token prompts that first differ at their
+16th token. With a chunk size of 16, if the second request arrives
+during the first tick it can copy 15 rows. The next three ticks can
+process 16 rows per prompt with a budget of 64. When the earlier
+request receives its first token, the later one has only one prompt
+row left.
+
+Only a match through the entire earlier cursor allows further equal
+chunks to run once. A mismatched chunk, a different batch size or
 `ClearPrefix` ends the pairing. When both prompts end on equally sized
 chunks of at least 16 rows and all preceding IDs match, the actor can
 compute the shared part through the penultimate ID once. It leaves the
@@ -156,6 +175,14 @@ reduced time to the second request's first token in all 12 matched M4
 pairs. With unrelated prompts, the median paired ratio for the leader's
 largest inter-token gap was 1.107, above the 1.10 limit. This remains an
 experimental option. The study also records the extra live KV pages.
+
+A [separate M4 comparison](../validation/performance/llama-partial-admission/)
+kept coalescing enabled in both servers. With 64-token prompts sharing
+8 or 15 initial IDs, partial reuse cut the second request's time to
+first token by 4.95% and 22.26% respectively (median paired change).
+At 15 shared IDs the live KV peak rose from 17.5 to 21 MiB. Individual
+stream gaps could still increase. The longer input was checked for
+exact outputs only.
 
 ## Validation
 
