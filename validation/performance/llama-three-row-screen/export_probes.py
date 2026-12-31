@@ -26,6 +26,9 @@ def checksum(path):
 
 
 def load():
+    decision = HERE / "decision.json"
+    require(not decision.exists() and not decision.is_symlink(),
+            "held diagnostics cannot include a release decision")
     raw = (HERE / "candidate.json").read_bytes()
     require(sha256(raw).hexdigest() == RECORD, "changed study record")
     record = json.loads(raw)

@@ -1,8 +1,9 @@
 # Three-row mixed prefill on Apple M4
 
 **Held.** Increasing the mixed prefill limit from one row to two removed
-four ticks for a pair with eight matching input IDs. It delayed the
-leader's next four tokens in every timed pair. Two independent Q4 screens
+four ticks for a pair with eight matching input IDs. In all eight timed
+pairs, the leader took longer to go from its first token to its fifth.
+This interval excludes the wait for the first token. Two independent Q4 screens
 also missed the cost ceiling for a real-model follow-up. This archive
 changes no serving code or defaults.
 

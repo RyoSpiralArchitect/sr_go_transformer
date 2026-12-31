@@ -4,7 +4,10 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import export_probes as probes
 import projection
@@ -51,6 +54,27 @@ class Checks(unittest.TestCase):
         run["rows"][2]["Mixed"] = 7
         with self.assertRaisesRegex(ValueError, "Q8 route"):
             screen.clients(run, "bits", *self.ref)
+
+    def test_stream_slots(self):
+        for name in ("bits", "actor"):
+            fields = ["IDs", "Prompt", "Reason", "Text", "Times"]
+            if name == "bits":
+                fields.append("Probe")
+            for order, slot in (("AH", 2), ("A", 1)):
+                original = next(row for row in self.data[name]["rows"][1:]
+                                if row["Case"]["Order"] == order)
+                for field in fields:
+                    with self.subTest(name=name, order=order, field=field):
+                        row = deepcopy(original)
+                        row[field][slot:] = [row[field][0]]
+                        with self.assertRaisesRegex(ValueError, "stream slots|unused"):
+                            screen.check_row(row, row["Case"], name == "bits", *self.ref)
+
+    def test_no_decision_alongside_hold(self):
+        with TemporaryDirectory() as tmp, patch.object(probes, "HERE", Path(tmp)):
+            (probes.HERE / "decision.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "decision"):
+                probes.load()
 
     def test_digest(self):
         for field in ("KV", "Logits"):

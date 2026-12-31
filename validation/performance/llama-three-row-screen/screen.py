@@ -92,6 +92,13 @@ def check_row(row, case, bits, inputs, seen, hashes):
     require(stats["completed"] == stats["submitted"] == stats["released"] == len(order)
             and stats["kernel_workers"] == 4 and all(stats[k] == 0 for k in idle), "release")
     require(("Probe" in row) == bits, "instrumentation")
+    empty = dict(IDs="", Prompt="", Reason="", Text="", Times=None)
+    if bits:
+        empty["Probe"] = dict(End=0, KV="", Logits=None)
+    for field, unused in empty.items():
+        require(type(row[field]) is list and len(row[field]) == 2, "stream slots")
+        if len(order) == 1:
+            require(row[field][1] == unused, "unused second stream")
     for i, letter in enumerate(order):
         key = letter, 64, 8
         values = row["IDs"][i], row["Text"][i], row["Reason"][i], len(row["Times"][i])
@@ -99,8 +106,6 @@ def check_row(row, case, bits, inputs, seen, hashes):
                 and all(type(t) is int for t in row["Times"][i]), "actor output")
         if bits:
             require(row["Probe"][i] == hashes[key], "changed logits or KV")
-    if len(order) == 1:
-        require(row["Times"][1] is None, "unexpected second client")
     return policy.va.timing([row["Times"][0], row["Times"][len(order) - 1]])
 
 
